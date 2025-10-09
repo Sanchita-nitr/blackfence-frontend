@@ -1,0 +1,91 @@
+name: SonarQube Analysis
+ 
+on:
+  push:
+    branches:
+      - '*'
+      - 'release/**'
+      - 'feature/**'
+ 
+env:
+  PROJECT_NAME: blackfence-frontend     
+  SONAR_SCANNER_PATH: /opt/sonar-scanner/bin/sonar-scanner
+ 
+jobs:
+  sonar:
+    runs-on: sonarqube-analysis
+ 
+    steps:
+      - name: Set up environment
+        run: |
+          echo "/usr/local/go/bin" >> $GITHUB_PATH
+          echo "/home/buildnode2/.nvm/versions/node/v22.16.0/bin" >> $GITHUB_PATH
+          echo "/usr/lib/jvm/jdk-21.0.6-oracle-x64/bin" >> $GITHUB_PATH
+          echo "JAVA_HOME=/usr/lib/jvm/jdk-21.0.6-oracle-x64" >> $GITHUB_ENV
+          echo "GOPATH=$HOME/go" >> $GITHUB_ENV
+          echo "PATH=$HOME/go/bin:$PATH" >> $GITHUB_ENV                    
+ 
+      - name: Checkout Code
+        uses: actions/checkout@v3
+ 
+      - name: Install Dependencies & Build (Language-Specific)
+        run: |
+          if [ -f "requirements.txt" ]; then
+            echo "Installing Python dependencies"
+            pip install -r requirements.txt
+          fi
+ 
+          if [ -f "go.mod" ]; then
+            echo "Installing Go dependencies"
+            go mod tidy
+            go build ./...
+          fi
+ 
+          if [ -f "build.gradle" ] || [ -f "build.gradle.kts" ]; then
+            echo "Setting up Gradle"
+            wget https://services.gradle.org/distributions/gradle-8.7-bin.zip
+            unzip -o -d /opt/gradle gradle-8.7-bin.zip
+            echo "/opt/gradle/gradle-8.7/bin" >> $GITHUB_PATH
+            ./gradlew clean build -x test
+          fi
+ 
+          if [ -f "package.json" ]; then
+            echo "Installing Node.js dependencies"
+            npm install
+            echo "Building Node.js/React project"
+            npm run build || echo "Build failed or not defined, skipping..."
+          fi                    
+ 
+      - name: Validate SonarQube Token
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          curl -sf -u "$SONAR_TOKEN:" http://sonarqube.pinacagroup.internal/api/authentication/validate \
+            || { echo "Token validation failed"; exit 1; }                    
+ 
+      - name: Run SonarQube Scanner
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          BRANCH_NAME="${{ github.ref_name }}"
+          FULL_PROJECT_KEY="FDE-ultrascan-${PROJECT_NAME}"
+          echo "Running SonarQube scan on branch: $BRANCH_NAME"
+          echo "Project key: $FULL_PROJECT_KEY"
+ 
+          # Optional sonar.java.binaries if Java build exists
+          JAVA_BINARIES=""
+          if [ -d "build/classes/java/main" ]; then
+            JAVA_BINARIES="-Dsonar.java.binaries=build/classes/java/main"
+          fi
+ 
+          $SONAR_SCANNER_PATH -X \
+            -Dsonar.projectKey="$FULL_PROJECT_KEY" \
+            -Dsonar.sources=. \
+            -Dsonar.inclusions="**/*.java,**/*.go,**/*.py,**/*.js,**/*.ts,**/*.jsx,**/*.tsx" \
+            -Dsonar.exclusions="**/node_modules/**,**/__pycache__/**,**/*.test.js,**/*.spec.js" \
+            $JAVA_BINARIES \
+            -Dsonar.host.url=http://sonarqube.pinacagroup.internal \
+            -Dsonar.login="$SONAR_TOKEN" \
+            -Dsonar.branch.name="$BRANCH_NAME" \
+            -Dsonar.scanner.skipJreProvisioning=true \
+            -Dsonar.scanner.enableCache=false   
