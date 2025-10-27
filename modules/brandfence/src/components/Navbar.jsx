@@ -1,0 +1,253 @@
+// Navbar.jsx
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Bell, ChevronDown } from 'lucide-react';
+import logo from "../assets/Logo.svg"
+const Navbar = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('BrandFence');
+  const [activeRightTab, setActiveRightTab] = useState('Dashboard');
+
+  // Hardcoded configuration
+  const config = {
+    leftBgColor: 'bg-black',
+    rightBgColor: 'bg-gray-100',
+    navItemsBgColor: 'bg-gray-950',
+    activeNavBgColor: 'bg-purple-600',
+    activeNavTextColor: 'text-white',
+    inactiveNavTextColor: 'text-gray-400',
+    rightNavActiveColor: 'text-blue-600',
+    rightNavInactiveColor: 'text-gray-600',
+    userAvatarBgColor: 'bg-blue-600',
+    notificationIconColor: 'text-gray-600',
+    borderColor: 'border-gray-200',
+    fontSize: '14px',
+    fontWeight: 500,
+    fontFamily: 'system-ui, -apple-system, sans-serif',
+    logoHeight: 'h-8',
+    avatarSize: 'w-9 h-9',
+    showCurvedTransition: true,
+  };
+
+  // Hardcoded left navigation items with routes
+  const navItems = [
+    { label: "BrandFence", route: "/brandfence/dashboard" },
+    { label: "BreachFence", route: "/breachfence/dashboard" },
+    { label: "PerimeterFence", route: "/perimeterfence/dashboard" },
+    { label: "NetFence", route: "/netfence/dashboard" },
+    { label: "BotFence", route: "/botfence/dashboard" },
+  ];
+
+  // Hardcoded right navigation items with routes
+  const rightNavItems = [
+    { label: "Dashboard", route: "/brandfence/dashboard", hasDropdown: true },
+    { label: "Threat Intelligence", route: "/brandfence/threat-intelligence", hasDropdown: true },
+    { label: "Events", route: "/brandfence/events" },
+    { label: "Groups", route: "/brandfence/groups" },
+  ];
+
+  // Sync active tabs with current location
+  useEffect(() => {
+    const leftMatch = navItems.find(item => item.route === location.pathname);
+    if (leftMatch) {
+      setActiveTab(leftMatch.label);
+    }
+
+    const rightMatch = rightNavItems.find(item => item.route === location.pathname);
+    if (rightMatch) {
+      setActiveRightTab(rightMatch.label);
+    }
+  }, [location.pathname, navItems, rightNavItems]);
+
+  // Hardcoded notification click handler
+  const handleNotificationClick = () => {
+    console.log("Notification clicked");
+  };
+
+  // Navigation handler for left nav items
+  const handleLeftNavClick = (label, route) => {
+    setActiveTab(label);
+    navigate(route);
+  };
+
+  // Navigation handler for right nav items
+  const handleRightNavClick = (label, route) => {
+    setActiveRightTab(label);
+    navigate(route);
+  };
+
+  return (
+    <nav 
+      className={`${config.leftBgColor} text-gray-300 flex items-center justify-between relative`} 
+      style={{ fontFamily: config.fontFamily }}
+    >
+      {/* Left Section with curved transition */}
+      <div className={`flex items-center ${config.leftBgColor}`}>
+        {/* Logo */}
+        <div className="flex items-center px-4 py-3">
+          <div className="text-white font-bold flex items-center">
+            <div className="flex flex-col leading-tight">
+              <img src={logo} alt="BLACK FENCE" className={config.logoHeight} />
+            </div>
+          </div>
+        </div>
+
+        {/* Main Nav Items with rounded background */}
+        <div className={`${config.navItemsBgColor} rounded-full flex items-center px-1 py-1.5 mr-2`}>
+          {navItems.map((item, index) => (
+            <button
+              key={index}
+              onClick={() => handleLeftNavClick(item.label, item.route)}
+              className={`px-4 py-1.5 rounded-full font-medium transition-all ${
+                activeTab === item.label
+                  ? `${config.activeNavBgColor} ${config.activeNavTextColor}`
+                  : `${config.inactiveNavTextColor} hover:text-white`
+              }`}
+              style={{
+                fontSize: config.fontSize,
+                lineHeight: '20px',
+                letterSpacing: '0%',
+                fontWeight: config.fontWeight,
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Curved transition element */}
+        {config.showCurvedTransition && (
+          <div className="relative h-full" style={{ width: '30px' }}>
+            <div className="relative w-[62px] h-[62px] bg-gray-100">
+              <svg
+                className="absolute top-0 right-2 h-full w-full"
+                viewBox="0 0 32 56"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M16 0 A16 28 0 0 1 16 56 H0 V0 Z"
+                  fill="black"
+                />
+              </svg>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Right Section with light background */}
+      <div className={`flex-1 ${config.rightBgColor} flex items-center justify-between px-4 py-3 border-b-2 ${config.borderColor} ml-7`}>
+        {/* Right Nav Items with bottom border on active */}
+        <div className="flex items-center space-x-8">
+          {rightNavItems.map((item, index) => (
+            <button
+              key={index}
+              onClick={() => handleRightNavClick(item.label, item.route)}
+              className="relative font-medium flex items-center group"
+              style={{
+                fontSize: config.fontSize,
+                lineHeight: '20px',
+                letterSpacing: '0%',
+                fontWeight: config.fontWeight,
+              }}
+            >
+              <span
+                className={`${
+                  activeRightTab === item.label
+                    ? config.rightNavActiveColor
+                    : `${config.rightNavInactiveColor} hover:text-gray-900`
+                }`}
+              >
+                {item.label}
+              </span>
+              {item.hasDropdown && (
+                <ChevronDown
+                  className={`w-4 h-4 ml-1 ${
+                    activeRightTab === item.label 
+                      ? config.rightNavActiveColor 
+                      : config.rightNavInactiveColor
+                  }`}
+                />
+              )}
+              {activeRightTab === item.label && (
+                <div className={`absolute -bottom-3 left-0 right-0 h-0.5 ${config.rightNavActiveColor.replace('text-', 'bg-')}`}></div>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* User controls */}
+        <div className="flex items-center space-x-4">
+          {/* Notifications */}
+          <button
+            onClick={handleNotificationClick}
+            className="p-2 rounded-lg hover:bg-gray-200 transition-colors relative"
+          >
+            <Bell className={`w-5 h-5 ${config.notificationIconColor}`} />
+          </button>
+
+          {/* User Menu */}
+          <div className="relative">
+            <button
+              onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+              className={`${config.avatarSize} ${config.userAvatarBgColor} text-white rounded-full flex items-center justify-center font-medium hover:opacity-90 transition-opacity`}
+              style={{
+                fontSize: config.fontSize,
+                lineHeight: '20px',
+                letterSpacing: '0%',
+                fontWeight: config.fontWeight,
+              }}
+            >
+              AK
+            </button>
+
+            {isUserMenuOpen && (
+              <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-50">
+                <a
+                  href="#"
+                  className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
+                  style={{
+                    fontSize: config.fontSize,
+                    lineHeight: '20px',
+                    letterSpacing: '0%',
+                    fontWeight: config.fontWeight,
+                  }}
+                >
+                  Profile
+                </a>
+                <a
+                  href="#"
+                  className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
+                  style={{
+                    fontSize: config.fontSize,
+                    lineHeight: '20px',
+                    letterSpacing: '0%',
+                    fontWeight: config.fontWeight,
+                  }}
+                >
+                  Settings
+                </a>
+                <hr className="border-gray-200 my-1" />
+                <a
+                  href="/"
+                  className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
+                  style={{
+                    fontSize: config.fontSize,
+                    lineHeight: '20px',
+                    letterSpacing: '0%',
+                    fontWeight: config.fontWeight,
+                  }}
+                >
+                  Logout
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+};
+
+export default Navbar;
