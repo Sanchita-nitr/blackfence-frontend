@@ -1,0 +1,283 @@
+import React, { useState, useEffect } from "react";
+import { Search, Calendar } from "lucide-react";
+
+const CheckboxGroup = ({
+  title,
+  options = [],
+  selected,
+  onChange,
+  isSearchable,
+}) => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const filtered = options.filter((o) =>
+    o.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const visibleOptions = expanded ? filtered : filtered.slice(0, 5);
+  const allSelected = selected.length === options.length && options.length > 0;
+
+  const toggleOption = (option) => {
+    if (selected.includes(option)) {
+      onChange(selected.filter((o) => o !== option));
+    } else {
+      onChange([...selected, option]);
+    }
+  };
+
+  const handleSelectAll = () => {
+    if (allSelected) onChange([]);
+    else onChange(options);
+  };
+
+  return (
+    <div className="mb-6">
+      <div className="flex justify-between items-center mb-2">
+        <h3 className="text-md font-semibold text-gray-800">{title}</h3>
+        <div className="flex items-center gap-3">
+          {options.length > 0 && (
+            <button
+              onClick={handleSelectAll}
+              className="text-sm text-blue-600 hover:text-blue-700"
+            >
+              {allSelected ? "Deselect All" : "Select All"}
+            </button>
+          )}
+          <button
+            onClick={() => onChange([])}
+            className="text-sm text-blue-600 hover:text-blue-700"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      {isSearchable && (
+        <div className="relative mb-2">
+          <Search className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+          <input
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search"
+            className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm"
+          />
+        </div>
+      )}
+
+      {visibleOptions.length > 0 ? (
+        <>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+            {visibleOptions.map((opt) => (
+              <label key={opt} className="flex items-center text-sm">
+                <input
+                  type="checkbox"
+                  checked={selected.includes(opt)}
+                  onChange={() => toggleOption(opt)}
+                  className="h-4 w-4 text-blue-600"
+                />
+                <span className="ml-2 text-gray-700 truncate">{opt}</span>
+              </label>
+            ))}
+          </div>
+
+          {filtered.length > 5 && (
+            <button
+              onClick={() => setExpanded(!expanded)}
+              className="mt-2 text-blue-600 text-sm font-medium hover:underline"
+            >
+              {expanded ? "Show Less" : `Show All (${filtered.length})`}
+            </button>
+          )}
+        </>
+      ) : (
+        <p className="text-gray-400 text-sm italic">No options available</p>
+      )}
+    </div>
+  );
+};
+
+const DateRangePicker = ({
+  startDate,
+  endDate,
+  onStartChange,
+  onEndChange,
+}) => (
+  <div className="mb-6">
+    <h3 className="text-md font-semibold text-gray-800 mb-2">Date Range</h3>
+    <div className="flex gap-3">
+      <div className="flex items-center border border-gray-200 rounded-lg px-2 py-1.5 w-1/2">
+        <Calendar className="w-4 h-4 text-gray-500 mr-2" />
+        <input
+          type="date"
+          value={startDate}
+          onChange={(e) => onStartChange(e.target.value)}
+          className="w-full text-sm outline-none"
+        />
+      </div>
+      <div className="flex items-center border border-gray-200 rounded-lg px-2 py-1.5 w-1/2">
+        <Calendar className="w-4 h-4 text-gray-500 mr-2" />
+        <input
+          type="date"
+          value={endDate}
+          onChange={(e) => onEndChange(e.target.value)}
+          className="w-full text-sm outline-none"
+        />
+      </div>
+    </div>
+  </div>
+);
+
+export function FilterDrawer({ isOpen, onClose, onApply }) {
+  const [filters, setFilters] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [selected, setSelected] = useState({
+    severity: [],
+    status: [],
+    source: [],
+    vendor_name: [],
+    affected_domains: [],
+    malware_family: [],
+    affected_urls: [],
+    affected_android_apps: [],
+  });
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+
+  useEffect(() => {
+    const fetchFilters = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(
+          "https://blackfence.test.saptanglabs.com/api/v1/data-leaks/get-leak-filters"
+        );
+        const json = await res.json();
+        if (json.success && json.data) {
+          const d = json.data;
+          setFilters({
+            severity: d.severity || [],
+            status: d.status || [],
+            source: d.source || [],
+            vendor_name: d.user_names || [],
+            affected_domains: d.sub_domains || [],
+            malware_family: d.malware_family || [],
+            affected_urls: d.affected_urls || [],
+            affected_android_apps: d.applications || [],
+          });
+        }
+      } catch (err) {
+        console.error("Error fetching filters:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchFilters();
+  }, []);
+
+  if (!isOpen) return null;
+
+  const updateField = (key, value) =>
+    setSelected((p) => ({ ...p, [key]: value }));
+
+  const handleApply = () => {
+    const payload = {
+      // date: startDate || endDate ? { start: startDate, end: endDate } : null,
+      date:
+        startDate || endDate
+          ? { detection_start: startDate, detection_end: endDate }
+          : null,
+
+      severity: selected.severity.map((v) => v.toUpperCase()),
+      status: selected.status.map((v) => v.toUpperCase()),
+      source: selected.source.map((v) => v.toUpperCase()),
+      vendor_name: selected.vendor_name.map((v) => v.toUpperCase()),
+      affected_domains: selected.affected_domains.map((v) => v.toUpperCase()),
+      malware_family: selected.malware_family.map((v) => v.toUpperCase()),
+      affected_urls: selected.affected_urls.map((v) => v.toUpperCase()),
+      affected_android_apps: selected.affected_android_apps.map((v) =>
+        v.toUpperCase()
+      ),
+    };
+
+    const cleaned = Object.fromEntries(
+      Object.entries(payload).filter(
+        ([, val]) => val !== null && (!Array.isArray(val) || val.length > 0)
+      )
+    );
+
+    onApply(cleaned);
+  };
+
+  const handleReset = () => {
+    setSelected({
+      severity: [],
+      status: [],
+      source: [],
+      vendor_name: [],
+      affected_domains: [],
+      malware_family: [],
+      affected_urls: [],
+      affected_android_apps: [],
+    });
+    setStartDate("");
+    setEndDate("");
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/40 z-50 flex justify-end">
+      <div className="w-[600px] h-full bg-white shadow-xl flex flex-col">
+        <div className="p-6 overflow-y-auto flex-grow">
+          <h2 className="text-lg font-semibold mb-4">Filters</h2>
+
+          {loading && <p className="text-gray-500">Loading filters...</p>}
+
+          {!loading && (
+            <>
+              <DateRangePicker
+                startDate={startDate}
+                endDate={endDate}
+                onStartChange={setStartDate}
+                onEndChange={setEndDate}
+              />
+
+              {Object.entries(filters).map(([key, values]) => (
+                <CheckboxGroup
+                  key={key}
+                  title={key
+                    .replace(/_/g, " ")
+                    .replace(/\b\w/g, (c) => c.toUpperCase())}
+                  options={values}
+                  selected={selected[key]}
+                  onChange={(v) => updateField(key, v)}
+                  isSearchable={values.length > 5}
+                />
+              ))}
+            </>
+          )}
+        </div>
+
+        <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between">
+          <button
+            onClick={handleReset}
+            className="text-blue-600 font-medium hover:text-blue-700"
+          >
+            Reset
+          </button>
+          <div className="space-x-3">
+            <button
+              onClick={onClose}
+              className="text-blue-600 font-medium hover:text-blue-700"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleApply}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700"
+            >
+              Apply Filters
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
