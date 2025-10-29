@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { DataLeaksHeader } from "../../components/ThreatIntelligenceComponents/Components/DataLeaksHeader";
 import { DataLeaksToolbar } from "../../components/ThreatIntelligenceComponents/Components/DataLeaksToolBar";
 import { DataLeaksTable } from "../../components/ThreatIntelligenceComponents/Components/DataLeaksTable";
-// import Navbar from "../../components/Navbar";
 import { LeakDetailsDrawer } from "../../components/ThreatIntelligenceComponents/Components/LeakDetailsDrawer";
 import { FilterDrawer } from "../../components/ThreatIntelligenceComponents/Components/FilterDrawer";
 
@@ -16,9 +15,9 @@ export default function ThreatIntelligence() {
   const [selectedLeak, setSelectedLeak] = useState(null);
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
   const [filters, setFilters] = useState({});
+  const [selectedIds, setSelectedIds] = useState([]);
 
   const itemsPerPage = 10;
-  // const BASE_URL = import.meta.env.VITE_REACT_URL;
   const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
 
   const fetchLeaks = async (
@@ -42,7 +41,6 @@ export default function ThreatIntelligence() {
       });
 
       const result = await response.json();
-
       if (result.success) {
         setLeaks(result.data.results || []);
         setTotal(result.data.total || 0);
@@ -62,9 +60,41 @@ export default function ThreatIntelligence() {
     fetchLeaks(page, search, userType, filters);
   }, [page, search, userType, filters]);
 
+  const handleExportSelected = async () => {
+    if (selectedIds.length === 0) return;
+    try {
+      const response = await fetch(`${BASE_URL}v1/data-leaks/get-export-data`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: selectedIds }),
+      });
+
+      if (!response.ok) throw new Error("Export failed");
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "selected-leaks.xlsx";
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Export failed:", error);
+      alert("Failed to export selected leaks");
+    }
+  };
+
+  const toggleSelectAll = (checked) => {
+    if (checked) {
+      const allIds = leaks.map((l) => l.id);
+      setSelectedIds(allIds);
+    } else {
+      setSelectedIds([]);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* <Navbar /> */}
       <div className="p-6 bg-[#fafbfc]">
         <div className="mx-auto bg-white rounded-xl shadow-sm p-6 border border-gray-100">
           <DataLeaksHeader
@@ -76,6 +106,12 @@ export default function ThreatIntelligence() {
             onFilterClick={() => setFilterDrawerOpen(true)}
             search={search}
             onSearchChange={setSearch}
+            onExportSelected={handleExportSelected}
+            selectedCount={selectedIds.length}
+            allSelected={
+              selectedIds.length === leaks.length && leaks.length > 0
+            }
+            onToggleSelectAll={toggleSelectAll}
           />
 
           <DataLeaksToolbar activeType={userType} onTypeChange={setUserType} />
@@ -84,6 +120,8 @@ export default function ThreatIntelligence() {
             leaks={leaks}
             loading={loading}
             onSelectLeak={(leak) => setSelectedLeak(leak)}
+            selectedIds={selectedIds}
+            setSelectedIds={setSelectedIds}
           />
 
           {selectedLeak && (
