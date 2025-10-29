@@ -1,6 +1,6 @@
 import { Routes, Route, NavLink } from "react-router-dom";
 import Dashboard from "./pages/Dashboard/Dashboard";
-// import Navbar from "./components/Navbar";
+import Navbar from "./components/Navbar";
 import Login from "./pages/Login";
 import ThreatIntelligence from "./pages/ThreatIntelligence/ThreatIntelligence";
 // import Campaigns from "./pages/Campaigns";
