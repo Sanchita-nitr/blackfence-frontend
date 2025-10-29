@@ -4,6 +4,7 @@ import { DataLeaksToolbar } from "../../components/ThreatIntelligenceComponents/
 import { DataLeaksTable } from "../../components/ThreatIntelligenceComponents/Components/DataLeaksTable";
 import { LeakDetailsDrawer } from "../../components/ThreatIntelligenceComponents/Components/LeakDetailsDrawer";
 import { FilterDrawer } from "../../components/ThreatIntelligenceComponents/Components/FilterDrawer";
+import Navbar from "../../../../../core/components/Navbar";
 
 export default function ThreatIntelligence() {
   const [leaks, setLeaks] = useState([]);

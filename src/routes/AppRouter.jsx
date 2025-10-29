@@ -1,19 +1,47 @@
-// src/routes/AppRouter.jsx
 import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
-// import NotFound from "../pages/NotFound";
+import { Routes, Route, Navigate } from "react-router-dom";
+import LoadingSpinner from "../core/components/Loader";
+import Login from "../pages/Login/Login";
+import ProtectedRoute from "./ProtectedRoute";
 
-// Lazy load only the modules you want
 const Breachfence = lazy(() => import("../modules/breachfence"));
 const Brandfence = lazy(() => import("../modules/brandfence"));
 
 export default function AppRouter() {
+  const isAuth = localStorage.getItem("isAuthenticated") === "true";
+
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<LoadingSpinner />}>
       <Routes>
-        <Route path="/breachfence/*" element={<Breachfence />} />
-        <Route path="/brandfence/*" element={<Brandfence />} />
-        {/* <Route path="*" element={<NotFound />} /> */}
+        {/* Public route — redirect to dashboard if already logged in */}
+        <Route
+          path="/"
+          element={
+            isAuth ? (
+              <Navigate to="/brandfence/dashboard" replace />
+            ) : (
+              <Login />
+            )
+          }
+        />
+
+        {/* Protected Routes */}
+        <Route
+          path="/breachfence/*"
+          element={
+            <ProtectedRoute>
+              <Breachfence />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/brandfence/*"
+          element={
+            <ProtectedRoute>
+              <Brandfence />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </Suspense>
   );

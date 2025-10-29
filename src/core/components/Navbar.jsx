@@ -263,18 +263,22 @@ const Navbar = () => {
                   Settings
                 </a>
                 <hr className="border-gray-200 my-1" />
-                <a
-                  href="/"
-                  className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
-                  style={{
-                    fontSize: config.fontSize,
-                    lineHeight: '20px',
-                    letterSpacing: '0%',
-                    fontWeight: config.fontWeight,
-                  }}
-                >
-                  Logout
-                </a>
+               <button
+  onClick={() => {
+    localStorage.setItem("isAuthenticated", "false");
+    window.location.href = "/"; // Redirect to login
+  }}
+  className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
+  style={{
+    fontSize: config.fontSize,
+    lineHeight: "20px",
+    letterSpacing: "0%",
+    fontWeight: config.fontWeight,
+  }}
+>
+  Logout
+</button>
+
               </div>
             )}
           </div>
