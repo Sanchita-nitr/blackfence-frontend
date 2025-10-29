@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Bell, ChevronDown } from 'lucide-react';
 import logo from "../../assets/Logo.svg"
+
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -33,33 +34,63 @@ const Navbar = () => {
 
   // Hardcoded left navigation items with routes
   const navItems = [
-    { label: "BrandFence", route: "/brandfence/dashboard" },
-    { label: "BreachFence", route: "/breachfence/dashboard" },
-    { label: "PerimeterFence", route: "/perimeterfence/dashboard" },
-    { label: "NetFence", route: "/netfence/dashboard" },
-    { label: "BotFence", route: "/botfence/dashboard" },
+    { label: "BrandFence", route: "/brandfence/dashboard", key: "brandfence" },
+    { label: "BreachFence", route: "/breachfence/dashboard", key: "breachfence" },
+    { label: "PerimeterFence", route: "/perimeterfence/dashboard", key: "perimeterfence" },
+    { label: "NetFence", route: "/netfence/dashboard", key: "netfence" },
+    { label: "BotFence", route: "/botfence/dashboard", key: "botfence" },
   ];
 
-  // Hardcoded right navigation items with routes
-  const rightNavItems = [
-    { label: "Dashboard", route: "/brandfence/dashboard", hasDropdown: true },
-    { label: "Threat Intelligence", route: "/brandfence/threat-intelligence", hasDropdown: true },
-    { label: "Events", route: "/brandfence/events" },
-    { label: "Groups", route: "/brandfence/groups" },
+  // Right navigation items template (without full routes)
+  const rightNavItemsTemplate = [
+    { label: "Dashboard", path: "dashboard", hasDropdown: true },
+    { label: "Threat Intelligence", path: "threat-intelligence", hasDropdown: true },
+    { label: "Events", path: "events" },
+    { label: "Groups", path: "groups" },
   ];
+
+  // Get current module key from activeTab
+  const getCurrentModuleKey = () => {
+    const currentNav = navItems.find(item => item.label === activeTab);
+    return currentNav ? currentNav.key : 'brandfence';
+  };
+
+  // Generate right nav items with dynamic routes based on active left tab
+  const getRightNavItems = () => {
+    const moduleKey = getCurrentModuleKey();
+    return rightNavItemsTemplate.map(item => ({
+      ...item,
+      route: `/${moduleKey}/${item.path}`
+    }));
+  };
 
   // Sync active tabs with current location
   useEffect(() => {
-    const leftMatch = navItems.find(item => item.route === location.pathname);
-    if (leftMatch) {
-      setActiveTab(leftMatch.label);
+    const pathSegments = location.pathname.split('/').filter(Boolean);
+    
+    if (pathSegments.length >= 1) {
+      const module = pathSegments[0]; // e.g., 'brandfence', 'breachfence'
+      
+      // Find and set the active left tab
+      const leftMatch = navItems.find(item => item.key === module.toLowerCase());
+      if (leftMatch) {
+        setActiveTab(leftMatch.label);
+      }
+      
+      // Find and set the active right tab
+      if (pathSegments.length >= 2) {
+        const subRoute = pathSegments[1]; // e.g., 'dashboard', 'threat-intelligence'
+        const rightMatch = rightNavItemsTemplate.find(
+          item => item.path === subRoute
+        );
+        if (rightMatch) {
+          setActiveRightTab(rightMatch.label);
+        }
+      } else {
+        setActiveRightTab('Dashboard');
+      }
     }
-
-    const rightMatch = rightNavItems.find(item => item.route === location.pathname);
-    if (rightMatch) {
-      setActiveRightTab(rightMatch.label);
-    }
-  }, [location.pathname, navItems, rightNavItems]);
+  }, [location.pathname]);
 
   // Hardcoded notification click handler
   const handleNotificationClick = () => {
@@ -69,6 +100,7 @@ const Navbar = () => {
   // Navigation handler for left nav items
   const handleLeftNavClick = (label, route) => {
     setActiveTab(label);
+    setActiveRightTab('Dashboard'); // Reset to Dashboard when switching modules
     navigate(route);
   };
 
@@ -77,6 +109,8 @@ const Navbar = () => {
     setActiveRightTab(label);
     navigate(route);
   };
+
+  const rightNavItems = getRightNavItems();
 
   return (
     <nav 
