@@ -3,23 +3,23 @@ import TickIcon from "../Assests/TickIcon.svg";
 import DownloadIcon from "../Assests/DownloadIcon.svg";
 
 const severityColor = {
-  CRITICAL: "bg-[#FF718B] text-white",
-  HIGH: "bg-[#FCB5C3] text-gray-800",
-  MEDIUM: "bg-[#F5C710] text-gray-800",
-  LOW: "bg-green-400 text-gray-800",
+  CRITICAL: "bg-[#FF718B] text-[#FFFFFF]",
+  HIGH: "bg-[#FCB5C3] text-[#000000]",
+  MEDIUM: "bg-[#F5C710] text-[#000000]",
+  LOW: "bg-[#7FE47E] text-[#000000]",
 };
 
 export function DataLeaksTable({ leaks = [], loading = false, onSelectLeak }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-100">
+    <div className="overflow-x-auto rounded-lg border-b border-[#E5E7EB]">
       {loading ? (
         <div className="p-6 text-center text-gray-500">Loading...</div>
       ) : (
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-600">
+          <thead className="bg-[#FAFAFA] text-[#6B6B6B] font-medium font-sans">
             <tr>
               <th className="py-3 px-4 text-left">
-                <input type="checkbox" className="accent-blue-600" />
+                {/* <input type="checkbox" className="accent-blue-600" /> */}
               </th>
               <th className="py-3 px-4 text-left">Affected Email/User</th>
               <th className="py-3 px-4 text-left">Leak Type</th>
@@ -37,11 +37,14 @@ export function DataLeaksTable({ leaks = [], loading = false, onSelectLeak }) {
                 <tr
                   key={item.id || i}
                   onClick={() => onSelectLeak(item)}
-                  className="border-t hover:bg-gray-50 transition-colors"
+                  className="border-t hover:bg-gray-50 transition-colors text-[#000000] w-[103px] h-[24px]"
                 >
                   {/* Checkbox */}
                   <td className="py-3 px-4">
-                    <input type="checkbox" className="accent-blue-600" />
+                    <input
+                      type="checkbox"
+                      className="accent-blue-600 w-[20px] h-[20px]"
+                    />
                   </td>
 
                   {/* Affected Email/User */}
@@ -53,16 +56,14 @@ export function DataLeaksTable({ leaks = [], loading = false, onSelectLeak }) {
                   <td className="py-3 px-4">{item.leak_type || "—"}</td>
 
                   {/* Leak Source */}
-                  <td className="py-3 px-4 text-blue-600 truncate">
-                    {item.source || "—"}
-                  </td>
+                  <td className="py-3 px-4">{item.source || "—"}</td>
 
                   {/* Severity */}
                   <td className="py-3 px-4">
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      className={`w-[64px] h-[33px] rounded-[10px] p-2 gap-1 flex items-center justify-center opacity-100 ${
                         severityColor[item.severity] ||
-                        "bg-[#7FE47E] text-white"
+                        "bg-[#7FE47E] text-[#000000]"
                       }`}
                     >
                       {item.severity || "—"}
@@ -70,12 +71,10 @@ export function DataLeaksTable({ leaks = [], loading = false, onSelectLeak }) {
                   </td>
 
                   {/* Status */}
-                  <td className="py-3 px-4 text-gray-700">
-                    {item.status || "—"}
-                  </td>
+                  <td className="py-3 px-4">{item.status || "—"}</td>
 
                   {/* Date */}
-                  <td className="py-3 px-4 text-gray-700">
+                  <td className="py-3 px-4 text-[#6B6B6B]">
                     {item.created
                       ? new Date(item.created).toLocaleString("en-IN", {
                           dateStyle: "medium",

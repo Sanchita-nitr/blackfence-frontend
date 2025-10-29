@@ -26,11 +26,19 @@ const formatDate = (dateString) => {
   }
 };
 
+const severityColor = {
+  CRITICAL: "bg-[#FF718B] text-white",
+  HIGH: "bg-[#FCB5C3] text-black",
+  MEDIUM: "bg-[#F5C710] text-black",
+  LOW: "bg-[#7FE47E] text-black",
+};
+
 export function LeakDetailsDrawer({ leak, onClose }) {
   if (!leak) return null;
 
   const affectedEmail = leak.emails?.[0] || "N/A";
   const status = leak.status || "Pending";
+  const severity = (leak.severity || "CRITICAL").toUpperCase();
   const threatDate = leak.created ? formatDate(leak.created) : "N/A";
   const threatType = "Malware / Credential Exfiltration";
   const threatDomain = "phishing.domainlogin";
@@ -58,7 +66,7 @@ export function LeakDetailsDrawer({ leak, onClose }) {
     ],
     [
       "Threat Domain :",
-      <span className="text-blue-600 bg-blue-50 px-2 py-0.5 rounded inline-block">
+      <span className="text-[#000000] bg-[#ECF4FF] px-2 py-0.5 rounded inline-block">
         {threatDomain}
       </span>,
     ],
@@ -66,7 +74,7 @@ export function LeakDetailsDrawer({ leak, onClose }) {
       "Malicious URL :",
       <a
         href={maliciousUrl}
-        className="text-blue-600 bg-blue-50 px-2 py-0.5 rounded inline-block max-w-[290px] truncate"
+        className="text-[#000000] bg-[#ECF4FF] px-2 py-0.5 rounded inline-block max-w-[290px] truncate"
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -77,7 +85,7 @@ export function LeakDetailsDrawer({ leak, onClose }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-end z-50">
-      <div className="relative w-[687px] bg-white h-full overflow-y-auto shadow-2xl p-6 animate-slide-in rounded-l-2xl">
+      <div className="relative w-[687px] bg-white h-full overflow-y-auto shadow-2xl p-10 animate-slide-in rounded-l-2xl">
         {/* === Left side close arrow === */}
         <button
           onClick={onClose}
@@ -90,9 +98,9 @@ export function LeakDetailsDrawer({ leak, onClose }) {
 
         {/* === Header section === */}
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-[15px] font-medium text-gray-800">
+          <h2 className="text-[15px] font-medium text-[#6B6B6B]">
             Affected email:{" "}
-            <span className="font-semibold text-blue-700">{affectedEmail}</span>
+            <span className="font-bold text-[#000000]">{affectedEmail}</span>
           </h2>
 
           {/* === Action Icons - Fixed styling to match the circular buttons === */}
@@ -106,11 +114,11 @@ export function LeakDetailsDrawer({ leak, onClose }) {
         </div>
 
         {/* === Description card === */}
-        <div className="bg-gray-50 rounded-lg p-4 mb-4 border border-gray-100">
-          <h3 className="text-sm font-semibold text-gray-800 mb-1">
+        <div className="bg-[#F5F5F5] rounded-lg p-4 mb-4 border border-[#E4E4E4]">
+          <h3 className="text-sm font-semibold text-[#6B6B6B] mb-1">
             Description
           </h3>
-          <p className="text-sm text-gray-700 leading-relaxed">
+          <p className="text-sm text-[#000000] leading-relaxed">
             This email address was found in a high-risk leak tied to a known
             Phishing/Credential Harvesting Domain. Threat actors intend to use
             this data for Account Takeover (ATO) and Spear Phishing.
@@ -118,41 +126,48 @@ export function LeakDetailsDrawer({ leak, onClose }) {
         </div>
 
         {/* === Mandatory Action card - Fixed alignment and structure === */}
-        <div className="bg-red-50 border border-red-100 rounded-lg p-4 mb-5">
-          <div className="flex items-start gap-2">
-            <AlertTriangle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
-            <div>
-              {" "}
-              <h3 className="text-sm font-semibold text-red-700 mb-1">
-                Mandatory Action
-              </h3>
-              <p className="text-sm text-red-700 leading-relaxed">
-                Immediately reset your password for this email (must be unique)
-                and validate/enable Multi-Factor Authentication (MFA). Review
-                mail forwarding rules for unauthorized changes.
-              </p>
-            </div>
+        <div className="bg-[#F5F5F5] border border-[#E4E4E4] rounded-lg p-4 mb-5">
+          <div className="flex items-center gap-2 mb-2">
+            <AlertTriangle className="w-4 h-4 text-[#6B6B6B]" />
+            <h3 className="text-sm font-medium text-[#6B6B6B]">
+              Mandatory Action
+            </h3>
           </div>
+          <p className="text-sm text-[#000000] leading-relaxed">
+            Immediately reset your password for this email (must be unique) and
+            validate/enable Multi-Factor Authentication (MFA). Review mail
+            forwarding rules for unauthorized changes.
+          </p>
         </div>
 
-        {/* === Status / Priority / Action Due - Fixed alignment and priority tag === */}
-        <div className="grid grid-cols-3 text-center text-sm mb-5 border border-gray-100 rounded-lg py-3">
-          <div className="flex flex-col gap-1 items-center">
-            <p className="text-gray-500">Status</p>
-            <p className="font-medium capitalize">{status}</p>
-          </div>
-          <div className="flex flex-col gap-1 items-center">
-            <p className="text-gray-500">Priority</p>
-            <span className="inline-block bg-red-600 text-white px-2 py-0.5 rounded text-xs font-semibold">
-              Critical
-            </span>
-          </div>
-          <div className="flex flex-col gap-1 items-center">
-            <p className="text-gray-500">Action Due</p>
-            <span className="text-red-600 font-semibold">
-              {leak.action_due || "Today"}
-            </span>
-          </div>
+        {/* === Status Table === */}
+        <div className="text-sm mb-5 border border-[#E4E4E4] rounded-lg">
+          <table className="w-full">
+            <thead>
+              <tr className="bg-[#F5F5F5] text-[#6B6B6B] text-left">
+                <th className="font-medium py-2 px-3">Status</th>
+                <th className="font-medium py-2 px-3">Priority</th>
+                <th className="font-medium py-2 px-3">Action Due</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="text-black border-t border-[#E4E4E4]">
+                <td className="py-2 px-3 capitalize">{status}</td>
+                <td className="py-2 px-3">
+                  <span
+                    className={`inline-block px-3 py-1 rounded text-xs font-semibold ${
+                      severityColor[severity] || severityColor.CRITICAL
+                    }`}
+                  >
+                    {severity}
+                  </span>
+                </td>
+                <td className="py-2 px-3 text-[#C00000] font-semibold">
+                  Today
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         {/* === Metadata Section - Fixed alignment, separators, and dynamic mapping === */}
@@ -161,20 +176,20 @@ export function LeakDetailsDrawer({ leak, onClose }) {
             <div
               key={idx}
               className={`flex justify-between items-start py-1.5 ${
-                idx < metadataItems.length - 1 ? "border-b border-gray-100" : ""
+                idx < metadataItems.length - 1 ? "" : ""
               }`}
             >
-              <span className="text-gray-500 basis-1/3 flex-shrink-0">
+              <span className="text-[#6B6B6B] basis-1/3 flex-shrink-0">
                 {label}
               </span>
-              <span className="text-gray-800 text-right max-w-[66%] break-words">
+              <span className="text-[#000000] text-right max-w-[66%] break-words">
                 {value}
               </span>
             </div>
           ))}
 
           {/* View More Metadata Button */}
-          <button className="flex items-center justify-between w-full mt-5 text-blue-600 font-medium border-t border-gray-100 pt-3 hover:text-blue-800 transition">
+          <button className="flex items-center justify-between w-full mt-5 text-[#1B1B1B] border-b border-[#E4E4E4] pt-3  transition">
             <span>View More Metadata</span>
             <ChevronRight className="w-4 h-4" />{" "}
           </button>
