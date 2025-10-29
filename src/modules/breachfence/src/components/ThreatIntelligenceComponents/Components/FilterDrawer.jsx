@@ -31,21 +31,21 @@ const CheckboxGroup = ({
   };
 
   return (
-    <div className="mb-6">
+    <div className="mb-6 border border-[#FFFFFF] bg-[#FFFFFF] p-4 rounded-lg">
       <div className="flex justify-between items-center mb-2">
         <h3 className="text-md font-semibold text-gray-800">{title}</h3>
         <div className="flex items-center gap-3">
           {options.length > 0 && (
             <button
               onClick={handleSelectAll}
-              className="text-sm text-blue-600 hover:text-blue-700"
+              className="text-sm text-[#0E4DA6] px-2 py-1 rounded-md bg-[#ECF4FF]"
             >
               {allSelected ? "Deselect All" : "Select All"}
             </button>
           )}
           <button
             onClick={() => onChange([])}
-            className="text-sm text-blue-600 hover:text-blue-700"
+            className="text-sm text-[#0E4DA6]  px-2 py-1 rounded-md bg-[#ECF4FF]"
           >
             Reset
           </button>
@@ -59,7 +59,7 @@ const CheckboxGroup = ({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search"
-            className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm"
+            className="w-full pl-9 pr-3 py-2 rounded-lg text-sm bg-[#F5F5F5]"
           />
         </div>
       )}
@@ -102,8 +102,8 @@ const DateRangePicker = ({
   onStartChange,
   onEndChange,
 }) => (
-  <div className="mb-6">
-    <h3 className="text-md font-semibold text-gray-800 mb-2">Date Range</h3>
+  <div className="mb-6 border border-[#FFFFFF] bg-[#FFFFFF] p-4 rounded-lg">
+    <h3 className="text-md font-semibold text-[#000000] mb-2">Date</h3>
     <div className="flex gap-3">
       <div className="flex items-center border border-gray-200 rounded-lg px-2 py-1.5 w-1/2">
         <Calendar className="w-4 h-4 text-gray-500 mr-2" />
@@ -224,10 +224,8 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex justify-end">
-      <div className="w-[600px] h-full bg-white shadow-xl flex flex-col">
+      <div className="w-[600px] h-full bg-[#F9FAFB] shadow-xl flex flex-col">
         <div className="p-6 overflow-y-auto flex-grow">
-          <h2 className="text-lg font-semibold mb-4">Filters</h2>
-
           {loading && <p className="text-gray-500">Loading filters...</p>}
 
           {!loading && (
@@ -255,23 +253,17 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
           )}
         </div>
 
-        <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between">
-          <button
-            onClick={handleReset}
-            className="text-blue-600 font-medium hover:text-blue-700"
-          >
+        <div className="sticky bottom-0 bg-[#F9FAFB] border-t p-4 flex justify-between">
+          <button onClick={handleReset} className="text-[#1E64C8] font-medium">
             Reset
           </button>
           <div className="space-x-3">
-            <button
-              onClick={onClose}
-              className="text-blue-600 font-medium hover:text-blue-700"
-            >
+            <button onClick={onClose} className="text-[#1E64C8] font-medium">
               Cancel
             </button>
             <button
               onClick={handleApply}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700"
+              className="px-4 py-2 bg-[#1E64C8] text-[#ECF4FF] rounded-md font-medium"
             >
               Apply Filters
             </button>
