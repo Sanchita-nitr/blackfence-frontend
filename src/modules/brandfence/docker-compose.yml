@@ -1,0 +1,16 @@
+version: "3.8"
+
+services:
+  gui:
+    image: brandfence-frontend:latest
+    ports:
+      - "3000:3000"
+    networks:
+      - brandfence
+    restart: always
+
+networks:
+  brandfence:
+    external: true
+
+ 
