@@ -5,6 +5,7 @@ import { DataLeaksTable } from "../../components/ThreatIntelligenceComponents/Co
 // import Navbar from "../../components/Navbar";
 import { LeakDetailsDrawer } from "../../components/ThreatIntelligenceComponents/Components/LeakDetailsDrawer";
 import { FilterDrawer } from "../../components/ThreatIntelligenceComponents/Components/FilterDrawer";
+import Navbar from "../../../../../core/components/Navbar";
 
 export default function ThreatIntelligence() {
   const [leaks, setLeaks] = useState([]);
@@ -64,7 +65,7 @@ export default function ThreatIntelligence() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* <Navbar /> */}
+      <Navbar />
       <div className="p-6 bg-[#fafbfc]">
         <div className="mx-auto bg-white rounded-xl shadow-sm p-6 border border-gray-100">
           <DataLeaksHeader

@@ -1,19 +1,18 @@
+// GlobalLeakSummary.jsx (Updated)
 import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
-import { Info, AlertCircle, ChevronDown } from "lucide-react";
-import { Button } from "./ui/button";
-import { useState, useRef, useEffect } from "react";
+import { Info, AlertCircle } from "lucide-react";
+import { useState, useEffect } from "react";
 import axios from "axios";
+import PeriodDropdown from "../../../../core/components/PeriodDropdown";
 
 function GlobalLeakSummary({ onError }) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [selectedPeriod, setSelectedPeriod] = useState("This Year");
+  const [selectedPeriod, setSelectedPeriod] = useState("This Month");
   const [summaryData, setSummaryData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const dropdownRef = useRef(null);
 
   const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
 
-  // Map labels to backend sort keys
   const periodOptions = [
     { label: "Today", value: "today" },
     { label: "This Week", value: "this_week" },
@@ -34,17 +33,6 @@ function GlobalLeakSummary({ onError }) {
     return Math.max(minWidth, dynamicWidth);
   };
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsDropdownOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
   useEffect(() => {
     fetchLeaksSummary();
   }, [selectedPeriod]);
@@ -54,51 +42,40 @@ function GlobalLeakSummary({ onError }) {
       setLoading(true);
       if (onError) onError(null);
 
-      // Get API value for selected period
       const periodValue =
-        periodOptions.find((p) => p.label === selectedPeriod)?.value || "";
+        periodOptions.find((p) => p.label === selectedPeriod)?.value ?? "";
 
-      const response = await axios.post(
+      const { data } = await axios.post(
         `${BASE_URL}v1/dashboard/get-leaks-summary`,
         { sort: periodValue }
       );
 
-      if (!response.data.success) {
-        throw new Error(response.data.message || "Failed to retrieve summary");
-      }
+      if (!data.success) throw new Error(data.message ?? "Failed");
 
-      const transformedData = {
-        totalLeakedRecords: response.data.data?.total_leaks || 0,
+      const transformed = {
+        totalLeakedRecords: data.data?.total_leaks ?? 0,
         severityCounts: {
-          critical: response.data.data?.critical || 0,
-          high: response.data.data?.high || 0,
-          medium: response.data.data?.medium || 0,
-          low: response.data.data?.low || 0,
+          critical: data.data?.critical ?? 0,
+          high: data.data?.high ?? 0,
+          medium: data.data?.medium ?? 0,
+          low: data.data?.low ?? 0,
         },
-        urgentLeaks: response.data.data?.urgent_leaks || [],
+        urgentLeaks: data.data?.urgent_leaks ?? [],
       };
-
-      setSummaryData(transformedData);
+      setSummaryData(transformed);
     } catch (err) {
-      console.error("Error fetching leaks summary:", err);
-
-      if (onError) {
+      console.error(err);
+      if (onError)
         onError({
           component: "GlobalLeakSummary",
           message: err.message,
           timestamp: new Date().toISOString(),
         });
-      }
 
-      // Fallback
+      // fallback
       setSummaryData({
         totalLeakedRecords: 34856,
-        severityCounts: {
-          critical: 12,
-          high: 45,
-          medium: 120,
-          low: 89,
-        },
+        severityCounts: { critical: 12, high: 45, medium: 120, low: 89 },
         urgentLeaks: [
           {
             severity: "critical",
@@ -113,7 +90,7 @@ function GlobalLeakSummary({ onError }) {
           {
             severity: "critical",
             message:
-              "Immediate password reset required for 2 high-profile accounts due to credential exposure",
+              "Immediate password reset required for 2 high-profile accounts",
           },
         ],
       });
@@ -122,43 +99,33 @@ function GlobalLeakSummary({ onError }) {
     }
   };
 
-  const getSeverityColor = (severity) => {
-    const colors = {
+  const getSeverityColor = (s) => {
+    const map = {
       critical: "#FF718B",
       high: "#FCB5C3",
       medium: "#F5C710",
       low: "#7FE47E",
     };
-    return colors[severity?.toLowerCase()] || "#FF718B";
+    return map[s?.toLowerCase()] ?? "#FF718B";
+  };
+
+  const handlePeriodSelect = (period) => {
+    setSelectedPeriod(period);
+    setIsDropdownOpen(false);
   };
 
   if (loading) {
     return (
-      <Card
-        className="shadow"
-        style={{ borderRadius: "10px", padding: "24px", height: "360px" }}
-      >
-        <div className="flex items-center justify-center h-full">
-          <div className="text-gray-500">Loading...</div>
-        </div>
-      </Card>
+      <div className="w-full h-full flex items-center justify-center bg-white rounded-lg shadow">
+        <span className="text-gray-500">Loading...</span>
+      </div>
     );
   }
 
   return (
-    <Card
-      className="shadow"
-      style={{
-        borderRadius: "10px",
-        opacity: 1,
-        padding: "24px",
-        height: "360px",
-        // width:"417px"
-        
-      }}
-    >
+    <Card className="h-[380px] flex flex-col rounded-lg shadow p-6">
       <CardHeader className="flex items-center justify-between p-0 mb-4">
-        <div className="flex items-center justify-between w-full">
+        <div className="flex w-full items-center justify-between">
           <div className="flex items-center gap-2">
             <CardTitle className="text-lg font-semibold">
               Critical Leak Summary
@@ -166,93 +133,61 @@ function GlobalLeakSummary({ onError }) {
             <Info className="w-4 h-4 text-blue-500" />
           </div>
 
-          {/* Dropdown */}
-          <div className="relative" ref={dropdownRef}>
-            <Button
-              variant="outline"
-              size="sm"
-              className="px-3 py-1.5 bg-white text-blue-700 border border-blue-500 rounded text-sm flex items-center gap-1.5 hover:bg-gray-50"
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            >
-              <span className="text-sm font-normal">{selectedPeriod}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-blue-500" />
-            </Button>
-
-            {isDropdownOpen && (
-              <div
-                className="absolute right-0 mt-1 bg-white border border-gray-200 rounded shadow-lg z-10"
-                style={{ width: "150px", padding: "8px 0" }}
-              >
-                {periodOptions.map((option) => (
-                  <label
-                    key={option.label}
-                    className="flex items-center px-3 py-2 hover:bg-gray-50 cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedPeriod === option.label}
-                      onChange={() => {
-                        setSelectedPeriod(option.label);
-                        setIsDropdownOpen(false);
-                      }}
-                      className="w-4 h-4 mr-2 accent-blue-500"
-                    />
-                    <span className="text-sm">{option.label}</span>
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
+          {/* Period Dropdown */}
+          <PeriodDropdown
+            isOpen={isDropdownOpen}
+            selectedPeriod={selectedPeriod}
+            options={periodOptions}
+            onToggle={() => setIsDropdownOpen((v) => !v)}
+            onSelect={handlePeriodSelect}
+            onClose={() => setIsDropdownOpen(false)}
+          />
         </div>
       </CardHeader>
 
-      <CardContent className="p-0">
-        {/* Total Leaks */}
+      <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
+        {/* Total */}
         <div className="flex items-baseline justify-between mb-4">
           <div className="text-4xl font-bold">
-            {summaryData?.totalLeakedRecords?.toLocaleString() || "0"}
+            {summaryData?.totalLeakedRecords?.toLocaleString() ?? "0"}
           </div>
           <div className="text-sm text-gray-500">Total Leaked records</div>
         </div>
 
-        {/* Severity Counts */}
+        {/* Severity pills */}
         <div className="flex gap-2 mb-4 flex-wrap">
-          {["critical", "high", "medium", "low"].map((level) => (
-            <div key={level}>
-              <span className="block text-sm capitalize">{level}</span>
+          {["critical", "high", "medium", "low"].map((lvl) => (
+            <div key={lvl}>
+              <span className="block text-sm capitalize">{lvl}</span>
               <span
-                className="px-3 py-1 text-[#000000] rounded-full text-sm flex items-center justify-center transition-all duration-300 mt-1"
+                className="mt-1 px-3 py-1 rounded-full text-sm flex items-center justify-center transition-all duration-300"
                 style={{
                   width: `${calculateWidth(
-                    summaryData?.severityCounts?.[level] || 0
+                    summaryData?.severityCounts?.[lvl] ?? 0
                   )}px`,
                   height: "33px",
-                  borderRadius: "10px",
-                  background: getSeverityColor(level),
-                  color: level === "critical" ? "white" : "black",
+                  background: getSeverityColor(lvl),
+                  color: lvl === "critical" ? "white" : "black",
                 }}
               >
-                {summaryData?.severityCounts?.[level] || 0}
+                {summaryData?.severityCounts?.[lvl] ?? 0}
               </span>
             </div>
           ))}
         </div>
 
-        {/* Urgent Leaks */}
-        <div
-          className="space-y-2 text-sm overflow-y-auto"
-          style={{ maxHeight: "140px" }}
-        >
-          {summaryData?.urgentLeaks?.length > 0 ? (
-            summaryData.urgentLeaks.map((leak, index) => (
-              <div key={index} className="flex items-start gap-2">
+        {/* Urgent list */}
+        <div className="flex-1 overflow-y-auto space-y-2 text-sm">
+          {summaryData?.urgentLeaks?.length ? (
+            summaryData.urgentLeaks.map((leak, i) => (
+              <div key={i} className="flex items-start gap-2">
                 <AlertCircle
                   className="w-4 h-4 mt-0.5 flex-shrink-0"
                   style={{ color: getSeverityColor(leak.severity) }}
                 />
                 <span>
-                  <strong>{leak.title || "Most urgent leak"}:</strong>{" "}
-                  {leak.message || leak.description}
+                  <strong>{leak.title ?? "Most urgent leak"}:</strong>{" "}
+                  {leak.message}
                 </span>
               </div>
             ))

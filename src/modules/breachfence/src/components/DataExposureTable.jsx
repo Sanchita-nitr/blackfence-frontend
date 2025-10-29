@@ -41,7 +41,7 @@ function DataExposureTable({ onError }) {
       const formattedData = apiData.map((item) => ({
         label: formatFieldName(item.field),
         value: item.count?.toLocaleString() || 0,
-        status: item.imp || "No impact data",
+        status: item.action || "No impact data",
       }));
 
       setDataExposure(formattedData);

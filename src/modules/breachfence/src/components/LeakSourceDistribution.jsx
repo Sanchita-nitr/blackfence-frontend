@@ -1,23 +1,14 @@
+// LeakSourceDistribution.jsx (Updated)
 import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
+import PeriodDropdown from "../../../../core/components/PeriodDropdown"
 
 function LeakSourceDistribution() {
   const [distribution, setDistribution] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [selectedFilter, setSelectedFilter] = useState("this_year");
-
-  const formatTitle = (title) => {
-    if (!title) return "";
-    return title
-      .replace(/_/g, " ")
-      .split(" ")
-      .map((word) => {
-        if (word.length <= 3 && /^[A-Z0-9]+$/.test(word)) return word;
-        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-      })
-      .join(" ");
-  };
+  const [selectedFilter, setSelectedFilter] = useState("This Month");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
 
@@ -31,23 +22,31 @@ function LeakSourceDistribution() {
     { label: "Last Year", value: "last_year" },
   ];
 
+  const formatTitle = (t) =>
+    t
+      ? t
+          .replace(/_/g, " ")
+          .split(" ")
+          .map((w) =>
+            w.length <= 3 && /^[A-Z0-9]+$/.test(w)
+              ? w
+              : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
+          )
+          .join(" ")
+      : "";
+
   const fetchDistribution = async (filterValue) => {
     try {
       setLoading(true);
       setError(null);
-
-      const response = await axios.post(
+      const { data } = await axios.post(
         `${BASE_URL}v1/dashboard/get-leak-source-distribution`,
         { search: filterValue }
       );
-
-      if (response.data.success) {
-        setDistribution(response.data.data?.distribution || []);
-      } else {
-        setError("Failed to fetch leak source distribution");
-      }
-    } catch (err) {
-      console.error("Error fetching leak source distribution:", err);
+      if (data.success) setDistribution(data.data?.distribution ?? []);
+      else setError("Failed to fetch data");
+    } catch (e) {
+      console.error(e);
       setError("Error loading data");
     } finally {
       setLoading(false);
@@ -55,34 +54,25 @@ function LeakSourceDistribution() {
   };
 
   useEffect(() => {
-    fetchDistribution(selectedFilter);
+    const selectedOption = filters.find((opt) => opt.label === selectedFilter);
+    if (selectedOption) {
+      fetchDistribution(selectedOption.value);
+    }
   }, [selectedFilter]);
 
   const groupedData = useMemo(() => {
-    const grouped = {};
-
-    distribution.forEach((item) => {
-      const { title, count, severity } = item;
-      if (!grouped[title]) {
-        grouped[title] = {
-          name: title,
-          HIGH: 0,
-          MEDIUM: 0,
-          LOW: 0,
-          CRITICAL: 0,
-          total: 0,
-        };
-      }
-      grouped[title][severity] = (grouped[title][severity] || 0) + count;
-      grouped[title].total += count;
+    const g = {};
+    distribution.forEach(({ title, count, severity }) => {
+      if (!g[title])
+        g[title] = { name: title, HIGH: 0, MEDIUM: 0, LOW: 0, CRITICAL: 0, total: 0 };
+      g[title][severity] = (g[title][severity] ?? 0) + count;
+      g[title].total += count;
     });
-
-    return Object.values(grouped);
+    return Object.values(g);
   }, [distribution]);
 
-  const maxTotal = Math.max(...groupedData.map((item) => item.total || 0), 1);
+  const maxTotal = Math.max(...groupedData.map((i) => i.total || 0), 1);
 
-  // ✅ Define consistent severity colors (same for bars + legend)
   const severityColors = {
     CRITICAL: "#FF718B",
     HIGH: "#FCB5C3",
@@ -90,8 +80,13 @@ function LeakSourceDistribution() {
     LOW: "#7FE47E",
   };
 
+  const handlePeriodSelect = (period) => {
+    setSelectedFilter(period);
+    setDropdownOpen(false);
+  };
+
   return (
-    <div className="bg-white rounded-lg shadow p-6 h-[360px]">
+    <div className="h-[380px] flex flex-col bg-white rounded-lg shadow p-6 border-2">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
@@ -103,41 +98,35 @@ function LeakSourceDistribution() {
           </div>
         </div>
 
-        <select
-          className="px-3 py-1 border border-blue-500 text-blue-600 text-sm rounded bg-white cursor-pointer focus:outline-none"
-          value={selectedFilter}
-          onChange={(e) => setSelectedFilter(e.target.value)}
-        >
-          {filters.map((f) => (
-            <option key={f.value} value={f.value}>
-              {f.label}
-            </option>
-          ))}
-        </select>
+        <PeriodDropdown
+          isOpen={dropdownOpen}
+          selectedPeriod={selectedFilter}
+          options={filters}
+          onToggle={() => setDropdownOpen((v) => !v)}
+          onSelect={handlePeriodSelect}
+          onClose={() => setDropdownOpen(false)}
+        />
       </div>
 
-      {/* Loading / Error / No Data */}
-      {loading ? (
-        <div className="text-gray-500 text-sm">
-          Loading distribution data...
-        </div>
-      ) : error ? (
-        <div className="text-red-500 text-sm">{error}</div>
-      ) : groupedData.length === 0 ? (
-        <div className="text-gray-500 text-sm">No data available</div>
-      ) : (
-        <>
-          {/* Bars */}
+      {/* Body */}
+      <div className="flex-1 overflow-y-auto">
+        {loading ? (
+          <p className="text-gray-500 text-sm">Loading distribution data...</p>
+        ) : error ? (
+          <p className="text-red-500 text-sm">{error}</p>
+        ) : groupedData.length === 0 ? (
+          <p className="text-gray-500 text-sm">No data available</p>
+        ) : (
           <div className="space-y-4">
-            {groupedData.map((item, index) => {
-              const criticalPercent = ((item.CRITICAL || 0) / maxTotal) * 100;
-              const highPercent = ((item.HIGH || 0) / maxTotal) * 100;
-              const mediumPercent = ((item.MEDIUM || 0) / maxTotal) * 100;
-              const lowPercent = ((item.LOW || 0) / maxTotal) * 100;
+            {groupedData.map((item, idx) => {
+              const c = ((item.CRITICAL || 0) / maxTotal) * 100;
+              const h = ((item.HIGH || 0) / maxTotal) * 100;
+              const m = ((item.MEDIUM || 0) / maxTotal) * 100;
+              const l = ((item.LOW || 0) / maxTotal) * 100;
 
               return (
-                <div key={index} className="flex items-center gap-3">
-                  <span className="text-sm text-[#0D0D0D] w-28 flex-shrink-0 truncate font-inter font-semibold">
+                <div key={idx} className="flex items-center gap-3">
+                  <span className="text-sm text-[#0D0D0D] w-28 flex-shrink-0 truncate font-semibold">
                     {formatTitle(item.name)}
                   </span>
 
@@ -146,39 +135,39 @@ function LeakSourceDistribution() {
                       <div
                         className="h-6 rounded-l"
                         style={{
-                          width: `${criticalPercent}%`,
+                          width: `${c}%`,
                           backgroundColor: severityColors.CRITICAL,
                         }}
-                      ></div>
+                      />
                     )}
                     {item.HIGH > 0 && (
                       <div
                         className="h-6"
                         style={{
-                          width: `${highPercent}%`,
+                          width: `${h}%`,
                           backgroundColor: severityColors.HIGH,
                         }}
-                      ></div>
+                      />
                     )}
                     {item.MEDIUM > 0 && (
                       <div
                         className="h-6"
                         style={{
-                          width: `${mediumPercent}%`,
+                          width: `${m}%`,
                           backgroundColor: severityColors.MEDIUM,
                         }}
-                      ></div>
+                      />
                     )}
                     {item.LOW > 0 && (
                       <div
                         className="h-6 rounded-r"
                         style={{
-                          width: `${lowPercent}%`,
+                          width: `${l}%`,
                           backgroundColor: severityColors.LOW,
                         }}
-                      ></div>
+                      />
                     )}
-                    <span className="text-sm text-gray-600 ml-2 flex-shrink-0">
+                    <span className="ml-2 text-sm text-gray-600 flex-shrink-0">
                       {item.total}
                     </span>
                   </div>
@@ -186,40 +175,21 @@ function LeakSourceDistribution() {
               );
             })}
           </div>
+        )}
+      </div>
 
-          {/* Legend */}
-          <div className="mt-6 flex flex-wrap gap-6 text-sm items-center justify-center font-inter">
-            <div className="flex items-center justify-center gap-2">
-              <div
-                className="w-3 h-3 rounded-sm"
-                style={{ backgroundColor: severityColors.CRITICAL }}
-              ></div>
-              <span className="text-[#282828]">Critical</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div
-                className="w-3 h-3 rounded-sm"
-                style={{ backgroundColor: severityColors.HIGH }}
-              ></div>
-              <span className="text-[#282828]">High</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div
-                className="w-3 h-3 rounded-sm"
-                style={{ backgroundColor: severityColors.MEDIUM }}
-              ></div>
-              <span className="text-[#282828]">Medium</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div
-                className="w-3 h-3 rounded-sm"
-                style={{ backgroundColor: severityColors.LOW }}
-              ></div>
-              <span className="text-[#282828]">Low</span>
-            </div>
+      {/* Legend */}
+      <div className="mt-6 flex flex-wrap gap-6 justify-center text-sm">
+        {["CRITICAL", "HIGH", "MEDIUM", "LOW"].map((sev) => (
+          <div key={sev} className="flex items-center gap-2">
+            <div
+              className="w-3 h-3 rounded-sm"
+              style={{ backgroundColor: severityColors[sev] }}
+            />
+            <span className="text-[#282828]">{sev}</span>
           </div>
-        </>
-      )}
+        ))}
+      </div>
     </div>
   );
 }

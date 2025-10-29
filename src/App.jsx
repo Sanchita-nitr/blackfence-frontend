@@ -8,7 +8,7 @@ export default function App() {
     <Router>
       <div className="min-h-screen flex flex-col">
         {/* ✅ Navbar on top */}
-        <Navbar />
+        {/* <Navbar /> */}
 
         {/* ✅ Main content area */}
         <main className="flex-1">
