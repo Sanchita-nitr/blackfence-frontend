@@ -9,48 +9,44 @@ const severityColor = {
   LOW: "bg-[#7FE47E] text-[#000000]",
 };
 
-export function DataLeaksTable({ leaks = [], loading = false, onSelectLeak }) {
-  // Download handler
+export function DataLeaksTable({
+  leaks = [],
+  loading = false,
+  onSelectLeak,
+  selectedIds = [],
+  setSelectedIds,
+}) {
+  const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
+
   const handleDownload = async (id) => {
     try {
-      const response = await fetch(
-        "https://blackfence.test.saptanglabs.com/api/v1/data-leaks/get-export-data",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ ids: [id] }),
-        }
-      );
+      const response = await fetch(`${BASE_URL}v1/data-leaks/get-export-data`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: [id] }),
+      });
 
-      if (!response.ok) {
-        throw new Error("Failed to download file");
-      }
-
-      // Convert response to Blob (binary data)
+      if (!response.ok) throw new Error("Failed to download file");
       const blob = await response.blob();
-
-      // Create temporary download link
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-
-      // Optional: filename from response headers or default
-      const disposition = response.headers.get("Content-Disposition");
-      const filenameMatch = disposition?.match(/filename="?(.+)"?/);
-      const filename = filenameMatch
-        ? filenameMatch[1]
-        : `leak-report-${id}.xlsx`;
-
-      a.download = filename;
-      document.body.appendChild(a);
+      a.download = `leak-${id}.xlsx`;
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Download failed:", error);
-      alert("Failed to download report. Please try again.");
+      alert("Failed to download report.");
+    }
+  };
+
+  const toggleSelect = (e, id) => {
+    e.stopPropagation();
+    if (selectedIds.includes(id)) {
+      setSelectedIds(selectedIds.filter((x) => x !== id));
+    } else {
+      setSelectedIds([...selectedIds, id]);
     }
   };
 
@@ -81,24 +77,24 @@ export function DataLeaksTable({ leaks = [], loading = false, onSelectLeak }) {
                   onClick={() => onSelectLeak(item)}
                   className="border-t hover:bg-gray-50 transition-colors text-[#000000]"
                 >
-                  {/* Checkbox */}
-                  <td className="py-3 px-4">
+                  <td
+                    className="py-3 px-4"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <input
                       type="checkbox"
+                      checked={selectedIds.includes(item.id)}
+                      onChange={(e) => toggleSelect(e, item.id)}
                       className="accent-blue-600 w-[20px] h-[20px]"
                     />
                   </td>
 
-                  {/* Affected Email/User */}
                   <td className="py-3 px-4">
                     {item.emails?.length > 0 ? item.emails.join(", ") : "—"}
                   </td>
-                  {/* Leak Type */}
                   <td className="py-3 px-4">{item.leak_type || "—"}</td>
-                  {/* Leak Source */}
                   <td className="py-3 px-4">{item.source || "—"}</td>
 
-                  {/* Severity */}
                   <td className="py-3 px-4">
                     <span
                       className={`w-[64px] h-[33px] rounded-[10px] p-2 flex items-center justify-center ${
@@ -120,11 +116,11 @@ export function DataLeaksTable({ leaks = [], loading = false, onSelectLeak }) {
                       : "—"}
                   </td>
 
-                  <td className="py-3 px-4">
-                    <div
-                      className="flex justify-center gap-3"
-                      onClick={(e) => e.stopPropagation()} // prevent row click
-                    >
+                  <td
+                    className="py-3 px-4"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="flex justify-center gap-3">
                       <button title="Mark Resolved">
                         <img src={TickIcon} alt="Mark Resolved" />
                       </button>
