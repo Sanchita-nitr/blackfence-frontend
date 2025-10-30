@@ -22,7 +22,7 @@ COPY . .
 RUN pnpm run build
 
 # Expose Vite preview port
-EXPOSE 4173
+EXPOSE 80
 
 # Run the Vite preview server
 CMD ["pnpm", "run", "preview"]
