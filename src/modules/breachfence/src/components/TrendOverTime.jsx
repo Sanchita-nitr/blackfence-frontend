@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Info, ChevronDown } from 'lucide-react';
 import axios from 'axios';
+import InfoTooltip from "../../../../core/components/InfoTip";
+
 
 const TrendOverTime = ({ onError }) => {
   const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
@@ -153,7 +155,7 @@ const TrendOverTime = ({ onError }) => {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <h3 className="text-lg font-semibold text-gray-800">Trend Over Time</h3>
-          <Info className="w-4 h-4 text-gray-400 cursor-help" />
+          <InfoTooltip text="Visualise leak surges and declines over time and correlate them with company events"/>
         </div>
 
         <div className="flex items-center gap-4">
