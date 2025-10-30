@@ -40,8 +40,10 @@ export function LeakDetailsDrawer({ leak, onClose }) {
   const status = leak.status || "Pending";
   const severity = (leak.severity || "CRITICAL").toUpperCase();
   const threatDate = leak.created ? formatDate(leak.created) : "N/A";
-  const threatType = "Malware / Credential Exfiltration";
-  const threatDomain = "phishing.domainlogin";
+  // const threatType = "Malware / Credential Exfiltration";
+  const threatType =
+    (leak.leak_name || "N/A") + "/" + (leak.leak_type || "N/A");
+  const threatDomain = leak.entityValue || "N/A";
   const maliciousUrl = "https://phishing.domainlogin-starkenterprises.com";
 
   const actionIcons = [
@@ -119,9 +121,10 @@ export function LeakDetailsDrawer({ leak, onClose }) {
             Description
           </h3>
           <p className="text-sm text-[#000000] leading-relaxed">
-            This email address was found in a high-risk leak tied to a known
+            {leak.description ||
+              `This email address was found in a high-risk leak tied to a known
             Phishing/Credential Harvesting Domain. Threat actors intend to use
-            this data for Account Takeover (ATO) and Spear Phishing.
+            this data for Account Takeover (ATO) and Spear Phishing.`}
           </p>
         </div>
 
@@ -134,9 +137,10 @@ export function LeakDetailsDrawer({ leak, onClose }) {
             </h3>
           </div>
           <p className="text-sm text-[#000000] leading-relaxed">
-            Immediately reset your password for this email (must be unique) and
+            {leak.mandatory_action ||
+              `Immediately reset your password for this email (must be unique) and
             validate/enable Multi-Factor Authentication (MFA). Review mail
-            forwarding rules for unauthorized changes.
+            forwarding rules for unauthorized changes.`}
           </p>
         </div>
 

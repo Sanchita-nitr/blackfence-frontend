@@ -101,6 +101,7 @@ const DateRangePicker = ({
   endDate,
   onStartChange,
   onEndChange,
+  max: today,
 }) => (
   <div className="mb-6 border border-[#FFFFFF] bg-[#FFFFFF] p-4 rounded-lg">
     <h3 className="text-md font-semibold text-[#000000] mb-2">Date</h3>
@@ -110,6 +111,7 @@ const DateRangePicker = ({
         <input
           type="date"
           value={startDate}
+          max={today}
           onChange={(e) => onStartChange(e.target.value)}
           className="w-full text-sm outline-none"
         />
@@ -119,6 +121,7 @@ const DateRangePicker = ({
         <input
           type="date"
           value={endDate}
+          max={today}
           onChange={(e) => onEndChange(e.target.value)}
           className="w-full text-sm outline-none"
         />
@@ -142,6 +145,7 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
   });
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const today = new Date().toISOString().split("T")[0];
 
   useEffect(() => {
     const fetchFilters = async () => {
@@ -235,6 +239,7 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
                 endDate={endDate}
                 onStartChange={setStartDate}
                 onEndChange={setEndDate}
+                max={today}
               />
 
               {Object.entries(filters).map(([key, values]) => (

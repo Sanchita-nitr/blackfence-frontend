@@ -94,6 +94,10 @@ export default function ThreatIntelligence() {
     }
   };
 
+  const activeFilterCount = Object.keys(filters).filter(
+    (key) => filters[key] && filters[key].length > 0
+  ).length;
+  
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
@@ -114,6 +118,7 @@ export default function ThreatIntelligence() {
               selectedIds.length === leaks.length && leaks.length > 0
             }
             onToggleSelectAll={toggleSelectAll}
+            activeFilterCount={activeFilterCount}
           />
 
           <DataLeaksToolbar activeType={userType} onTypeChange={setUserType} />

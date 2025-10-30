@@ -5,6 +5,7 @@ import SearchIcon from "../Assests/search.svg";
 import ReloadIcon from "../Assests/reloadIcon.svg";
 import ExportAllIcon from "../Assests/exportAll.svg";
 import GroupThreatIcon from "../Assests/groupThreats.svg";
+import FilterIconFilled from "../Assests/filterFilled.svg";
 
 export function DataLeaksHeader({
   page,
@@ -19,6 +20,7 @@ export function DataLeaksHeader({
   selectedCount = 0,
   allSelected = false,
   onToggleSelectAll,
+  activeFilterCount = 0,
 }) {
   const start = (page - 1) * itemsPerPage + 1;
   const end = Math.min(page * itemsPerPage, total);
@@ -86,8 +88,18 @@ export function DataLeaksHeader({
         </div>
 
         <div className="flex items-center gap-3">
-          <button onClick={onFilterClick}>
-            <img src={FilterIcon} alt="Filter" title="Filter" />
+          <button onClick={onFilterClick} className="relative">
+            <img
+              src={activeFilterCount > 0 ? FilterIconFilled : FilterIcon}
+              alt="Filter"
+              title="Filter"
+            />
+            {/* Show count badge if filters are active */}
+            {activeFilterCount > 0 && (
+              <span className="absolute -top-2 -right-2 bg-[#FF676B] text-[#FFFFFF] font-semibold rounded-full flex items-center justify-center w-6 h-6">
+                {activeFilterCount}
+              </span>
+            )}
           </button>
 
           <span className="text-sm text-[#515151]">
