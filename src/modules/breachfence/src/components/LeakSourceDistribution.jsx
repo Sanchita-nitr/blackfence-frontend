@@ -1,7 +1,8 @@
 // LeakSourceDistribution.jsx (Updated)
 import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
-import PeriodDropdown from "../../../../core/components/PeriodDropdown"
+import PeriodDropdown from "../../../../core/components/PeriodDropdown";
+import InfoTooltip from "../../../../core/components/InfoTip";
 
 function LeakSourceDistribution() {
   const [distribution, setDistribution] = useState([]);
@@ -93,9 +94,7 @@ function LeakSourceDistribution() {
           <h2 className="text-base font-semibold text-gray-800">
             Leak Source Distribution
           </h2>
-          <div className="w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center">
-            <span className="text-white text-xs font-bold">i</span>
-          </div>
+          <InfoTooltip text="Shows the origin of your data leaks to help you prioritise remediation." />
         </div>
 
         <PeriodDropdown

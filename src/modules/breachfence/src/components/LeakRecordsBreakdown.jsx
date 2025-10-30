@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { PieChart, Pie, Cell } from "recharts";
 import PeriodDropdown from "../../../../core/components/PeriodDropdown";
+import InfoTooltip from "../../../../core/components/InfoTip";
 
 function LeakedRecordsBreakdown({ onError }) {
   const [pieData, setPieData] = useState([]);
@@ -121,9 +122,7 @@ function LeakedRecordsBreakdown({ onError }) {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <h2 className="text-base font-semibold">Leaks Breakdown</h2>
-          <div className="w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center">
-            <span className="text-white text-xs font-bold">i</span>
-          </div>
+          <InfoTooltip text="Shows the percentage of leaked records across your organisation's key entities." />
         </div>
 
         <PeriodDropdown

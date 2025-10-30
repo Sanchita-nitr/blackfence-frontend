@@ -4,6 +4,7 @@ import { Info, AlertCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import axios from "axios";
 import PeriodDropdown from "../../../../core/components/PeriodDropdown";
+import InfoTooltip from "../../../../core/components/InfoTip";
 
 function GlobalLeakSummary({ onError }) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -130,7 +131,7 @@ function GlobalLeakSummary({ onError }) {
             <CardTitle className="text-lg font-semibold">
               Critical Leak Summary
             </CardTitle>
-            <Info className="w-4 h-4 text-blue-500" />
+           <InfoTooltip text="Quick view of your organisation's most urgent and critical data leaks." />
           </div>
 
           {/* Period Dropdown */}
