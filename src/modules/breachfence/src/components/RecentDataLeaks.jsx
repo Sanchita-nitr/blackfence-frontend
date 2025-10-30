@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Shield, Download, Info, Search } from "lucide-react";
+import TickIcon from "./ThreatIntelligenceComponents/Assests/TickIcon.svg"
+import DownloadIcon from "./ThreatIntelligenceComponents/Assests/DownloadIcon.svg"
 
 // const BASE_URL = import.meta.env.VITE_REACT_URL;
 const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
@@ -174,18 +176,17 @@ function RecentDataLeaks() {
         </td>
         <td className="py-3 px-4">
           <div className="flex items-center gap-2">
+          
+ <button title="Mark Resolved">
+                        <img src={TickIcon} alt="Mark Resolved" />
+                      </button>
+
             <button
-              className="p-2 border border-blue-400 rounded hover:bg-blue-50 transition-colors"
-              title="Remediate"
-            >
-              <Shield className="w-4 h-4 text-blue-500" />
-            </button>
-            <button
-              className="p-2 border border-blue-400 rounded hover:bg-blue-50 transition-colors"
-              title="Download"
-            >
-              <Download className="w-4 h-4 text-blue-500" />
-            </button>
+                                   title="Export Report"
+                                  //  onClick={() => handleDownload(item.id)}
+                                 >
+                                   <img src={DownloadIcon} alt="Download Report" />
+                                 </button>
           </div>
         </td>
       </tr>
