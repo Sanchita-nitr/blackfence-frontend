@@ -106,7 +106,7 @@ function Dashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50 font-inter">
-      <Navbar />
+      {/* <Navbar /> */}
       <div className="p-6 mx-[35px] bg-gray-50 min-h-screen">
         {/* Error notifications - Fixed at top */}
         {errors.length > 0 && (
@@ -161,7 +161,7 @@ function Dashboard() {
                 onDragStart={(e) => handleRowDragStart(e, id)}
                 onDragOver={handleRowDragOver}
                 onDrop={(e) => handleRowDrop(e, id)}
-                className="relative group cursor-move grid grid-cols-[30%_25%_43%] gap-4 mb-8"
+                className="relative group cursor-move grid grid-cols-[30%_28%_43%] gap-4 mb-8"
               >
                 <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-700 text-white p-1 rounded z-10">
                   <Grip size={12} />

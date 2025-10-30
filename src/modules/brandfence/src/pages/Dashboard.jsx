@@ -99,7 +99,7 @@ const Dashboard = () => {
 
   return (
     <div className="w-full mx-auto">
-      <Navbar />
+      {/* <Navbar /> */}
       <div className="max-w-8xl mx-[50px]">
         {/* Header with title and reset button */}
         <div className="flex justify-between items-center pt-6">
