@@ -8,13 +8,12 @@ export default function Brandfence() {
   const location = useLocation();
 
   // ✅ Hide Navbar on the login route (/brandfence or /brandfence/)
-  const hideNavbar =
-    location.pathname === "/brandfence" || location.pathname === "/brandfence/";
+ const hideNavbar = location.pathname === "/";
 
   return (
     <div className="min-h-screen bg-gray-50">
       {/* ✅ Fixed Navbar (hidden on login page) */}
-      {!hideNavbar && (
+       {!hideNavbar && (
         <div className="fixed top-0 left-0 w-full z-50 bg-white shadow-md">
           <Navbar />
         </div>
