@@ -124,7 +124,7 @@ function GlobalLeakSummary({ onError }) {
   }
 
   return (
-    <Card className="h-[380px] flex flex-col rounded-lg shadow p-6">
+    <Card className="h-[380px] flex flex-col rounded-lg shadow p-6 bg-[#FFFFFF]">
       <CardHeader className="flex items-center justify-between p-0 mb-4">
         <div className="flex w-full items-center justify-between">
           <div className="flex items-center gap-2">
