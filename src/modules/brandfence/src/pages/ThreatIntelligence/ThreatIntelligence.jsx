@@ -74,7 +74,7 @@ export default function ThreatIntelligenceLayout() {
   return (
     <div className="w-full min-h-screen bg-[#F6F9FF] font-work flex flex-col">
       {/* ✅ Navbar on top */}
-      <Navbar />
+      {/* <Navbar /> */}
 
       {/* Main content below navbar */}
       <div className="flex flex-col gap-3 p-4 mt-2">

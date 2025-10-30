@@ -106,7 +106,7 @@ function Dashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50 font-inter">
-      <Navbar />
+      {/* <Navbar /> */}
       <div className="p-6 mx-[35px] bg-gray-50 min-h-screen">
         {/* Error notifications - Fixed at top */}
         {errors.length > 0 && (
