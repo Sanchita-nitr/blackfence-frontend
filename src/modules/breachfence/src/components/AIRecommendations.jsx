@@ -7,11 +7,13 @@ function AIRecommendations() {
     'Malware logs indicate a high prevalence of infections on devices running an outdated version of Java Runtime Environment (JRE).',
     'Analysis of the leaked "Autofill" data suggests a high number of users storing weak or default passwords for critical services.',
     '95% of the compromised hosts are located in the Bangalore office network (VLAN 10.x.x.x)',
+     'Force password resets for 200 employees exposed in malware logs.',
+    '40% of leaks also appear in credential stuffing attempts in @BotFence',
    
   ];
 
   return (
-    <div className="bg-white rounded-lg p-4 border-1 font-inter">
+    <div className="bg-white rounded-lg shadow-sm p-6 font-inter ">
       <div className="flex items-center gap-2 mb-4">
         <Sparkles className="w-4 h-4 text-purple-600" />
         <h2 className="text-sm font-semibold text-purple-600">AI Recommendations</h2>
