@@ -1,5 +1,6 @@
 # 1️⃣ Build stage
-FROM node:20 as builds
+FROM node:20 AS build
+
 
 WORKDIR /app
 
