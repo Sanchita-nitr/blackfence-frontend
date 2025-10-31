@@ -1,5 +1,5 @@
 # 1️⃣ Build stage
-FROM node:18-alpine AS build
+FROM node:20 as builds
 
 WORKDIR /app
 
@@ -24,11 +24,9 @@ RUN pnpm run build
 # 2️⃣ Production image
 FROM nginx:alpine
 
-# Copy build output to nginx html directory
 COPY --from=build /app/dist /usr/share/nginx/html
 
-# Expose port 80
-EXPOSE 80
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# Start nginx
+EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
