@@ -1,9 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import {
-  useReactTable,
-  getCoreRowModel,
-  flexRender,
-} from "@tanstack/react-table";
+import { useReactTable, getCoreRowModel, flexRender } from "@tanstack/react-table";
 import { Info, Search } from "lucide-react";
 import TickIcon from "./ThreatIntelligenceComponents/Assests/TickIcon.svg";
 import DownloadIcon from "./ThreatIntelligenceComponents/Assests/DownloadIcon.svg";
@@ -98,17 +94,8 @@ function RecentDataLeaks() {
       {
         header: "Leak Type",
         accessorKey: "leak_type",
-        cell: (info) => {
-          const value = info.getValue();
-          if (!value) return "N/A";
-
-          return value
-            .toLowerCase()
-            .replace(/[^a-z0-9\s]/g, " ") // remove special chars
-            .split(/\s+/) // split by spaces
-            .map((word) => word.charAt(0).toUpperCase() + word.slice(1)) // capitalize each
-            .join(" "); // join to PascalCase
-        },
+        cell: (info) =>
+          (info.getValue() || "N/A").toLowerCase().replace(/[^a-z0-9\s]/g, ""),
       },
       {
         header: "Leak Source",
@@ -189,10 +176,7 @@ function RecentDataLeaks() {
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <th key={header.id} className="text-left py-3 px-4">
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext()
-                    )}
+                    {flexRender(header.column.columnDef.header, header.getContext())}
                   </th>
                 ))}
               </tr>
@@ -201,28 +185,19 @@ function RecentDataLeaks() {
           <tbody>
             {isLoading ? (
               <tr>
-                <td
-                  colSpan={columns.length}
-                  className="text-center py-6 text-gray-500"
-                >
+                <td colSpan={columns.length} className="text-center py-6 text-gray-500">
                   Fetching data...
                 </td>
               </tr>
             ) : error ? (
               <tr>
-                <td
-                  colSpan={columns.length}
-                  className="text-center py-6 text-red-500"
-                >
+                <td colSpan={columns.length} className="text-center py-6 text-red-500">
                   {error}
                 </td>
               </tr>
             ) : leaksData.length === 0 ? (
               <tr>
-                <td
-                  colSpan={columns.length}
-                  className="text-center py-6 text-gray-500"
-                >
+                <td colSpan={columns.length} className="text-center py-6 text-gray-500">
                   {searchTerm
                     ? "No results found for your search."
                     : "No recent data leaks found."}
@@ -236,10 +211,7 @@ function RecentDataLeaks() {
                 >
                   {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="py-3 px-4">
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}
                 </tr>
