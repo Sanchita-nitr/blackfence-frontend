@@ -1,351 +1,397 @@
-import React, { useState, useEffect } from 'react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { ChevronDown } from 'lucide-react';
+/*  TrendOverTime.jsx  */
+import React, { useState, useEffect, useRef } from "react";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import { ChevronDown } from "lucide-react";
+import InfoTooltip from "../../../../core/components/InfoTip";
+import axios from "axios";
 
+/* ---------- Period Button ---------- */
+const PeriodButton = ({ label, active, onClick }) => (
+  <button
+    onClick={onClick}
+    className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+      active
+        ? "bg-blue-600 text-white rounded-2"
+        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+    }`}
+  >
+    {label}
+  </button>
+);
 
+/* ---------- Main Component ---------- */
 const TrendOverTime = ({ onError }) => {
   const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
-  
-  const [timeRange, setTimeRange] = useState('12 Months');
-  const [showSeverityDropdown, setShowSeverityDropdown] = useState(false);
-  const [selectedSeverities, setSelectedSeverities] = useState({
+  const dropdownRef = useRef(null);
+
+  const [timeRange, setTimeRange] = useState("7 days");
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [selected, setSelected] = useState({
+    total: true,
     critical: true,
     high: true,
-    medium: true,
-    low: false,
+    low: true,
   });
-  const [trendData, setTrendData] = useState([]);
+
+  const [chartData, setChartData] = useState([]);
+  const [availableSeverities, setAvailableSeverities] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const toggleSeverity = (severity) => {
-    setSelectedSeverities((prev) => ({
-      ...prev,
-      [severity]: !prev[severity],
-    }));
+  /* ---------- Line config: Total = Green Dashed ---------- */
+  const lineConfig = {
+    TOTAL:    { color: "#10b981", label: "Total",    dash: "5 5" },
+    CRITICAL: { color: "#ef4444", label: "Critical", dash: "5 5" },
+    HIGH:     { color: "#f97316", label: "High",     dash: "5 5" },
+    LOW:      { color: "#3b82f6", label: "Low",      dash: "5 5" },
   };
 
-  // Calculate start_date and end_date based on timeRange
-  const getDateRange = (period) => {
-    const endDate = new Date();
-    const startDate = new Date();
+  const toggle = (key) => {
+    setSelected((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
-    switch (period) {
-      case '7 days':
-        startDate.setDate(endDate.getDate() - 7);
-        break;
-      case '3 Months':
-        startDate.setMonth(endDate.getMonth() - 3);
-        break;
-      case '12 Months':
-        startDate.setFullYear(endDate.getFullYear() - 1);
-        break;
-      default:
-        startDate.setFullYear(endDate.getFullYear() - 1);
+  /* ---------- Close dropdown on outside click ---------- */
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setShowDropdown(false);
+      }
+    };
+    if (showDropdown) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showDropdown]);
+
+  /* ---------- Format date for request ---------- */
+  const formatRequestDate = (date) => {
+    const pad = (n) => n.toString().padStart(2, "0");
+    const ms = date.getMilliseconds().toString().padStart(3, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${ms}Z`;
+  };
+
+  /* ---------- Payload ---------- */
+  const getPayload = () => {
+    const selectedSeverities = Object.entries(selected)
+      .filter(([k, v]) => v && k !== "total")
+      .map(([k]) => k.toUpperCase());
+
+    const end = new Date();
+    const start = new Date();
+
+    let period = "";
+    if (timeRange === "7 days") {
+      period = "7days";
+      start.setDate(end.getDate() - 7);
+    } else if (timeRange === "3 Months") {
+      period = "3months";
+      start.setMonth(end.getMonth() - 3);
+    } else if (timeRange === "12 Months") {
+      period = "12months";
+      start.setFullYear(end.getFullYear() - 1);
     }
 
     return {
-      start_date: startDate.toISOString().split('T')[0],
-      end_date: endDate.toISOString().split('T')[0]
+      severities: selectedSeverities.length > 0 ? selectedSeverities : [],
+      period,
+      start_date: formatRequestDate(start),
+      end_date: formatRequestDate(end),
     };
   };
 
+  /* ---------- API Call & Data Mapping ---------- */
   useEffect(() => {
-    const fetchTrendData = async () => {
+    const fetch = async () => {
       setLoading(true);
       setError(null);
-
       try {
-        const severities = Object.entries(selectedSeverities)
-          .filter(([_, value]) => value)
-          .map(([key]) => key.toUpperCase());
+        const payload = getPayload();
+        console.log("Request:", payload);
 
-        const { start_date, end_date } = getDateRange(timeRange);
-
-        const payload = {
-          severities,
-          period: timeRange,
-          start_date,
-          end_date
-        };
-
-        // Mock API call - replace with actual axios call
-        const mockResponse = {
-          success: true,
-          message: "Trend Over Time retrieved",
-          data: {
-            filters_applied: {
-              severities: [],
-              period: null,
-              start_date: null,
-              end_date: "2025-10-31T07:01:51.405153"
-            },
-            total_count: 44337,
-            trend_counts: {
-              Jan: 0,
-              Feb: 0,
-              Mar: 0,
-              Apr: 0,
-              May: 0,
-              Jun: 0,
-              Jul: 0,
-              Aug: 0,
-              Sep: 0,
-              Oct: 44337,
-              Nov: 0,
-              Dec: 0
-            },
-            period_counts: {
-              all_time: 44337
-            },
-            severity_counts: {
-              HIGH: 39929,
-              CRITICAL: 4286,
-              LOW: 122
-            }
-          }
-        };
-
-        // Simulate API delay
-        await new Promise(resolve => setTimeout(resolve, 500));
-
-        // Uncomment for actual API call:
-        // const response = await axios.post(
-        //   `${BASE_URL}v1/dashboard/get-trend-over-time`,
-        //   payload
-        // );
-        // const resData = response.data?.data;
-
-        const resData = mockResponse.data;
-
-        if (!resData?.trend_counts) {
-          throw new Error("Invalid response format");
-        }
-
-        // Transform trend_counts object to array
-        const formattedData = Object.entries(resData.trend_counts).map(
-          ([month, count]) => ({
-            date: month,
-            exposed: count,
-          })
+        const { data } = await axios.post(
+          `${BASE_URL}v1/dashboard/get-trend-over-time`,
+          payload
         );
 
-        setTrendData(formattedData);
-      } catch (err) {
-        console.error("Error fetching trend data:", err);
+        const res = data?.data;
+        if (!res?.trend_counts) throw new Error("Invalid response");
 
-        // Handle specific missing start_date / end_date validation errors
-        if (
-          err.response?.data?.detail &&
-          Array.isArray(err.response.data.detail) &&
-          err.response.data.detail.some(
-            (d) => d.loc?.includes("start_date") || d.loc?.includes("end_date")
-          )
-        ) {
-          setError("Start date and End date are required. Please provide both fields.");
-        } else {
-          setError("Failed to fetch trend data");
-        }
+        const sevCounts = res.severity_counts || {};
+        const totalCount = res.total_count || 0;
 
-        if (onError) {
-          onError({
-            component: 'TrendOverTime',
-            message: 'Failed to load trend data',
+        const proportions = {};
+        let sumSev = 0;
+        Object.entries(sevCounts).forEach(([sev, cnt]) => {
+          const key = sev.toUpperCase();
+          proportions[key] = cnt;
+          sumSev += cnt;
+        });
+        const scale = sumSev > 0 ? totalCount / sumSev : 1;
+
+        // Map trend_counts (Week 1, Mon, etc.)
+        const rows = Object.entries(res.trend_counts).map(([label, total]) => {
+          const point = { date: label };
+          point.TOTAL = total;
+
+          // Even if sevCounts is empty, show 0 for selected severities
+          Object.keys(lineConfig).forEach((key) => {
+            if (key !== "TOTAL") {
+              point[key] = Math.round((proportions[key] || 0) * scale * (total / totalCount));
+            }
           });
+
+          return point;
+        });
+
+        // Sort by label
+        if (timeRange === "3 Months") {
+          rows.sort((a, b) => {
+            const weekA = parseInt(a.date.split(" ")[1]);
+            const weekB = parseInt(b.date.split(" ")[1]);
+            return weekA - weekB;
+          });
+        } else if (timeRange === "7 days") {
+          const dayOrder = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+          rows.sort((a, b) => dayOrder.indexOf(a.date) - dayOrder.indexOf(b.date));
         }
+
+        // Always include selected severities in availableSeverities
+        const apiSev = Object.keys(sevCounts).map(s => s.toUpperCase());
+        const dropdownSelected = Object.entries(selected)
+          .filter(([k, v]) => v && k !== "total")
+          .map(([k]) => k.toUpperCase());
+        setAvailableSeverities(["TOTAL", ...new Set([...apiSev, ...dropdownSelected])]);
+
+        setChartData(rows);
+      } catch (e) {
+        console.error(e);
+        setError("Failed to load trend data");
+        onError?.({ component: "TrendOverTime", message: "Failed to load" });
       } finally {
         setLoading(false);
       }
     };
 
-    fetchTrendData();
-  }, [timeRange, selectedSeverities]);
+    fetch();
+  }, [timeRange, selected, onError]);
 
-  // Dynamic Y-axis formatting
-  const formatYAxis = (value) => {
-    if (value >= 1000000) {
-      return `${(value / 1000000).toFixed(1)}M`;
-    } else if (value >= 1000) {
-      return `${(value / 1000).toFixed(0)}k`;
-    }
-    return value;
+  /* ---------- Y-Axis ---------- */
+  const formatY = (v) => {
+    if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
+    if (v >= 1_000) return `${Math.round(v / 1_000)}k`;
+    return v;
   };
 
-  // Calculate dynamic Y-axis domain
-  const getYAxisDomain = () => {
-    if (trendData.length === 0) return [0, 100000];
+  const getDomainY = () => {
+    if (chartData.length === 0) return [0, 100_000];
+    const active = Object.keys(selected)
+      .filter((k) => selected[k] && availableSeverities.includes(k.toUpperCase()))
+      .map((k) => k.toUpperCase());
 
-    const allValues = trendData.map((item) => item.exposed || 0);
-    const maxValue = Math.max(...allValues, 0);
-    const padding = maxValue * 0.2;
-    const upperLimit = Math.ceil((maxValue + padding) / 100000) * 100000;
-    
-    return [0, upperLimit || 100000];
+    const values = chartData.flatMap((d) => active.map((k) => d[k] ?? 0));
+    const max = Math.max(...values, 0);
+    const top = Math.ceil((max * 1.15) / 100_000) * 100_000;
+    return [0, top];
   };
 
-  // Generate Y-axis ticks dynamically
-  const getYAxisTicks = () => {
-    const [min, max] = getYAxisDomain();
+  const getTicksY = () => {
+    const [, max] = getDomainY();
     const step = max / 5;
-    return [0, step, step * 2, step * 3, step * 4, max];
+    return [0, step, step * 2, step * 3, step * 4, max].map(Math.round);
   };
 
+  /* ---------- Tooltip ---------- */
   const CustomTooltip = ({ active, payload, label }) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-white px-3 py-2 rounded-lg shadow-lg border border-gray-200">
-          <p className="text-xs font-semibold text-gray-800 mb-1">{label}</p>
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-blue-500" />
-            <span className="text-xs text-gray-600">Total Leaked Records:</span>
-            <span className="text-xs font-semibold text-gray-800">
-              {formatYAxis(payload[0].value)}
-            </span>
-          </div>
-        </div>
-      );
-    }
-    return null;
+    if (!active || !payload?.length) return null;
+    return (
+      <div className="bg-white p-3 rounded-lg shadow-lg border border-gray-200">
+        <p className="font-semibold text-sm text-gray-800 mb-1">{label}</p>
+        {payload
+          .sort((a, b) => (b.value ?? 0) - (a.value ?? 0))
+          .map((p, i) => (
+            <div key={i} className="flex items-center gap-2 text-xs">
+              <div
+                className="w-2 h-2 rounded-full"
+                style={{ backgroundColor: p.color }}
+              />
+              <span className="text-gray-600">{p.name}:</span>
+              <span className="font-medium text-gray-800">
+                {formatY(p.value)}
+              </span>
+            </div>
+          ))}
+      </div>
+    );
   };
 
+  /* ---------- Legend: Always show selected items from dropdown ---------- */
+  const activeLines = Object.keys(selected)
+    .filter((k) => selected[k] && availableSeverities.includes(k.toUpperCase()))
+    .map((k) => k.toUpperCase());
+
+  const Legend = () => (
+    <div className="flex items-center gap-4">
+      {activeLines.map((k) => (
+        <div key={k} className="flex items-center gap-1.5">
+          <div
+            className="w-2.5 h-2.5 rounded-full"
+            style={{ backgroundColor: lineConfig[k].color }}
+          />
+          <span className="text-xs text-gray-600">{lineConfig[k].label}</span>
+        </div>
+      ))}
+    </div>
+  );
+
+  /* ---------- Render ---------- */
   return (
-    <div className="bg-[#FFFFFF] rounded-lg shadow p-6">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+    <div className="bg-white rounded-lg shadow p-6">
+      {/* Header + Legend + Period */}
+      <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2">
-          <h3 className="text-lg font-semibold text-gray-800">Trend Over Time</h3>
-          {/* <InfoTooltip text="Visualise leak surges and declines over time and correlate them with company events" /> */}
+          <h3 className="text-lg font-semibold text-gray-800">
+            Trend Over Time
+          </h3>
+          <InfoTooltip text="Visualise leak surges and declines over time and correlate them with company events" />
         </div>
 
-        <div className="flex items-center gap-4">
-          {/* Legend */}
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-blue-500" />
-            <span className="text-sm text-gray-600">Total Leaked Records</span>
-          </div>
-
-          {/* Period Buttons */}
-          <div className="flex gap-2">
-            {['7 days', '3 Months', '12 Months'].map((period) => (
-              <button
-                key={period}
-                onClick={() => setTimeRange(period)}
-                className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  timeRange === period
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
-              >
-                {period}
-              </button>
+        <div className="flex items-center gap-3">
+          <Legend />
+          <div className="flex gap-2 border-2 bg-[#F5F5F5] px-2 py-1">
+            {["7 days", "3 Months", "12 Months"].map((p) => (
+              <PeriodButton
+                key={p}
+                label={p}
+                active={timeRange === p}
+                onClick={() => setTimeRange(p)}
+              />
             ))}
           </div>
         </div>
       </div>
 
-      {/* Severity Dropdown */}
-      <div className="mb-6 relative">
+      {/* Stable Severity Dropdown */}
+      <div className="relative mb-4" ref={dropdownRef}>
         <button
-          onClick={() => setShowSeverityDropdown(!showSeverityDropdown)}
-          className="px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white w-48 flex items-center justify-between"
+          onClick={() => setShowDropdown((prev) => !prev)}
+          className="flex items-center justify-between w-48 px-4 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <span className="text-gray-700">Severity options</span>
           <ChevronDown
             className={`w-4 h-4 text-gray-500 transition-transform ${
-              showSeverityDropdown ? 'rotate-180' : ''
+              showDropdown ? "rotate-180" : ""
             }`}
           />
         </button>
 
-        {showSeverityDropdown && (
-          <>
-            {/* Backdrop */}
-            <div
-              className="fixed inset-0 z-10"
-              onClick={() => setShowSeverityDropdown(false)}
-            />
-            <div className="absolute top-full left-0 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-20 py-2">
-              {Object.keys(selectedSeverities).map((severity) => (
+        {showDropdown && (
+          <div className="absolute top-full left-0 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-2">
+            {["total", "critical", "high", "low"].map((s) => {
+              const key = s.toUpperCase();
+              const isSupported = ["TOTAL", "CRITICAL", "HIGH", "LOW"].includes(key);
+              const disabled = !isSupported;
+
+              return (
                 <label
-                  key={severity}
-                  className="flex items-center gap-3 px-4 py-2 hover:bg-gray-50 cursor-pointer"
+                  key={s}
+                  className={`flex items-center gap-3 px-4 py-2 cursor-pointer ${
+                    disabled ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-50"
+                  }`}
                 >
                   <input
                     type="checkbox"
-                    checked={selectedSeverities[severity]}
-                    onChange={() => toggleSeverity(severity)}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    checked={selected[s]}
+                    disabled={disabled}
+                    onChange={() => !disabled && toggle(s)}
+                    className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
                   />
-                  <span className="text-sm text-gray-700 capitalize flex items-center gap-2">
-                    {severity}
+                  <span
+                    className={`text-sm capitalize ${
+                      disabled ? "text-gray-400" : "text-gray-700"
+                    }`}
+                  >
+                    {s === "total" ? "Total" : s}
                   </span>
                 </label>
-              ))}
-            </div>
-          </>
+              );
+            })}
+          </div>
         )}
       </div>
 
-      {/* Error Message */}
       {error && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-          <p className="text-sm text-red-600">{error}</p>
+        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
+          {error}
         </div>
       )}
 
       {/* Chart */}
-      <div className="h-80 relative">
+      <div className="relative h-80">
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-10">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
           </div>
         )}
-        
-        {!loading && trendData.length === 0 ? (
-          <div className="h-full flex items-center justify-center text-gray-400">
+
+        {!loading && chartData.length === 0 ? (
+          <div className="flex h-full items-center justify-center text-gray-400">
             No data available
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
-              data={trendData}
+              data={chartData}
               margin={{ top: 5, right: 30, left: 10, bottom: 5 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
                 stroke="#e5e7eb"
-                horizontal={true}
                 vertical={false}
               />
               <XAxis
                 dataKey="date"
-                stroke="#6b7280"
-                tick={{ fill: '#6b7280', fontSize: 12 }}
+                tick={{ fill: "#6b7280", fontSize: 12 }}
+                axisLine={{ stroke: "#e5e7eb" }}
                 tickLine={false}
-                axisLine={{ stroke: '#e5e7eb' }}
                 dy={10}
               />
               <YAxis
-                stroke="#6b7280"
-                tick={{ fill: '#6b7280', fontSize: 12 }}
+                tick={{ fill: "#6b7280", fontSize: 12 }}
+                axisLine={{ stroke: "#e5e7eb" }}
                 tickLine={false}
-                axisLine={{ stroke: '#e5e7eb' }}
-                tickFormatter={formatYAxis}
-                domain={getYAxisDomain()}
-                ticks={getYAxisTicks()}
+                tickFormatter={formatY}
+                domain={getDomainY()}
+                ticks={getTicksY()}
                 dx={-10}
               />
-              <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#dbeafe', strokeWidth: 2 }} />
-              
-              <Line
-                type="monotone"
-                dataKey="exposed"
-                stroke="#3b82f6"
-                strokeWidth={3}
-                strokeDasharray="5 5"
-                dot={false}
-                activeDot={{ r: 6, strokeWidth: 2, fill: '#3b82f6', stroke: '#fff' }}
-              />
+              <Tooltip content={<CustomTooltip />} cursor={{ stroke: "#dbeafe", strokeWidth: 2 }} />
+
+              {activeLines.map((k) => (
+                <Line
+                  key={k}
+                  type="monotone"
+                  dataKey={k}
+                  name={lineConfig[k].label}
+                  stroke={lineConfig[k].color}
+                  strokeWidth={2}
+                  strokeDasharray={lineConfig[k].dash}
+                  dot={false}
+                  activeDot={{
+                    r: 6,
+                    stroke: "#fff",
+                    strokeWidth: 2,
+                    fill: lineConfig[k].color,
+                  }}
+                />
+              ))}
             </LineChart>
           </ResponsiveContainer>
         )}

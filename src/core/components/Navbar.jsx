@@ -14,7 +14,7 @@ const Navbar = () => {
   // Hardcoded configuration
   const config = {
     leftBgColor: 'bg-[#000000]',
-    rightBgColor: 'bg-[#FFFFFF]',
+    rightBgColor: 'bg-gray-50 ',
     navItemsBgColor: 'bg-gray-950',
     activeNavBgColor: 'bg-purple-600',
     activeNavTextColor: 'text-white',
@@ -114,7 +114,7 @@ const Navbar = () => {
 
   return (
     <nav 
-      className={`${config.leftBgColor} text-gray-300 flex items-center justify-between relative`} 
+      className={`text-gray-300 flex items-center justify-between relative`} 
       style={{ fontFamily: config.fontFamily }}
     >
       {/* Left Section with curved transition */}
@@ -180,119 +180,126 @@ const Navbar = () => {
       </div>
 
       {/* Right Section with light background */}
-      <div className={`flex-1 ${config.rightBgColor} flex items-center justify-between px-4 py-3 border-b-2 ${config.borderColor} ml-7`}>
-        {/* Right Nav Items with bottom border on active */}
-        <div className="flex items-center space-x-8">
-          {rightNavItems.map((item, index) => (
-            <button
-              key={index}
-              onClick={() => handleRightNavClick(item.label, item.route)}
-              className="relative font-medium flex items-center group"
-              style={{
-                fontSize: config.fontSize,
-                lineHeight: '20px',
-                letterSpacing: '0%',
-                fontWeight: config.fontWeight,
-              }}
-            >
-              <span
-                className={`${
-                  activeRightTab === item.label
-                    ? config.rightNavActiveColor
-                    : `${config.rightNavInactiveColor} hover:text-gray-900`
-                }`}
-              >
-                {item.label}
-              </span>
-              {item.hasDropdown && (
-                <ChevronDown
-                  className={`w-4 h-4 ml-1 ${
-                    activeRightTab === item.label 
-                      ? config.rightNavActiveColor 
-                      : config.rightNavInactiveColor
-                  }`}
-                />
-              )}
-              {activeRightTab === item.label && (
-                <div className={`absolute -bottom-3 left-0 right-0 h-0.5 ${config.rightNavActiveColor.replace('text-', 'bg-')}`}></div>
-              )}
-            </button>
-          ))}
-        </div>
-
-        {/* User controls */}
-        <div className="flex items-center space-x-4">
-          {/* Notifications */}
-          <button
-            onClick={handleNotificationClick}
-            className="p-2 rounded-lg hover:bg-gray-200 transition-colors relative"
-          >
-            <Bell className={`w-5 h-5 ${config.notificationIconColor}`} />
-          </button>
-
-          {/* User Menu */}
-          <div className="relative">
-            <button
-              onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-              className={`${config.avatarSize} ${config.userAvatarBgColor} text-white rounded-full flex items-center justify-center font-medium hover:opacity-90 transition-opacity`}
-              style={{
-                fontSize: config.fontSize,
-                lineHeight: '20px',
-                letterSpacing: '0%',
-                fontWeight: config.fontWeight,
-              }}
-            >
-              AK
-            </button>
-
-            {isUserMenuOpen && (
-              <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-50">
-                <a
-                  href="#"
-                  className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
-                  style={{
-                    fontSize: config.fontSize,
-                    lineHeight: '20px',
-                    letterSpacing: '0%',
-                    fontWeight: config.fontWeight,
-                  }}
-                >
-                  Profile
-                </a>
-                <a
-                  href="#"
-                  className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
-                  style={{
-                    fontSize: config.fontSize,
-                    lineHeight: '20px',
-                    letterSpacing: '0%',
-                    fontWeight: config.fontWeight,
-                  }}
-                >
-                  Settings
-                </a>
-                <hr className="border-gray-200 my-1" />
-               <button
-  onClick={() => {
-    localStorage.setItem("isAuthenticated", "false");
-    window.location.href = "/"; // Redirect to login
-  }}
-  className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
-  style={{
-    fontSize: config.fontSize,
-    lineHeight: "20px",
-    letterSpacing: "0%",
-    fontWeight: config.fontWeight,
-  }}
+      <div
+  className={`flex-1 ${config.rightBgColor} flex items-center justify-between px-4 py-3 ml-7`}
 >
-  Logout
-</button>
+  {/* Right Nav Items */}
+  <div className="flex items-center space-x-8">
+    {rightNavItems.map((item, index) => (
+      <button
+        key={index}
+        onClick={() => handleRightNavClick(item.label, item.route)}
+        className="relative font-medium flex items-center group"
+        style={{
+          fontSize: config.fontSize,
+          lineHeight: "20px",
+          letterSpacing: "0%",
+          fontWeight: config.fontWeight,
+        }}
+      >
+        <span
+          className={`${
+            activeRightTab === item.label
+              ? config.rightNavActiveColor
+              : `${config.rightNavInactiveColor} hover:text-gray-900`
+          }`}
+        >
+          {item.label}
+        </span>
+        {item.hasDropdown && (
+          <ChevronDown
+            className={`w-4 h-4 ml-1 ${
+              activeRightTab === item.label
+                ? config.rightNavActiveColor
+                : config.rightNavInactiveColor
+            }`}
+          />
+        )}
+        {activeRightTab === item.label && (
+          <div
+            className={`absolute -bottom-3 left-0 right-0 h-0.5 ${config.rightNavActiveColor.replace(
+              "text-",
+              "bg-"
+            )}`}
+          ></div>
+        )}
+      </button>
+    ))}
+  </div>
 
-              </div>
-            )}
-          </div>
+  {/* User controls */}
+  <div className="flex items-center space-x-4">
+    {/* Notifications */}
+    <button
+      onClick={handleNotificationClick}
+      className="p-2 rounded-lg hover:bg-gray-200 transition-colors relative"
+    >
+      <Bell className={`w-5 h-5 ${config.notificationIconColor}`} />
+    </button>
+
+    {/* User Menu */}
+    <div className="relative">
+      <button
+        onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+        className={`${config.avatarSize} ${config.userAvatarBgColor} text-white rounded-full flex items-center justify-center font-medium hover:opacity-90 transition-opacity`}
+        style={{
+          fontSize: config.fontSize,
+          lineHeight: "20px",
+          letterSpacing: "0%",
+          fontWeight: config.fontWeight,
+        }}
+      >
+        AK
+      </button>
+
+      {isUserMenuOpen && (
+        <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-50">
+          <a
+            href="#"
+            className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
+            style={{
+              fontSize: config.fontSize,
+              lineHeight: "20px",
+              letterSpacing: "0%",
+              fontWeight: config.fontWeight,
+            }}
+          >
+            Profile
+          </a>
+          <a
+            href="#"
+            className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
+            style={{
+              fontSize: config.fontSize,
+              lineHeight: "20px",
+              letterSpacing: "0%",
+              fontWeight: config.fontWeight,
+            }}
+          >
+            Settings
+          </a>
+          <hr className="border-gray-200 my-1" />
+          <button
+            onClick={() => {
+              localStorage.setItem("isAuthenticated", "false");
+              window.location.href = "/"; // Redirect to login
+            }}
+            className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
+            style={{
+              fontSize: config.fontSize,
+              lineHeight: "20px",
+              letterSpacing: "0%",
+              fontWeight: config.fontWeight,
+            }}
+          >
+            Logout
+          </button>
         </div>
-      </div>
+      )}
+    </div>
+  </div>
+</div>
+
     </nav>
   );
 };
