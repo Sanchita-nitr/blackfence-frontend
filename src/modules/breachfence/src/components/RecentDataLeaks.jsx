@@ -144,7 +144,7 @@ function RecentDataLeaks() {
   });
 
   return (
-    <div className="bg-white rounded-lg shadow-sm p-6 mt-6 font-inter">
+    <div className="bg-white rounded-lg shadow-sm p-6 mt-6 font-inter border-2">
       {/* Header + Search */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">

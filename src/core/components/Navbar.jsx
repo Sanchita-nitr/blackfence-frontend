@@ -13,8 +13,8 @@ const Navbar = () => {
 
   // Hardcoded configuration
   const config = {
-    leftBgColor: 'bg-black',
-    rightBgColor: 'bg-gray-100',
+    leftBgColor: 'bg-[#000000]',
+    rightBgColor: 'bg-[#FFFFFF]',
     navItemsBgColor: 'bg-gray-950',
     activeNavBgColor: 'bg-purple-600',
     activeNavTextColor: 'text-white',
@@ -130,25 +130,34 @@ const Navbar = () => {
 
         {/* Main Nav Items with rounded background */}
         <div className={`${config.navItemsBgColor} rounded-full flex items-center px-1 py-1.5 mr-2`}>
-          {navItems.map((item, index) => (
-            <button
-              key={index}
-              onClick={() => handleLeftNavClick(item.label, item.route)}
-              className={`px-4 py-1.5 rounded-full font-medium transition-all ${
-                activeTab === item.label
-                  ? `${config.activeNavBgColor} ${config.activeNavTextColor}`
-                  : `${config.inactiveNavTextColor} hover:text-white`
-              }`}
-              style={{
-                fontSize: config.fontSize,
-                lineHeight: '20px',
-                letterSpacing: '0%',
-                fontWeight: config.fontWeight,
-              }}
-            >
-              {item.label}
-            </button>
-          ))}
+        {navItems.map((item, index) => (
+  <button
+    key={index}
+    onClick={() => handleLeftNavClick(item.label, item.route)}
+    className={`px-4 py-1.5 rounded-full font-medium transition-all ${
+      activeTab === item.label
+        ? `${config.activeNavTextColor}`
+        : `${config.inactiveNavTextColor} hover:text-white`
+    }`}
+    style={{
+      fontSize: config.fontSize,
+      lineHeight: "20px",
+      letterSpacing: "0%",
+      fontWeight: config.fontWeight,
+      background:
+        activeTab === item.label
+          ? "linear-gradient(89.91deg, #033884 0.07%, #2997FF 112.76%)"
+          : "transparent",
+      color:
+        activeTab === item.label
+          ? "#FFFFFF"
+          : config.inactiveNavTextColor || "#6B7280",
+    }}
+  >
+    {item.label}
+  </button>
+))}
+
         </div>
 
         {/* Curved transition element */}

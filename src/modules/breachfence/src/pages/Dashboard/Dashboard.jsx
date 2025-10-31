@@ -156,26 +156,36 @@ function Dashboard() {
           if (id === 'top-three-row') {
             return (
               <div
-                key={id}
-                draggable
-                onDragStart={(e) => handleRowDragStart(e, id)}
-                onDragOver={handleRowDragOver}
-                onDrop={(e) => handleRowDrop(e, id)}
-                className="relative group cursor-move grid grid-cols-[30%_28%_43%] gap-4 mb-8"
-              >
-                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-700 text-white p-1 rounded z-10">
-                  <Grip size={12} />
-                </div>
-                <div className="h-full overflow-hidden">
-                  <GlobalLeakSummary onError={handleError} />
-                </div>
-                <div className="h-full overflow-hidden">
-                  <LeakedRecordsBreakdown onError={handleError} />
-                </div>
-                <div className="h-full overflow-hidden">
-                  <LeakSourceDistribution onError={handleError} />
-                </div>
-              </div>
+  key={id}
+  draggable
+  onDragStart={(e) => handleRowDragStart(e, id)}
+  onDragOver={handleRowDragOver}
+  onDrop={(e) => handleRowDrop(e, id)}
+  className="
+    relative group cursor-move
+    grid gap-4 mb-8
+    grid-cols-1 sm:grid-cols-2 lg:grid-cols-[30%_28%_40%]
+  "
+>
+  {/* Drag handle icon (shows on hover) */}
+  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-700 text-white p-1 rounded z-10">
+    <Grip size={12} />
+  </div>
+
+  {/* Each section */}
+  <div className="h-full overflow-hidden">
+    <GlobalLeakSummary onError={handleError} />
+  </div>
+
+  <div className="h-full overflow-hidden">
+    <LeakedRecordsBreakdown onError={handleError} />
+  </div>
+
+  <div className="h-full overflow-hidden">
+    <LeakSourceDistribution onError={handleError} />
+  </div>
+</div>
+
             );
           }
 

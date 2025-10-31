@@ -131,7 +131,7 @@ function GlobalLeakSummary({ onError }) {
             <CardTitle className="text-lg font-semibold">
               Critical Leak Summary
             </CardTitle>
-           <InfoTooltip text="Quick view of your organisation's most urgent and critical data leaks." />
+            <InfoTooltip text="Quick view of your organisation's most urgent and critical data leaks." />
           </div>
 
           {/* Period Dropdown */}
@@ -159,9 +159,9 @@ function GlobalLeakSummary({ onError }) {
         <div className="flex gap-2 mb-4 flex-wrap">
           {["critical", "high", "medium", "low"].map((lvl) => (
             <div key={lvl}>
-             <span className="flex items-center justify-center text-sm capitalize font-inter rounded px-2 py-1">
-  {lvl}
-</span>
+              <span className="flex items-center justify-center text-sm capitalize font-inter rounded px-2 py-1">
+                {lvl}
+              </span>
 
               <span
                 className="mt-1 px-3 py-1 rounded-full text-sm flex items-center justify-center transition-all duration-300"
