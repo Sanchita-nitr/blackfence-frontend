@@ -150,7 +150,7 @@ const TrendOverTime = ({ onError }) => {
     .map(([severity]) => severity);
 
   return (
-    <div className="bg-white rounded-lg shadow p-6">
+    <div className="bg-[#FFFFFF] rounded-lg shadow p-6">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
