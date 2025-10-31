@@ -168,12 +168,15 @@ function LeakedRecordsBreakdown({ onError }) {
         <div className="flex-1 space-y-3 mt-14">
           {pieData.map((e, i) => (
             <div key={i} className="flex items-center gap-2">
-              <div
-                className="w-3 h-3 rounded-sm"
-                style={{ backgroundColor: e.color }}
-              />
-              <span className="text-sm text-gray-700">{e.name}</span>
-            </div>
+  <div
+    className="w-3 h-3 rounded-sm"
+    style={{ backgroundColor: e.color }}
+  />
+  <span className="text-sm text-gray-700">
+    {e.name.charAt(0).toUpperCase() + e.name.slice(1).toLowerCase()}
+  </span>
+</div>
+
           ))}
         </div>
       </div>
