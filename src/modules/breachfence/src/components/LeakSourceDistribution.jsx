@@ -62,14 +62,17 @@ function LeakSourceDistribution() {
   }, [selectedFilter]);
 
   const groupedData = useMemo(() => {
-    const g = {};
-    distribution.forEach(({ title, count, severity }) => {
-      if (!g[title])
-        g[title] = { name: title, HIGH: 0, MEDIUM: 0, LOW: 0, CRITICAL: 0, total: 0 };
-      g[title][severity] = (g[title][severity] ?? 0) + count;
-      g[title].total += count;
+    return distribution.map(({ title, total, severity_breakdown }) => {
+      const { Critical = 0, High = 0, Medium = 0, Low = 0 } = severity_breakdown || {};
+      return {
+        name: title,
+        CRITICAL: Critical,
+        HIGH: High,
+        MEDIUM: Medium,
+        LOW: Low,
+        total: total || 0,
+      };
     });
-    return Object.values(g);
   }, [distribution]);
 
   const maxTotal = Math.max(...groupedData.map((i) => i.total || 0), 1);

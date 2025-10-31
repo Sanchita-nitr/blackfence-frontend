@@ -1,15 +1,15 @@
-import { useState, useRef, useEffect } from 'react';
-import { Grip, Info, AlertCircle, ChevronDown, X } from 'lucide-react';
-import { PieChart, Pie, Cell } from 'recharts';
-import GlobalLeakSummary from '../../components/GlobalLeakSummary';
-import LeakedRecordsBreakdown from '../../components/LeakRecordsBreakdown';
-import LeakSourceDistribution from '../../components/LeakSourceDistribution';
-import TrendOverTime from '../../components/TrendOverTime';
-import DataExposureTable from '../../components/DataExposureTable';
-import MalwareLeakInsights from '../../components/MalwareLeakInsights';
-import RegionMap from '../../components/RegionMap';
-import RecentDataLeaks from '../../components/RecentDataLeaks';
-import AIRecommendations from '../../components/AIRecommendations';
+import { useState, useRef, useEffect } from "react";
+import { Grip, Info, AlertCircle, ChevronDown, X } from "lucide-react";
+import { PieChart, Pie, Cell } from "recharts";
+import GlobalLeakSummary from "../../components/GlobalLeakSummary";
+import LeakedRecordsBreakdown from "../../components/LeakRecordsBreakdown";
+import LeakSourceDistribution from "../../components/LeakSourceDistribution";
+import TrendOverTime from "../../components/TrendOverTime";
+import DataExposureTable from "../../components/DataExposureTable";
+import MalwareLeakInsights from "../../components/MalwareLeakInsights";
+import RegionMap from "../../components/RegionMap";
+import RecentDataLeaks from "../../components/RecentDataLeaks";
+import AIRecommendations from "../../components/AIRecommendations";
 import Navbar from "../../../../../core/components/Navbar";
 
 function Dashboard() {
@@ -18,10 +18,10 @@ function Dashboard() {
 
   // Row layout state for all rows including top 3
   const [rowLayout, setRowLayout] = useState([
-    { id: 'top-three-row', type: 'top-three' },
-    { id: 'trend-row', type: 'single' },
-    { id: 'data-malware-row', type: 'double' },
-    { id: 'recent-ai-row', type: 'double' },
+    { id: "top-three-row", type: "top-three" },
+    { id: "trend-row", type: "single" },
+    { id: "data-malware-row", type: "double" },
+    { id: "recent-ai-row", type: "double" },
   ]);
 
   const [draggedRow, setDraggedRow] = useState(null);
@@ -36,25 +36,25 @@ function Dashboard() {
       errorCacheRef.current.clear();
       return;
     }
-    
+
     // Create unique key for error
     const errorKey = `${errorInfo.component}-${errorInfo.message}`;
-    
+
     // Check if this exact error was already added
     if (errorCacheRef.current.has(errorKey)) {
       return;
     }
-    
+
     // Add to cache
     errorCacheRef.current.add(errorKey);
-    
+
     // Add new error with unique ID
     const newError = {
       ...errorInfo,
       id: Date.now() + Math.random(), // More unique ID
     };
-    
-    setErrors(prev => [...prev, newError]);
+
+    setErrors((prev) => [...prev, newError]);
 
     // Auto-dismiss after 10 seconds and remove from cache
     setTimeout(() => {
@@ -64,32 +64,34 @@ function Dashboard() {
   };
 
   const dismissError = (errorId) => {
-    setErrors(prev => prev.filter(err => err.id !== errorId));
+    setErrors((prev) => prev.filter((err) => err.id !== errorId));
   };
 
   // Row drag handlers
   const handleRowDragStart = (e, id) => {
     setDraggedRow(id);
-    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.effectAllowed = "move";
   };
 
   const handleRowDragOver = (e) => {
     e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
+    e.dataTransfer.dropEffect = "move";
   };
 
   const handleRowDrop = (e, dropTargetId) => {
     e.preventDefault();
-    
+
     if (draggedRow === dropTargetId) return;
 
     const newLayout = [...rowLayout];
-    const draggedIndex = newLayout.findIndex(item => item.id === draggedRow);
-    const targetIndex = newLayout.findIndex(item => item.id === dropTargetId);
+    const draggedIndex = newLayout.findIndex((item) => item.id === draggedRow);
+    const targetIndex = newLayout.findIndex((item) => item.id === dropTargetId);
 
     // Swap the items
-    [newLayout[draggedIndex], newLayout[targetIndex]] = 
-      [newLayout[targetIndex], newLayout[draggedIndex]];
+    [newLayout[draggedIndex], newLayout[targetIndex]] = [
+      newLayout[targetIndex],
+      newLayout[draggedIndex],
+    ];
 
     setRowLayout(newLayout);
     setDraggedRow(null);
@@ -97,10 +99,10 @@ function Dashboard() {
 
   const handleReset = () => {
     setRowLayout([
-      { id: 'top-three-row', type: 'top-three' },
-      { id: 'trend-row', type: 'single' },
-      { id: 'data-malware-row', type: 'double' },
-      { id: 'recent-ai-row', type: 'double' },
+      { id: "top-three-row", type: "top-three" },
+      { id: "trend-row", type: "single" },
+      { id: "data-malware-row", type: "double" },
+      { id: "recent-ai-row", type: "double" },
     ]);
   };
 
@@ -153,43 +155,42 @@ function Dashboard() {
 
         {/* All rows - Draggable */}
         {rowLayout.map(({ id, type }) => {
-          if (id === 'top-three-row') {
+          if (id === "top-three-row") {
             return (
               <div
-  key={id}
-  draggable
-  onDragStart={(e) => handleRowDragStart(e, id)}
-  onDragOver={handleRowDragOver}
-  onDrop={(e) => handleRowDrop(e, id)}
-  className="
+                key={id}
+                draggable
+                onDragStart={(e) => handleRowDragStart(e, id)}
+                onDragOver={handleRowDragOver}
+                onDrop={(e) => handleRowDrop(e, id)}
+                className="
     relative group cursor-move
     grid gap-4 mb-8
     grid-cols-1 sm:grid-cols-2 lg:grid-cols-[30%_28%_40%]
   "
->
-  {/* Drag handle icon (shows on hover) */}
-  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-700 text-white p-1 rounded z-10">
-    <Grip size={12} />
-  </div>
+              >
+                {/* Drag handle icon (shows on hover) */}
+                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-700 text-white p-1 rounded z-10">
+                  <Grip size={12} />
+                </div>
 
-  {/* Each section */}
-  <div className="h-full overflow-hidden">
-    <GlobalLeakSummary onError={handleError} />
-  </div>
+                {/* Each section */}
+                <div className="h-full overflow-hidden">
+                  <GlobalLeakSummary onError={handleError} />
+                </div>
 
-  <div className="h-full overflow-hidden">
-    <LeakedRecordsBreakdown onError={handleError} />
-  </div>
+                <div className="h-full overflow-hidden">
+                  <LeakedRecordsBreakdown onError={handleError} />
+                </div>
 
-  <div className="h-full overflow-hidden">
-    <LeakSourceDistribution onError={handleError} />
-  </div>
-</div>
-
+                <div className="h-full overflow-hidden">
+                  <LeakSourceDistribution onError={handleError} />
+                </div>
+              </div>
             );
           }
 
-          if (id === 'trend-row') {
+          if (id === "trend-row") {
             return (
               <div
                 key={id}
@@ -207,7 +208,7 @@ function Dashboard() {
             );
           }
 
-          if (id === 'data-malware-row') {
+          if (id === "data-malware-row") {
             return (
               <div
                 key={id}
@@ -229,7 +230,7 @@ function Dashboard() {
             );
           }
 
-          if (id === 'recent-ai-row') {
+          if (id === "recent-ai-row") {
             return (
               <div
                 key={id}

@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Info, ChevronDown } from 'lucide-react';
-import axios from 'axios';
-import InfoTooltip from "../../../../core/components/InfoTip";
+import { ChevronDown } from 'lucide-react';
 
 
 const TrendOverTime = ({ onError }) => {
@@ -20,18 +18,36 @@ const TrendOverTime = ({ onError }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // const severityColors = {
-  //   critical: '#ef4444', // red
-  //   high: '#f97316', // orange
-  //   medium: '#3b82f6', // blue
-  //   low: '#10b981', // green
-  // };
-
   const toggleSeverity = (severity) => {
     setSelectedSeverities((prev) => ({
       ...prev,
       [severity]: !prev[severity],
     }));
+  };
+
+  // Calculate start_date and end_date based on timeRange
+  const getDateRange = (period) => {
+    const endDate = new Date();
+    const startDate = new Date();
+
+    switch (period) {
+      case '7 days':
+        startDate.setDate(endDate.getDate() - 7);
+        break;
+      case '3 Months':
+        startDate.setMonth(endDate.getMonth() - 3);
+        break;
+      case '12 Months':
+        startDate.setFullYear(endDate.getFullYear() - 1);
+        break;
+      default:
+        startDate.setFullYear(endDate.getFullYear() - 1);
+    }
+
+    return {
+      start_date: startDate.toISOString().split('T')[0],
+      end_date: endDate.toISOString().split('T')[0]
+    };
   };
 
   useEffect(() => {
@@ -44,30 +60,93 @@ const TrendOverTime = ({ onError }) => {
           .filter(([_, value]) => value)
           .map(([key]) => key.toUpperCase());
 
-        const payload = { severities, period: timeRange };
+        const { start_date, end_date } = getDateRange(timeRange);
 
-        const response = await axios.post(
-          `${BASE_URL}v1/dashboard/get-trend-over-time`,
-          payload
-        );
+        const payload = {
+          severities,
+          period: timeRange,
+          start_date,
+          end_date
+        };
 
-        const resData = response.data?.data;
-        if (!resData?.month_wise_counts) {
+        // Mock API call - replace with actual axios call
+        const mockResponse = {
+          success: true,
+          message: "Trend Over Time retrieved",
+          data: {
+            filters_applied: {
+              severities: [],
+              period: null,
+              start_date: null,
+              end_date: "2025-10-31T07:01:51.405153"
+            },
+            total_count: 44337,
+            trend_counts: {
+              Jan: 0,
+              Feb: 0,
+              Mar: 0,
+              Apr: 0,
+              May: 0,
+              Jun: 0,
+              Jul: 0,
+              Aug: 0,
+              Sep: 0,
+              Oct: 44337,
+              Nov: 0,
+              Dec: 0
+            },
+            period_counts: {
+              all_time: 44337
+            },
+            severity_counts: {
+              HIGH: 39929,
+              CRITICAL: 4286,
+              LOW: 122
+            }
+          }
+        };
+
+        // Simulate API delay
+        await new Promise(resolve => setTimeout(resolve, 500));
+
+        // Uncomment for actual API call:
+        // const response = await axios.post(
+        //   `${BASE_URL}v1/dashboard/get-trend-over-time`,
+        //   payload
+        // );
+        // const resData = response.data?.data;
+
+        const resData = mockResponse.data;
+
+        if (!resData?.trend_counts) {
           throw new Error("Invalid response format");
         }
 
-        const formattedData = Object.entries(resData.month_wise_counts).map(
+        // Transform trend_counts object to array
+        const formattedData = Object.entries(resData.trend_counts).map(
           ([month, count]) => ({
-            date: formatDateLabel(month, timeRange),
+            date: month,
             exposed: count,
-            rawDate: month,
           })
         );
 
         setTrendData(formattedData);
       } catch (err) {
         console.error("Error fetching trend data:", err);
-        setError("Failed to fetch trend data");
+
+        // Handle specific missing start_date / end_date validation errors
+        if (
+          err.response?.data?.detail &&
+          Array.isArray(err.response.data.detail) &&
+          err.response.data.detail.some(
+            (d) => d.loc?.includes("start_date") || d.loc?.includes("end_date")
+          )
+        ) {
+          setError("Start date and End date are required. Please provide both fields.");
+        } else {
+          setError("Failed to fetch trend data");
+        }
+
         if (onError) {
           onError({
             component: 'TrendOverTime',
@@ -81,21 +160,6 @@ const TrendOverTime = ({ onError }) => {
 
     fetchTrendData();
   }, [timeRange, selectedSeverities]);
-
-  // Format date labels based on period
-  const formatDateLabel = (dateString, period) => {
-    const date = new Date(dateString);
-    
-    if (period === '7 days') {
-      return date.toLocaleDateString('en-US', { weekday: 'short' }); // Mon, Tue, etc.
-    } else if (period === '3 Months') {
-      const weekNumber = Math.ceil(date.getDate() / 7);
-      return `Week ${weekNumber}`;
-    } else if (period === '12 Months') {
-      return date.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(); // JAN, FEB, etc.
-    }
-    return dateString;
-  };
 
   // Dynamic Y-axis formatting
   const formatYAxis = (value) => {
@@ -144,18 +208,13 @@ const TrendOverTime = ({ onError }) => {
     return null;
   };
 
-  // Get active severities for legend
-  const activeSeverities = Object.entries(selectedSeverities)
-    .filter(([_, isActive]) => isActive)
-    .map(([severity]) => severity);
-
   return (
     <div className="bg-[#FFFFFF] rounded-lg shadow p-6">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <h3 className="text-lg font-semibold text-gray-800">Trend Over Time</h3>
-          <InfoTooltip text="Visualise leak surges and declines over time and correlate them with company events"/>
+          {/* <InfoTooltip text="Visualise leak surges and declines over time and correlate them with company events" /> */}
         </div>
 
         <div className="flex items-center gap-4">
@@ -200,7 +259,7 @@ const TrendOverTime = ({ onError }) => {
 
         {showSeverityDropdown && (
           <>
-            {/* Backdrop to close dropdown */}
+            {/* Backdrop */}
             <div
               className="fixed inset-0 z-10"
               onClick={() => setShowSeverityDropdown(false)}
@@ -218,10 +277,6 @@ const TrendOverTime = ({ onError }) => {
                     className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                   />
                   <span className="text-sm text-gray-700 capitalize flex items-center gap-2">
-                    {/* <div
-                      className="w-3 h-3 rounded-full"
-                      style={{ backgroundColor: severityColors[severity] }}
-                    /> */}
                     {severity}
                   </span>
                 </label>

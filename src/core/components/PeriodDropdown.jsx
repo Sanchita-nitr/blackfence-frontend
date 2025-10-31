@@ -1,61 +1,61 @@
-// PeriodDropdown.jsx (Updated - No Button component needed)
 import { ChevronDown } from "lucide-react";
 import { useRef, useEffect } from "react";
 
-function PeriodDropdown({ 
-  isOpen, 
-  selectedPeriod, 
-  options, 
-  onToggle, 
-  onSelect, 
-  onClose 
+function PeriodDropdown({
+  isOpen,
+  selectedPeriod,
+  options,
+  onToggle,
+  onSelect,
+  onClose,
 }) {
   const dropdownRef = useRef(null);
 
-  // Close dropdown when clicking outside
+  // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         onClose();
       }
     };
-    
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    
+    if (isOpen) document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen, onClose]);
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="relative inline-block font-inter" ref={dropdownRef}>
+      {/* Compact blue-bordered button */}
       <button
-        className="px-3 py-1.5 bg-white text-blue-700 border border-blue-500 rounded text-sm flex items-center gap-1.5 hover:bg-gray-50 transition-colors"
         onClick={onToggle}
+        className="flex items-center justify-between w-[95px] h-[30px] px-2 border border-[#2997FF] rounded-md bg-white text-[#2997FF] text-xs font-medium hover:bg-[#f5faff] transition"
       >
-        <span className="text-sm font-normal">{selectedPeriod}</span>
-        <ChevronDown 
-          className={`w-3.5 h-3.5 text-blue-500 transition-transform ${
-            isOpen ? 'rotate-180' : ''
-          }`} 
+        <span className="truncate">{selectedPeriod}</span>
+        <ChevronDown
+          size={14}
+          className={`transition-transform ${
+            isOpen ? "rotate-180" : "rotate-0"
+          }`}
         />
       </button>
 
+      {/* Dropdown menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-1 w-40 bg-white border border-gray-200 rounded shadow-lg z-10 py-2">
+        <div className="absolute right-0 mt-1 w-[92px] font-semibold bg-white text-[#191919] border border-gray-200 rounded-md shadow-md z-10 justify-center">
           {options.map((opt) => (
-            <label
+            <div
               key={opt.label}
-              className="flex items-center px-3 py-2 hover:bg-gray-50 cursor-pointer transition-colors"
+              onClick={() => {
+                onSelect(opt.label);
+                onClose(); // auto-close on selection
+              }}
+              className={`px-2 py-1.5 text-[12px] cursor-pointer truncate ${
+                selectedPeriod === opt.label
+                  ? "bg-[#E6F0FF] text-[#033884]"
+                  : "text-[#191919] hover:bg-gray-100"
+              }`}
             >
-              <input
-                type="checkbox"
-                checked={selectedPeriod === opt.label}
-                onChange={() => onSelect(opt.label)}
-                className="w-4 h-4 mr-2 accent-blue-500 cursor-pointer"
-              />
-              <span className="text-sm text-gray-700">{opt.label}</span>
-            </label>
+              {opt.label}
+            </div>
           ))}
         </div>
       )}
