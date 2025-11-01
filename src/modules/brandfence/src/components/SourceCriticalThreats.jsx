@@ -17,28 +17,29 @@ const getSourceIcon = (source) => {
   const iconProps = { size: 18 };
   const iconStyle = { color: 'white' };
   
-  switch(source) {
-    case 'facebook':
-      return <div style={{ backgroundColor: '#1877f2', borderRadius: '4px', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Facebook {...iconProps} style={iconStyle} /></div>;
-    case 'twitter':
-      return <div style={{ backgroundColor: '#1da1f2', borderRadius: '4px', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Twitter {...iconProps} style={iconStyle} /></div>;
-    case 'globe':
-      return <div style={{ backgroundColor: '#10b981', borderRadius: '4px', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Globe {...iconProps} style={iconStyle} /></div>;
-    case 'link':
-      return <div style={{ backgroundColor: '#6366f1', borderRadius: '4px', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Link {...iconProps} style={iconStyle} /></div>;
-    case 'telegram':
-      return <div style={{ backgroundColor: '#0088cc', borderRadius: '4px', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Send {...iconProps} style={iconStyle} /></div>;
-    default:
-      return <div style={{ backgroundColor: '#6b7280', borderRadius: '4px', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Globe {...iconProps} style={iconStyle} /></div>;
-  }
+switch (source) {
+  case 'facebook':
+    return <Facebook {...iconProps} style={{ ...iconStyle, color: '#1877f2' }} />;
+  case 'twitter':
+    return <Twitter {...iconProps} style={{ ...iconStyle, color: '#1da1f2' }} />;
+  case 'globe':
+    return <Globe {...iconProps} style={{ ...iconStyle, color: '#10b981' }} />;
+  case 'link':
+    return <Link {...iconProps} style={{ ...iconStyle, color: '#6366f1' }} />;
+  case 'telegram':
+    return <Send {...iconProps} style={{ ...iconStyle, color: '#0088cc' }} />;
+  default:
+    return <Globe {...iconProps} style={{ ...iconStyle, color: '#6b7280' }} />;
+}
+
 };
 
 const getSeverityBadge = (severity) => {
   const styles = {
-    Critical: { backgroundColor: '#FF718B', color: '#be185d', border: '1px solid #fbcfe8' },
-    High: { backgroundColor: '#fef3c7', color: '#92400e', border: '1px solid #fde68a' },
-    Medium: { backgroundColor: '#fef3c7', color: '#92400e', border: '1px solid #fde68a' },
-    Low: { backgroundColor: '#dcfce7', color: '#166534', border: '1px solid #bbf7d0' }
+    Critical: { backgroundColor: '#FF718B', color: '#FFFFFF', border: '1px solid #fbcfe8' },
+    High: { backgroundColor: '#FFD3DB', color: '#131313', border: '1px solid #fde68a' },
+    Medium: { backgroundColor: '#F5C710', color: '#131313', border: '1px solid #fde68a' },
+    Low: { backgroundColor: '#7FE47E', color: '#131313', border: '1px solid #bbf7d0' }
   };
   
   return (
