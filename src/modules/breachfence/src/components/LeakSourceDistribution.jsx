@@ -89,21 +89,84 @@ function LeakSourceDistribution() {
     setDropdownOpen(false);
   };
 
+  const getDateRange = () => {
+    const now = new Date();
+    const formatDate = (date) => {
+      const months = ['January', 'February', 'March', 'April', 'May', 'June', 
+                      'July', 'August', 'September', 'October', 'November', 'December'];
+      return `${months[date.getMonth()]} ${date.getDate()}`;
+    };
+
+    switch (selectedFilter) {
+      case "Today":
+        return formatDate(now);
+      
+      case "This Week": {
+        const startOfWeek = new Date(now);
+        startOfWeek.setDate(now.getDate() - now.getDay());
+        const endOfWeek = new Date(startOfWeek);
+        endOfWeek.setDate(startOfWeek.getDate() + 6);
+        return `${formatDate(startOfWeek)} - ${formatDate(endOfWeek)}`;
+      }
+      
+      case "Last Week": {
+        const startOfLastWeek = new Date(now);
+        startOfLastWeek.setDate(now.getDate() - now.getDay() - 7);
+        const endOfLastWeek = new Date(startOfLastWeek);
+        endOfLastWeek.setDate(startOfLastWeek.getDate() + 6);
+        return `${formatDate(startOfLastWeek)} - ${formatDate(endOfLastWeek)}`;
+      }
+      
+      case "This Month": {
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+        return `${formatDate(startOfMonth)} - ${formatDate(now)}`;
+      }
+      
+      case "Last Month": {
+        const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+        return `${formatDate(startOfLastMonth)} - ${formatDate(endOfLastMonth)}`;
+      }
+      
+      case "This Year": {
+        const startOfYear = new Date(now.getFullYear(), 0, 1);
+        return `${formatDate(startOfYear)} - ${formatDate(now)}`;
+      }
+      
+      case "Last Year": {
+        const startOfLastYear = new Date(now.getFullYear() - 1, 0, 1);
+        const endOfLastYear = new Date(now.getFullYear() - 1, 11, 31);
+        return `${formatDate(startOfLastYear)} - ${formatDate(endOfLastYear)}`;
+      }
+      
+      case "Total":
+        return "All Time";
+      
+      default:
+        return "";
+    }
+  };
+
   return (
     <div className="h-[380px] flex flex-col bg-white rounded-lg shadow p-6 border-2">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2">
-          <h2 className="text-base font-semibold text-gray-800">
-            Leak Source Distribution
-          </h2>
-          <InfoTooltip text="Shows the origin of your data leaks to help you prioritise remediation." />
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-semibold text-gray-800">
+              Leak Source Distribution
+            </h2>
+            <InfoTooltip text="Shows the origin of your data leaks to help you prioritise remediation." />
+          </div>
+          {/* Date Range Timeline */}
+          <div className="text-sm text-gray-500">
+            {getDateRange()}
+          </div>
         </div>
 
         <PeriodDropdown
           isOpen={dropdownOpen}
           selectedPeriod={selectedFilter}
-          options={filters}
           onToggle={() => setDropdownOpen((v) => !v)}
           onSelect={handlePeriodSelect}
           onClose={() => setDropdownOpen(false)}

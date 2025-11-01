@@ -3,7 +3,7 @@ import { Download, Info } from "lucide-react";
 
 const ReportsEvidence = () => {
   return (
-    <div className="flex flex-col lg:flex-row justify-between gap-6 p-6 bg-gray-50">
+    <div className="flex flex-col lg:flex-row justify-between gap-6 bg-gray-50">
       {/* LEFT – Recently Generated Reports */}
       <div className="flex-1 bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
         {/* Header */}
