@@ -107,7 +107,7 @@ const ThreatSourceBar = () => {
 // Main Dashboard
 const ThreatLandscape = () => {
   return (
-    <div className="p-6 bg-gray-50 h-[580px] border">
+    <div className="bg-gray-50 h-[500px] border-2">
       <div className="bg-white rounded-lg shadow-sm p-6">
         <div className="flex items-center justify-between mb-6">
           <div>

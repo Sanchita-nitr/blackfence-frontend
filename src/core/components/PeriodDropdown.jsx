@@ -4,12 +4,23 @@ import { useRef, useEffect } from "react";
 function PeriodDropdown({
   isOpen,
   selectedPeriod,
-  options,
   onToggle,
   onSelect,
   onClose,
 }) {
   const dropdownRef = useRef(null);
+
+  // Period options defined within component
+  const options = [
+    { label: "Today", value: "today" },
+    { label: "This Week", value: "this_week" },
+    { label: "Last Week", value: "last_week" },
+    { label: "This Month", value: "this_month" },
+    { label: "Last Month", value: "last_month" },
+    { label: "This Year", value: "this_year" },
+    { label: "Last Year", value: "last_year" },
+    { label: "Total", value: "total" },
+  ];
 
   // Close dropdown on outside click
   useEffect(() => {
