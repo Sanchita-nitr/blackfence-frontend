@@ -1,4 +1,4 @@
-/*  TrendOverTime.jsx  */
+/*  TrendOverTime.jsx - Updated to show zero values when severity_counts is empty  */
 import React, { useState, useEffect, useRef } from "react";
 import {
   LineChart,
@@ -127,24 +127,45 @@ const TrendOverTime = ({ onError }) => {
         const sevCounts = res.severity_counts || {};
         const totalCount = res.total_count || 0;
 
+        // If severity_counts is empty, initialize with zeros for selected severities
+        const isSeverityCountsEmpty = Object.keys(sevCounts).length === 0;
         const proportions = {};
-        let sumSev = 0;
-        Object.entries(sevCounts).forEach(([sev, cnt]) => {
-          const key = sev.toUpperCase();
-          proportions[key] = cnt;
-          sumSev += cnt;
-        });
-        const scale = sumSev > 0 ? totalCount / sumSev : 1;
+        
+        if (isSeverityCountsEmpty) {
+          // Set all severities to 0
+          ["CRITICAL", "HIGH", "LOW"].forEach(sev => {
+            proportions[sev] = 0;
+          });
+        } else {
+          let sumSev = 0;
+          Object.entries(sevCounts).forEach(([sev, cnt]) => {
+            const key = sev.toUpperCase();
+            proportions[key] = cnt;
+            sumSev += cnt;
+          });
+          const scale = sumSev > 0 ? totalCount / sumSev : 1;
+          
+          // Scale proportions
+          Object.keys(proportions).forEach(key => {
+            proportions[key] = proportions[key] * scale;
+          });
+        }
 
         // Map trend_counts (Week 1, Mon, etc.)
         const rows = Object.entries(res.trend_counts).map(([label, total]) => {
           const point = { date: label };
           point.TOTAL = total;
 
-          // Even if sevCounts is empty, show 0 for selected severities
+          // Add all severity values (0 if empty)
           Object.keys(lineConfig).forEach((key) => {
             if (key !== "TOTAL") {
-              point[key] = Math.round((proportions[key] || 0) * scale * (total / totalCount));
+              if (isSeverityCountsEmpty) {
+                point[key] = 0;
+              } else {
+                point[key] = totalCount > 0 
+                  ? Math.round((proportions[key] || 0) * (total / totalCount))
+                  : 0;
+              }
             }
           });
 
@@ -163,12 +184,14 @@ const TrendOverTime = ({ onError }) => {
           rows.sort((a, b) => dayOrder.indexOf(a.date) - dayOrder.indexOf(b.date));
         }
 
-        // Always include selected severities in availableSeverities
+        // Always include all severities in availableSeverities
         const apiSev = Object.keys(sevCounts).map(s => s.toUpperCase());
         const dropdownSelected = Object.entries(selected)
           .filter(([k, v]) => v && k !== "total")
           .map(([k]) => k.toUpperCase());
-        setAvailableSeverities(["TOTAL", ...new Set([...apiSev, ...dropdownSelected])]);
+        
+        // Always show TOTAL, CRITICAL, HIGH, LOW regardless of API response
+        setAvailableSeverities(["TOTAL", "CRITICAL", "HIGH", "LOW"]);
 
         setChartData(rows);
       } catch (e) {
@@ -198,6 +221,10 @@ const TrendOverTime = ({ onError }) => {
 
     const values = chartData.flatMap((d) => active.map((k) => d[k] ?? 0));
     const max = Math.max(...values, 0);
+    
+    // If all values are 0, set a minimum domain
+    if (max === 0) return [0, 10];
+    
     const top = Math.ceil((max * 1.15) / 100_000) * 100_000;
     return [0, top];
   };
@@ -224,7 +251,7 @@ const TrendOverTime = ({ onError }) => {
               />
               <span className="text-gray-600">{p.name}:</span>
               <span className="font-medium text-gray-800">
-                {formatY(p.value)}
+                {p.value ?? 0}
               </span>
             </div>
           ))}
@@ -294,35 +321,22 @@ const TrendOverTime = ({ onError }) => {
 
         {showDropdown && (
           <div className="absolute top-full left-0 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-2">
-            {["total", "critical", "high", "low"].map((s) => {
-              const key = s.toUpperCase();
-              const isSupported = ["TOTAL", "CRITICAL", "HIGH", "LOW"].includes(key);
-              const disabled = !isSupported;
-
-              return (
-                <label
-                  key={s}
-                  className={`flex items-center gap-3 px-4 py-2 cursor-pointer ${
-                    disabled ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-50"
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={selected[s]}
-                    disabled={disabled}
-                    onChange={() => !disabled && toggle(s)}
-                    className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
-                  />
-                  <span
-                    className={`text-sm capitalize ${
-                      disabled ? "text-gray-400" : "text-gray-700"
-                    }`}
-                  >
-                    {s === "total" ? "Total" : s}
-                  </span>
-                </label>
-              );
-            })}
+            {["total", "critical", "high", "low"].map((s) => (
+              <label
+                key={s}
+                className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-gray-50"
+              >
+                <input
+                  type="checkbox"
+                  checked={selected[s]}
+                  onChange={() => toggle(s)}
+                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                />
+                <span className="text-sm capitalize text-gray-700">
+                  {s === "total" ? "Total" : s}
+                </span>
+              </label>
+            ))}
           </div>
         )}
       </div>
