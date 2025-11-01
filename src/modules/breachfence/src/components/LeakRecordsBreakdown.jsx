@@ -8,7 +8,7 @@ function LeakedRecordsBreakdown({ onError }) {
   const [pieData, setPieData] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [selectedSort, setSelectedSort] = useState("This Month");
+  const [selectedSort, setSelectedSort] = useState("Last Month");
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";

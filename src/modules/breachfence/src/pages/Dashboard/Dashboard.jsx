@@ -238,15 +238,15 @@ function Dashboard() {
                 onDragStart={(e) => handleRowDragStart(e, id)}
                 onDragOver={handleRowDragOver}
                 onDrop={(e) => handleRowDrop(e, id)}
-                className="relative group cursor-move grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6 items-start"
+                className="relative group cursor-move grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6 items-start "
               >
-                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-700 text-white p-1 rounded z-10">
+                <div className="absolute top-2 right-5 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-700 text-white p-1 rounded z-10">
                   <Grip size={12} />
                 </div>
                 <div className="h-[600px] overflow-y-auto">
                   <RecentDataLeaks onError={handleError} />
                 </div>
-                <div className="h-[600px] overflow-y-auto mt-6">
+                <div className="h-[600px] overflow-y-auto">
                   <AIRecommendations onError={handleError} />
                 </div>
               </div>
