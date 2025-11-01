@@ -8,7 +8,7 @@ import InfoTooltip from "../../../../core/components/InfoTip";
 
 function GlobalLeakSummary({ onError }) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [selectedPeriod, setSelectedPeriod] = useState("This Month");
+  const [selectedPeriod, setSelectedPeriod] = useState("Last Month");
   const [summaryData, setSummaryData] = useState(null);
   const [loading, setLoading] = useState(true);
 

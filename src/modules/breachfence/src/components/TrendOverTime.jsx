@@ -32,7 +32,7 @@ const TrendOverTime = ({ onError }) => {
   const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
   const dropdownRef = useRef(null);
 
-  const [timeRange, setTimeRange] = useState("7 days");
+  const [timeRange, setTimeRange] = useState("3 Months");
   const [showDropdown, setShowDropdown] = useState(false);
   const [selected, setSelected] = useState({
     total: true,

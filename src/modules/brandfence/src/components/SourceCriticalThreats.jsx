@@ -35,7 +35,7 @@ const getSourceIcon = (source) => {
 
 const getSeverityBadge = (severity) => {
   const styles = {
-    Critical: { backgroundColor: '#fce7f3', color: '#be185d', border: '1px solid #fbcfe8' },
+    Critical: { backgroundColor: '#FF718B', color: '#be185d', border: '1px solid #fbcfe8' },
     High: { backgroundColor: '#fef3c7', color: '#92400e', border: '1px solid #fde68a' },
     Medium: { backgroundColor: '#fef3c7', color: '#92400e', border: '1px solid #fde68a' },
     Low: { backgroundColor: '#dcfce7', color: '#166534', border: '1px solid #bbf7d0' }

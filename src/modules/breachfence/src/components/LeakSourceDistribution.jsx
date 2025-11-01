@@ -8,7 +8,7 @@ function LeakSourceDistribution() {
   const [distribution, setDistribution] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [selectedFilter, setSelectedFilter] = useState("This Month");
+  const [selectedFilter, setSelectedFilter] = useState("Last Month");
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
