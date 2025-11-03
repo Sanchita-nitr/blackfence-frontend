@@ -187,7 +187,7 @@ function GlobalLeakSummary({ onError }) {
         <div className="flex w-full items-center justify-between">
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
-              <CardTitle className="text-lg font-semibold">
+              <CardTitle className="text-md font-semibold">
                 Critical Leak Summary
               </CardTitle>
               <InfoTooltip text="Quick view of your organisation's most urgent and critical data leaks." />
