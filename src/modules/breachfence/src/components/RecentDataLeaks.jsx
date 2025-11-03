@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useReactTable, getCoreRowModel, flexRender } from "@tanstack/react-table";
-import { Info, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import TickIcon from "./ThreatIntelligenceComponents/Assests/TickIcon.svg";
 import DownloadIcon from "./ThreatIntelligenceComponents/Assests/DownloadIcon.svg";
+import InfoTooltip from "../../../../core/components/InfoTip";
 
 const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
 const API_URL = `${BASE_URL}v1/dashboard/get-recent-data-leaks`;
@@ -151,7 +152,7 @@ function RecentDataLeaks() {
           <h2 className="text-lg font-semibold text-gray-800">
             Recent Data Leaks
           </h2>
-          <Info className="w-4 h-4 text-blue-500" />
+          <InfoTooltip text="Quick view of your organisation's most urgent and critical data leaks." />
         </div>
 
         <div className="relative w-96">

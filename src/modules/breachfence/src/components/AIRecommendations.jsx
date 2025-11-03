@@ -25,7 +25,7 @@ function AIRecommendations() {
             key={index} 
             className="bg-gray-50 rounded-md p-4 shadow-sm border-2"
           >
-            <p className="font-inter font-normal italic text-sm leading-5 tracking-normal">
+            <p className="font-inter text-semibold italic text-md leading-5 tracking-normal">
               {rec}
             </p>
           </div>
