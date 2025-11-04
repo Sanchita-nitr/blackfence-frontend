@@ -62,13 +62,13 @@ export function DataLeaksHeader({
             </button>
           )}
 
-          {selectedCount > 0 && (
+          {/* {selectedCount > 0 && (
             <img
               src={GroupThreatIcon}
               alt="Group Threats"
               title="Group Threats"
             />
-          )}
+          )} */}
 
           {selectedCount > 0 && (
             <img

@@ -5,6 +5,7 @@ import { DataLeaksTable } from "../../components/ThreatIntelligenceComponents/Co
 import { LeakDetailsDrawer } from "../../components/ThreatIntelligenceComponents/Components/LeakDetailsDrawer";
 import { FilterDrawer } from "../../components/ThreatIntelligenceComponents/Components/FilterDrawer";
 import Navbar from "../../../../../core/components/Navbar";
+import { VITE_REACT_URL } from "../../../../../../config";
 
 export default function ThreatIntelligence() {
   const [leaks, setLeaks] = useState([]);
@@ -19,7 +20,7 @@ export default function ThreatIntelligence() {
   const [selectedIds, setSelectedIds] = useState([]);
 
   const itemsPerPage = 10;
-  const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
+  const BASE_URL = VITE_REACT_URL;
 
   const fetchLeaks = async (
     pageNum = 1,
@@ -97,7 +98,7 @@ export default function ThreatIntelligence() {
   const activeFilterCount = Object.keys(filters).filter(
     (key) => filters[key] && filters[key].length > 0
   ).length;
-  
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* <Navbar /> */}

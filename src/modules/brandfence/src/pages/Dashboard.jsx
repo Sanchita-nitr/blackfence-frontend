@@ -39,9 +39,9 @@ const Dashboard = () => {
         { id: 'sentiment', component: BrandSentiment }
       ]
     },
-    { id: 'pie', component: ThreatLandscapePie },
-    { id: 'line', component: ThreatOverTimeLine },
-    { id: 'threats', component: SourceCriticalThreats },
+    // { id: 'pie', component: ThreatLandscapePie },
+    // { id: 'line', component: ThreatOverTimeLine },
+    // { id: 'threats', component: SourceCriticalThreats },
     { id: 'reports', component: ReportsEvidence },
   ];
 

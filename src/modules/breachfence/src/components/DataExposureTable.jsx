@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { AlertCircle, Info } from "lucide-react";
 import axios from "axios";
+import { VITE_REACT_URL } from "../../../../../config";
 
-function DataExposureTable({ onError }) { 
+function DataExposureTable({ onError }) {
   const [dataExposure, setDataExposure] = useState([]);
   const [loading, setLoading] = useState(true);
-  // const BASE_URL = import.meta.env.VITE_REACT_URL;
-  const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
+  const BASE_URL = VITE_REACT_URL;
 
   useEffect(() => {
     fetchDataExposure();

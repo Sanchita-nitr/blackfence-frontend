@@ -3,15 +3,17 @@ import { useState, useEffect, useMemo } from "react";
 import { PieChart, Pie, Cell } from "recharts";
 import PeriodDropdown from "../../../../core/components/PeriodDropdown";
 import InfoTooltip from "../../../../core/components/InfoTip";
+import { VITE_REACT_URL } from "../../../../../config";
 
 function LeakedRecordsBreakdown({ onError }) {
   const [pieData, setPieData] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [selectedBreakdownSort, setSelectedBreakdownSort] = useState("Last Month");
+  const [selectedBreakdownSort, setSelectedBreakdownSort] =
+    useState("Last Month");
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
+  const BASE_URL = VITE_REACT_URL;
 
   const sortOptions = [
     { label: "Today", value: "today" },
@@ -25,7 +27,7 @@ function LeakedRecordsBreakdown({ onError }) {
   ];
 
   useEffect(() => {
-    const sel = sortOptions.find(o => o.label === selectedBreakdownSort);
+    const sel = sortOptions.find((o) => o.label === selectedBreakdownSort);
     if (sel) fetchLeaksBreakdown(sel.value);
   }, [selectedBreakdownSort]);
 
@@ -80,18 +82,38 @@ function LeakedRecordsBreakdown({ onError }) {
   const getDateRange = () => {
     const now = new Date();
     const fmt = (d) =>
-      `${["January","February","March","April","May","June","July","August","September","October","November","December"][d.getMonth()]} ${d.getDate()}`;
+      `${
+        [
+          "January",
+          "February",
+          "March",
+          "April",
+          "May",
+          "June",
+          "July",
+          "August",
+          "September",
+          "October",
+          "November",
+          "December",
+        ][d.getMonth()]
+      } ${d.getDate()}`;
 
     switch (selectedBreakdownSort) {
-      case "Today": return fmt(now);
+      case "Today":
+        return fmt(now);
       case "This Week": {
-        const s = new Date(now); s.setDate(now.getDate() - now.getDay());
-        const e = new Date(s); e.setDate(s.getDate() + 6);
+        const s = new Date(now);
+        s.setDate(now.getDate() - now.getDay());
+        const e = new Date(s);
+        e.setDate(s.getDate() + 6);
         return `${fmt(s)} - ${fmt(e)}`;
       }
       case "Last Week": {
-        const s = new Date(now); s.setDate(now.getDate() - now.getDay() - 7);
-        const e = new Date(s); e.setDate(s.getDate() + 6);
+        const s = new Date(now);
+        s.setDate(now.getDate() - now.getDay() - 7);
+        const e = new Date(s);
+        e.setDate(s.getDate() + 6);
         return `${fmt(s)} - ${fmt(e)}`;
       }
       case "This Month": {
@@ -112,19 +134,35 @@ function LeakedRecordsBreakdown({ onError }) {
         const e = new Date(now.getFullYear() - 1, 11, 31);
         return `${fmt(s)} - ${fmt(e)}`;
       }
-      case "Total": return "All Time";
-      default: return "";
+      case "Total":
+        return "All Time";
+      default:
+        return "";
     }
   };
 
-  const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+  const renderCustomLabel = ({
+    cx,
+    cy,
+    midAngle,
+    innerRadius,
+    outerRadius,
+    percent,
+  }) => {
     if (percent === 0) return null;
     const RADIAN = Math.PI / 180;
     const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
     return (
-      <text x={x} y={y} fill="white" textAnchor="middle" dominantBaseline="central" className="font-semibold text-sm">
+      <text
+        x={x}
+        y={y}
+        fill="white"
+        textAnchor="middle"
+        dominantBaseline="central"
+        className="font-semibold text-sm"
+      >
         {(percent * 100).toFixed(0)}%
       </text>
     );
@@ -133,7 +171,7 @@ function LeakedRecordsBreakdown({ onError }) {
   // Memoised pie – prevents flicker
   const MemoizedPie = useMemo(() => {
     if (!pieData.length) return null;
-    const key = pieData.map(d => `${d.name}:${d.value}`).join("|");
+    const key = pieData.map((d) => `${d.name}:${d.value}`).join("|");
     return (
       <PieChart width={200} height={200}>
         <Pie
@@ -152,7 +190,12 @@ function LeakedRecordsBreakdown({ onError }) {
           cornerRadius={8}
         >
           {pieData.map((_, i) => (
-            <Cell key={`cell-${i}`} fill={pieData[i].color} stroke="white" strokeWidth={2} />
+            <Cell
+              key={`cell-${i}`}
+              fill={pieData[i].color}
+              stroke="white"
+              strokeWidth={2}
+            />
           ))}
         </Pie>
       </PieChart>
@@ -182,7 +225,7 @@ function LeakedRecordsBreakdown({ onError }) {
         <PeriodDropdown
           isOpen={dropdownOpen}
           selectedPeriod={selectedBreakdownSort}
-          onToggle={() => setDropdownOpen(v => !v)}
+          onToggle={() => setDropdownOpen((v) => !v)}
           onSelect={handlePeriodSelect}
           onClose={() => setDropdownOpen(false)}
         />
@@ -206,7 +249,10 @@ function LeakedRecordsBreakdown({ onError }) {
         <div className="flex-1 space-y-3 mt-14">
           {pieData.map((e, i) => (
             <div key={i} className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: e.color }} />
+              <div
+                className="w-3 h-3 rounded-sm"
+                style={{ backgroundColor: e.color }}
+              />
               <span className="text-sm text-gray-700">
                 {e.name.charAt(0) + e.name.slice(1).toLowerCase()}
               </span>

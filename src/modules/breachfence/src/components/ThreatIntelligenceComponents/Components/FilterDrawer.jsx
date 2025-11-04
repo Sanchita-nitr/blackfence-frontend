@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Search, Calendar } from "lucide-react";
+import { VITE_REACT_URL } from "../../../../../../../config";
 
 const CheckboxGroup = ({
   title,
@@ -147,13 +148,13 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
   const [endDate, setEndDate] = useState("");
   const today = new Date().toISOString().split("T")[0];
 
+  const BASE_URL = VITE_REACT_URL;
+
   useEffect(() => {
     const fetchFilters = async () => {
       setLoading(true);
       try {
-        const res = await fetch(
-          "https://blackfence.test.saptanglabs.com/api/v1/data-leaks/get-leak-filters"
-        );
+        const res = await fetch(`${BASE_URL}v1/data-leaks/get-leak-filters`);
         const json = await res.json();
         if (json.success && json.data) {
           const d = json.data;
