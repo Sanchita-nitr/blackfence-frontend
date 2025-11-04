@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
-import { Facebook, Twitter, Globe, Link, Send } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Facebook, Twitter, Globe, Link, Send, AlertCircle } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+
+// Import config from existing file
+const VITE_REACT_URL = "https://blackfence.test.saptanglabs.com/api/";
 
 const getSourceIcon = (source) => {
   const iconProps = { size: 18 };
@@ -28,18 +31,6 @@ const getSourceIcon = (source) => {
   }
 };
 
-const mockThreats = [
-  { id: 1, source: 'facebook', title: 'StarkSupport_Team', date: '17-08-2024', type: 'Fake Application' },
-  { id: 2, source: 'twitter', title: 'Stark Premium APK', date: '17-08-2024', type: 'Social Media Impersonation' },
-  { id: 3, source: 'web', title: 'Happy Hogan_Stark_Security', date: '17-08-2024', type: 'Malicious URL' },
-  { id: 4, source: 'globe', title: 'Stark_Payments_Mod.apk', date: '17-08-2024', type: 'Phishing Domain' },
-  { id: 5, source: 'web', title: 'Start Industries Profit', date: '17-08-2024', type: 'Fake Application' },
-  { id: 6, source: 'facebook', title: 'stark-industries-update.com', date: '17-08-2024', type: 'Malicious URL' },
-  { id: 7, source: 'link', title: 'Stark-Support.help', date: '17-08-2024', type: 'Fake Application' },
-  { id: 8, source: 'telegram', title: '@Stark_JobAlerts', date: '17-08-2024', type: 'Malicious URL' },
-  { id: 9, source: 'facebook', title: 'Stark Premium APK', date: '17-08-2024', type: 'Fake Application' }
-];
-
 const successRateData = [
   { time: '10:00', rate: 620 },
   { time: '11:00', rate: 640 },
@@ -54,6 +45,45 @@ const successRateData = [
 
 const Dashboard = () => {
   const [activeTab, setActiveTab] = useState('summary');
+  const [threats, setThreats] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const fetchRecentThreats = async () => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const response = await fetch(`${VITE_REACT_URL}brandfence/v1/dashboard/get-recent-threads`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`API Error: ${response.status}`);
+      }
+
+      const result = await response.json();
+      
+      if (result.success && result.data) {
+        setThreats(result.data);
+      } else {
+        throw new Error(result.message || 'Failed to fetch threats');
+      }
+      
+    } catch (err) {
+      console.error('Error fetching threats:', err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchRecentThreats();
+  }, []);
 
   return (
     <div style={{ backgroundColor: '#f9fafb', padding: '0', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',}}>
@@ -66,57 +96,78 @@ const Dashboard = () => {
             <span style={{ width: '18px', height: '18px', borderRadius: '50%', backgroundColor: '#3b82f6', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 'bold' }}>i</span>
           </div>
 
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid #e5e7eb' }}>
-                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 500, color: '#6b7280', fontSize: '12px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      Source 
-                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ opacity: 0.5 }}>
-                        <path d="M6 3L6 9M3 6L9 6" stroke="currentColor" strokeWidth="1.5"/>
-                      </svg>
-                    </div>
-                  </th>
-                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 500, color: '#6b7280', fontSize: '12px' }}>Title</th>
-                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 500, color: '#6b7280', fontSize: '12px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      Date Added
-                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ opacity: 0.5 }}>
-                        <path d="M6 3L6 9M3 6L9 6" stroke="currentColor" strokeWidth="1.5"/>
-                      </svg>
-                    </div>
-                  </th>
-                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 500, color: '#6b7280', fontSize: '12px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      Type
-                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ opacity: 0.5 }}>
-                        <path d="M6 3L6 9M3 6L9 6" stroke="currentColor" strokeWidth="1.5"/>
-                      </svg>
-                    </div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {mockThreats.map((threat, index) => (
-                  <tr key={threat.id} style={{ borderBottom: index !== mockThreats.length - 1 ? '1px solid #f3f4f6' : 'none' }}>
-                    <td style={{ padding: '12px 16px' }}>
-                      {getSourceIcon(threat.source)}
-                    </td>
-                    <td style={{ padding: '12px 16px', color: '#1f2937', fontWeight: 500 }}>
-                      {threat.title}
-                    </td>
-                    <td style={{ padding: '12px 16px', color: '#6b7280' }}>
-                      {threat.date}
-                    </td>
-                    <td style={{ padding: '12px 16px', color: '#1f2937' }}>
-                      {threat.type}
-                    </td>
+          {error && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px', backgroundColor: '#fee2e2', borderRadius: '6px', marginBottom: '16px' }}>
+              <AlertCircle size={18} color="#dc2626" />
+              <span style={{ fontSize: '13px', color: '#dc2626' }}>Error loading threats: {error}</span>
+            </div>
+          )}
+
+          {loading ? (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '40px' }}>
+              <div style={{ width: '40px', height: '40px', border: '4px solid #e5e7eb', borderTop: '4px solid #3b82f6', borderRadius: '50%', animation: 'spin 1s linear infinite' }}></div>
+            </div>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid #e5e7eb' }}>
+                    <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 500, color: '#6b7280', fontSize: '12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        Source 
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ opacity: 0.5 }}>
+                          <path d="M6 3L6 9M3 6L9 6" stroke="currentColor" strokeWidth="1.5"/>
+                        </svg>
+                      </div>
+                    </th>
+                    <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 500, color: '#6b7280', fontSize: '12px' }}>Title</th>
+                    <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 500, color: '#6b7280', fontSize: '12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        Date Added
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ opacity: 0.5 }}>
+                          <path d="M6 3L6 9M3 6L9 6" stroke="currentColor" strokeWidth="1.5"/>
+                        </svg>
+                      </div>
+                    </th>
+                    <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 500, color: '#6b7280', fontSize: '12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        Type
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ opacity: 0.5 }}>
+                          <path d="M6 3L6 9M3 6L9 6" stroke="currentColor" strokeWidth="1.5"/>
+                        </svg>
+                      </div>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {threats.length === 0 ? (
+                    <tr>
+                      <td colSpan="4" style={{ padding: '24px', textAlign: 'center', color: '#6b7280' }}>
+                        No threats found
+                      </td>
+                    </tr>
+                  ) : (
+                    threats.map((threat, index) => (
+                      <tr key={index} style={{ borderBottom: index !== threats.length - 1 ? '1px solid #f3f4f6' : 'none' }}>
+                        <td style={{ padding: '12px 16px' }}>
+                          {getSourceIcon(threat.source)}
+                        </td>
+                        <td style={{ padding: '12px 16px', color: '#1f2937', fontWeight: 500 }}>
+                          {threat.title}
+                        </td>
+                        <td style={{ padding: '12px 16px', color: '#6b7280' }}>
+                          {threat.dateAdded}
+                        </td>
+                        <td style={{ padding: '12px 16px', color: '#1f2937' }}>
+                          {threat.type}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
         {/* Action Center Column */}
@@ -242,6 +293,13 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      <style>{`
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+      `}</style>
     </div>
   );
 };

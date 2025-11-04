@@ -1,7 +1,7 @@
 // src/components/AIInsightsPanel.jsx
 const AIInsightsPanel = () => {
   return (
-    <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-[400px] mt-10">
+    <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-[400px] mt-10 overflow-y-auto">
       <div className="flex items-center gap-2 mb-6">
         <span className="text-purple-500 text-lg">✨</span>
         <h2 className="text-sm font-semibold bg-gradient-to-r from-[#E157AF] to-[#1B59F8] bg-clip-text text-transparent">AI Insights Panel</h2>
