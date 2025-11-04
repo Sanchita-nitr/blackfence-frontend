@@ -180,7 +180,7 @@ function Dashboard() {
                 </div>
 
                 <div className="h-full overflow-hidden">
-                  {/* <LeakedRecordsBreakdown onError={handleError} /> */}
+                  <LeakedRecordsBreakdown onError={handleError} />
                 </div>
 
                 <div className="h-full overflow-hidden">
@@ -203,7 +203,7 @@ function Dashboard() {
                 <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-700 text-white p-1 rounded z-10">
                   <Grip size={12} />
                 </div>
-                {/* <TrendOverTime onError={handleError} /> */}
+                <TrendOverTime onError={handleError} />
               </div>
             );
           }
