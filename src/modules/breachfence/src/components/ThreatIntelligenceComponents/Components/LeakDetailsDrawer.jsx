@@ -4,6 +4,9 @@ import DownloadIcon from "../Assests/DownloadIcon.svg";
 import ListIcon from "../Assests/ListIcon.svg";
 import NotifyIcon from "../Assests/NotifyIcon.svg";
 import TickIcon from "../Assests/TickIcon.svg";
+import { VITE_REACT_URL } from "../../../../../../../config";
+
+const BASE_URL = VITE_REACT_URL;
 
 const formatDate = (dateString) => {
   if (!dateString) return "N/A";
@@ -34,7 +37,32 @@ const severityColor = {
 };
 
 export function LeakDetailsDrawer({ leak, onClose }) {
+  console.log(leak, "leak");
+
   if (!leak) return null;
+
+  const handleDownload = async (id) => {
+    try {
+      const response = await fetch(`${BASE_URL}v1/data-leaks/get-export-data`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: [id] }),
+      });
+
+      if (!response.ok) throw new Error("Failed to download file");
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `leak-${id}.xlsx`;
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Download failed:", error);
+      alert("Failed to download report.");
+    }
+  };
 
   const affectedEmail = leak.emails?.[0] || "N/A";
   const status = leak.status || "Pending";
@@ -47,10 +75,15 @@ export function LeakDetailsDrawer({ leak, onClose }) {
   const maliciousUrl = "https://phishing.domainlogin-starkenterprises.com";
 
   const actionIcons = [
-    { src: NotifyIcon, alt: "Notify", title: "Notify" },
-    { src: ListIcon, alt: "List", title: "Add to List" },
-    { src: TickIcon, alt: "Tick", title: "Mark as Resolved" },
-    { src: DownloadIcon, alt: "Download", title: "Download Report" },
+    // { src: NotifyIcon, alt: "Notify", title: "Notify" },
+    // { src: ListIcon, alt: "List", title: "Add to List" },
+    // { src: TickIcon, alt: "Tick", title: "Mark as Resolved" },
+    {
+      src: DownloadIcon,
+      alt: "Download",
+      title: "Download Report",
+      onClick: () => handleDownload(leak.id),
+    },
   ];
 
   const metadataItems = [
@@ -107,8 +140,8 @@ export function LeakDetailsDrawer({ leak, onClose }) {
 
           {/* === Action Icons - Fixed styling to match the circular buttons === */}
           <div className="flex items-center gap-2">
-            {actionIcons.map(({ src, alt, title }) => (
-              <button key={title} title={title} className="">
+            {actionIcons.map(({ src, alt, title, onClick }) => (
+              <button key={title} title={title} onClick={onClick} className="">
                 <img src={src} alt={alt} className="" />
               </button>
             ))}
@@ -193,10 +226,10 @@ export function LeakDetailsDrawer({ leak, onClose }) {
           ))}
 
           {/* View More Metadata Button */}
-          <button className="flex items-center justify-between w-full mt-5 text-[#1B1B1B] border-b border-[#E4E4E4] pt-3  transition">
+          {/* <button className="flex items-center justify-between w-full mt-5 text-[#1B1B1B] border-b border-[#E4E4E4] pt-3  transition">
             <span>View More Metadata</span>
             <ChevronRight className="w-4 h-4" />{" "}
-          </button>
+          </button> */}
         </div>
       </div>
     </div>

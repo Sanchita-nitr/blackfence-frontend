@@ -1,6 +1,7 @@
 import React from "react";
 import TickIcon from "../Assests/TickIcon.svg";
 import DownloadIcon from "../Assests/DownloadIcon.svg";
+import { VITE_REACT_URL } from "../../../../../../../config";
 
 const severityColor = {
   CRITICAL: "bg-[#FF718B] text-[#FFFFFF]",
@@ -16,7 +17,7 @@ export function DataLeaksTable({
   selectedIds = [],
   setSelectedIds,
 }) {
-  const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
+  const BASE_URL = VITE_REACT_URL;
 
   const handleDownload = async (id) => {
     try {
@@ -121,9 +122,9 @@ export function DataLeaksTable({
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="flex justify-center gap-3">
-                      <button title="Mark Resolved">
+                      {/* <button title="Mark Resolved">
                         <img src={TickIcon} alt="Mark Resolved" />
-                      </button>
+                      </button> */}
                       <button
                         title="Export Report"
                         onClick={() => handleDownload(item.id)}

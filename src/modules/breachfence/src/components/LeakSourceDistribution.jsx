@@ -3,6 +3,7 @@ import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
 import PeriodDropdown from "../../../../core/components/PeriodDropdown";
 import InfoTooltip from "../../../../core/components/InfoTip";
+import { VITE_REACT_URL } from "../../../../../config";
 
 function LeakSourceDistribution() {
   const [distribution, setDistribution] = useState([]);
@@ -11,7 +12,7 @@ function LeakSourceDistribution() {
   const [selectedFilter, setSelectedFilter] = useState("Last Month");
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
+  const BASE_URL = VITE_REACT_URL;
 
   const filters = [
     { label: "Today", value: "today" },
@@ -63,7 +64,12 @@ function LeakSourceDistribution() {
 
   const groupedData = useMemo(() => {
     return distribution.map(({ title, total, severity_breakdown }) => {
-      const { Critical = 0, High = 0, Medium = 0, Low = 0 } = severity_breakdown || {};
+      const {
+        Critical = 0,
+        High = 0,
+        Medium = 0,
+        Low = 0,
+      } = severity_breakdown || {};
       return {
         name: title,
         CRITICAL: Critical,
@@ -92,15 +98,27 @@ function LeakSourceDistribution() {
   const getDateRange = () => {
     const now = new Date();
     const formatDate = (date) => {
-      const months = ['January', 'February', 'March', 'April', 'May', 'June', 
-                      'July', 'August', 'September', 'October', 'November', 'December'];
+      const months = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
       return `${months[date.getMonth()]} ${date.getDate()}`;
     };
 
     switch (selectedFilter) {
       case "Today":
         return formatDate(now);
-      
+
       case "This Week": {
         const startOfWeek = new Date(now);
         startOfWeek.setDate(now.getDate() - now.getDay());
@@ -108,7 +126,7 @@ function LeakSourceDistribution() {
         endOfWeek.setDate(startOfWeek.getDate() + 6);
         return `${formatDate(startOfWeek)} - ${formatDate(endOfWeek)}`;
       }
-      
+
       case "Last Week": {
         const startOfLastWeek = new Date(now);
         startOfLastWeek.setDate(now.getDate() - now.getDay() - 7);
@@ -116,32 +134,38 @@ function LeakSourceDistribution() {
         endOfLastWeek.setDate(startOfLastWeek.getDate() + 6);
         return `${formatDate(startOfLastWeek)} - ${formatDate(endOfLastWeek)}`;
       }
-      
+
       case "This Month": {
         const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
         return `${formatDate(startOfMonth)} - ${formatDate(now)}`;
       }
-      
+
       case "Last Month": {
-        const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const startOfLastMonth = new Date(
+          now.getFullYear(),
+          now.getMonth() - 1,
+          1
+        );
         const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-        return `${formatDate(startOfLastMonth)} - ${formatDate(endOfLastMonth)}`;
+        return `${formatDate(startOfLastMonth)} - ${formatDate(
+          endOfLastMonth
+        )}`;
       }
-      
+
       case "This Year": {
         const startOfYear = new Date(now.getFullYear(), 0, 1);
         return `${formatDate(startOfYear)} - ${formatDate(now)}`;
       }
-      
+
       case "Last Year": {
         const startOfLastYear = new Date(now.getFullYear() - 1, 0, 1);
         const endOfLastYear = new Date(now.getFullYear() - 1, 11, 31);
         return `${formatDate(startOfLastYear)} - ${formatDate(endOfLastYear)}`;
       }
-      
+
       case "Total":
         return "All Time";
-      
+
       default:
         return "";
     }
@@ -159,9 +183,7 @@ function LeakSourceDistribution() {
             <InfoTooltip text="Shows the origin of your data leaks to help you prioritise remediation." />
           </div>
           {/* Date Range Timeline */}
-          <div className="text-sm text-gray-500">
-            {getDateRange()}
-          </div>
+          <div className="text-sm text-gray-500">{getDateRange()}</div>
         </div>
 
         <PeriodDropdown

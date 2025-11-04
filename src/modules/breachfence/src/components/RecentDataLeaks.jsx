@@ -1,11 +1,16 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { useReactTable, getCoreRowModel, flexRender } from "@tanstack/react-table";
+import {
+  useReactTable,
+  getCoreRowModel,
+  flexRender,
+} from "@tanstack/react-table";
 import { Search } from "lucide-react";
 import TickIcon from "./ThreatIntelligenceComponents/Assests/TickIcon.svg";
 import DownloadIcon from "./ThreatIntelligenceComponents/Assests/DownloadIcon.svg";
 import InfoTooltip from "../../../../core/components/InfoTip";
+import { VITE_REACT_URL } from "../../../../../config";
 
-const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
+const BASE_URL = VITE_REACT_URL;
 const API_URL = `${BASE_URL}v1/dashboard/get-recent-data-leaks`;
 
 const fetchLeaksData = async (searchValue = "") => {
@@ -69,6 +74,29 @@ function RecentDataLeaks() {
     debouncedSearch(value);
   };
 
+  const handleDownload = async (id) => {
+    try {
+      const response = await fetch(`${BASE_URL}v1/data-leaks/get-export-data`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: [id] }),
+      });
+
+      if (!response.ok) throw new Error("Failed to download file");
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `leak-${id}.xlsx`;
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Download failed:", error);
+      alert("Failed to download report.");
+    }
+  };
+
   const getSeverityColor = (severity) => {
     switch (severity) {
       case "CRITICAL":
@@ -84,13 +112,25 @@ function RecentDataLeaks() {
     }
   };
 
-  // 🧩 Define Columns
+  // Define Columns (fixed export button)
   const columns = useMemo(
     () => [
       {
         header: "Affected Email",
         accessorKey: "email",
-        cell: (info) => info.getValue() || "N/A",
+        cell: (info) => {
+          const emails = info.getValue();
+          if (Array.isArray(emails) && emails.length > 0) {
+            return (
+              <div className="flex flex-col">
+                {emails.map((email, idx) => (
+                  <span key={idx}>{email}</span>
+                ))}
+              </div>
+            );
+          }
+          return "N/A";
+        },
       },
       {
         header: "Leak Type",
@@ -123,19 +163,26 @@ function RecentDataLeaks() {
       },
       {
         header: "Quick Actions",
-        cell: () => (
-          <div className="flex items-center gap-2">
-            <button title="Mark Resolved">
-              <img src={TickIcon} alt="Mark Resolved" />
-            </button>
-            <button title="Export Report">
-              <img src={DownloadIcon} alt="Download Report" />
-            </button>
-          </div>
-        ),
+        cell: (info) => {
+          // console.log(info,'info');
+          const item = info.row.original;
+          return (
+            <div className="flex items-center gap-2">
+              {/* <button title="Mark Resolved">
+                <img src={TickIcon} alt="Mark Resolved" />
+              </button> */}
+              <button
+                title="Export Report"
+                onClick={() => handleDownload(item.doc_id)}
+              >
+                <img src={DownloadIcon} alt="Download Report" />
+              </button>
+            </div>
+          );
+        },
       },
     ],
-    []
+    [handleDownload]
   );
 
   const table = useReactTable({
@@ -177,7 +224,10 @@ function RecentDataLeaks() {
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <th key={header.id} className="text-left py-3 px-4">
-                    {flexRender(header.column.columnDef.header, header.getContext())}
+                    {flexRender(
+                      header.column.columnDef.header,
+                      header.getContext()
+                    )}
                   </th>
                 ))}
               </tr>
@@ -186,19 +236,28 @@ function RecentDataLeaks() {
           <tbody>
             {isLoading ? (
               <tr>
-                <td colSpan={columns.length} className="text-center py-6 text-gray-500">
+                <td
+                  colSpan={columns.length}
+                  className="text-center py-6 text-gray-500"
+                >
                   Fetching data...
                 </td>
               </tr>
             ) : error ? (
               <tr>
-                <td colSpan={columns.length} className="text-center py-6 text-red-500">
+                <td
+                  colSpan={columns.length}
+                  className="text-center py-6 text-red-500"
+                >
                   {error}
                 </td>
               </tr>
             ) : leaksData.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="text-center py-6 text-gray-500">
+                <td
+                  colSpan={columns.length}
+                  className="text-center py-6 text-gray-500"
+                >
                   {searchTerm
                     ? "No results found for your search."
                     : "No recent data leaks found."}
@@ -212,7 +271,10 @@ function RecentDataLeaks() {
                 >
                   {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="py-3 px-4">
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
                     </td>
                   ))}
                 </tr>

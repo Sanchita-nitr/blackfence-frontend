@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import PeriodDropdown from "../../../../core/components/PeriodDropdown";
 import InfoTooltip from "../../../../core/components/InfoTip";
+import { VITE_REACT_URL } from "../../../../../config";
 
 function GlobalLeakSummary({ onError }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -11,7 +12,7 @@ function GlobalLeakSummary({ onError }) {
   const [summaryData, setSummaryData] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
+  const BASE_URL = VITE_REACT_URL;
 
   const calculateWidth = (value) => {
     const minWidth = 64;
@@ -62,9 +63,21 @@ function GlobalLeakSummary({ onError }) {
         totalLeakedRecords: 34856,
         severityCounts: { critical: 12, high: 45, medium: 120, low: 89 },
         urgentLeaks: [
-          { severity: "critical", message: "2 admin accounts exposed in fresh malware log (Redline Stealer)" },
-          { severity: "critical", message: "8,560 corporate emails identified in new dark web credential reset" },
-          { severity: "critical", message: "Immediate password reset required for 2 high-profile accounts" },
+          {
+            severity: "critical",
+            message:
+              "2 admin accounts exposed in fresh malware log (Redline Stealer)",
+          },
+          {
+            severity: "critical",
+            message:
+              "8,560 corporate emails identified in new dark web credential reset",
+          },
+          {
+            severity: "critical",
+            message:
+              "Immediate password reset required for 2 high-profile accounts",
+          },
         ],
       });
     } finally {
@@ -90,20 +103,38 @@ function GlobalLeakSummary({ onError }) {
   const getDateRange = () => {
     const now = new Date();
     const formatDate = (date) => {
-      const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const months = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
       return `${months[date.getMonth()]} ${date.getDate()}`;
     };
 
     switch (selectedSummarySort) {
-      case "Today": return formatDate(now);
+      case "Today":
+        return formatDate(now);
       case "This Week": {
-        const start = new Date(now); start.setDate(now.getDate() - now.getDay());
-        const end = new Date(start); end.setDate(start.getDate() + 6);
+        const start = new Date(now);
+        start.setDate(now.getDate() - now.getDay());
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
         return `${formatDate(start)} - ${formatDate(end)}`;
       }
       case "Last Week": {
-        const start = new Date(now); start.setDate(now.getDate() - now.getDay() - 7);
-        const end = new Date(start); end.setDate(start.getDate() + 6);
+        const start = new Date(now);
+        start.setDate(now.getDate() - now.getDay() - 7);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
         return `${formatDate(start)} - ${formatDate(end)}`;
       }
       case "This Month": {
@@ -124,8 +155,10 @@ function GlobalLeakSummary({ onError }) {
         const end = new Date(now.getFullYear() - 1, 11, 31);
         return `${formatDate(start)} - ${formatDate(end)}`;
       }
-      case "Total": return "All Time";
-      default: return "";
+      case "Total":
+        return "All Time";
+      default:
+        return "";
     }
   };
 
@@ -143,7 +176,9 @@ function GlobalLeakSummary({ onError }) {
         <div className="flex w-full items-center justify-between">
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
-              <CardTitle className="text-md font-semibold">Critical Leak Summary</CardTitle>
+              <CardTitle className="text-md font-semibold">
+                Critical Leak Summary
+              </CardTitle>
               <InfoTooltip text="Quick view of your organisation's most urgent and critical data leaks." />
             </div>
             <div className="text-sm text-gray-500">{getDateRange()}</div>
@@ -152,7 +187,7 @@ function GlobalLeakSummary({ onError }) {
           <PeriodDropdown
             isOpen={dropdownOpen}
             selectedPeriod={selectedSummarySort}
-            onToggle={() => setDropdownOpen(v => !v)}
+            onToggle={() => setDropdownOpen((v) => !v)}
             onSelect={handlePeriodSelect}
             onClose={() => setDropdownOpen(false)}
           />
@@ -174,7 +209,9 @@ function GlobalLeakSummary({ onError }) {
               <span
                 className="mt-1 px-3 py-1 rounded-full text-sm font-medium flex items-center justify-center transition-all duration-300"
                 style={{
-                  width: `${calculateWidth(summaryData?.severityCounts?.[lvl] ?? 0)}px`,
+                  width: `${calculateWidth(
+                    summaryData?.severityCounts?.[lvl] ?? 0
+                  )}px`,
                   height: "33px",
                   background: getSeverityColor(lvl),
                   color: lvl === "critical" ? "white" : "black",
@@ -190,7 +227,10 @@ function GlobalLeakSummary({ onError }) {
           {summaryData?.urgentLeaks?.length ? (
             summaryData.urgentLeaks.map((leak, i) => (
               <div key={i} className="flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: getSeverityColor(leak.severity) }} />
+                <AlertCircle
+                  className="w-4 h-4 mt-0.5 flex-shrink-0"
+                  style={{ color: getSeverityColor(leak.severity) }}
+                />
                 <span>{leak.message}</span>
               </div>
             ))

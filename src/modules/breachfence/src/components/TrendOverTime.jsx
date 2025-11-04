@@ -12,6 +12,7 @@ import {
 import { ChevronDown } from "lucide-react";
 import InfoTooltip from "../../../../core/components/InfoTip";
 import axios from "axios";
+import { VITE_REACT_URL } from "../../../../../config";
 
 /* ---------- Period Button ---------- */
 const PeriodButton = ({ label, active, onClick }) => (
@@ -29,7 +30,7 @@ const PeriodButton = ({ label, active, onClick }) => (
 
 /* ---------- Main Component ---------- */
 const TrendOverTime = ({ onError }) => {
-  const BASE_URL = "https://blackfence.test.saptanglabs.com/api/";
+  const BASE_URL = VITE_REACT_URL;
   const dropdownRef = useRef(null);
 
   const [timeRange, setTimeRange] = useState("3 Months");
@@ -48,10 +49,10 @@ const TrendOverTime = ({ onError }) => {
 
   /* ---------- Line config: Total = Green Dashed ---------- */
   const lineConfig = {
-    TOTAL:    { color: "#10b981", label: "Total",    dash: "5 5" },
+    TOTAL: { color: "#10b981", label: "Total", dash: "5 5" },
     CRITICAL: { color: "#ef4444", label: "Critical", dash: "5 5" },
-    HIGH:     { color: "#f97316", label: "High",     dash: "5 5" },
-    LOW:      { color: "#3b82f6", label: "Low",      dash: "5 5" },
+    HIGH: { color: "#f97316", label: "High", dash: "5 5" },
+    LOW: { color: "#3b82f6", label: "Low", dash: "5 5" },
   };
 
   const toggle = (key) => {
@@ -75,7 +76,11 @@ const TrendOverTime = ({ onError }) => {
   const formatRequestDate = (date) => {
     const pad = (n) => n.toString().padStart(2, "0");
     const ms = date.getMilliseconds().toString().padStart(3, "0");
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${ms}Z`;
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+      date.getDate()
+    )}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(
+      date.getSeconds()
+    )}.${ms}Z`;
   };
 
   /* ---------- Payload ---------- */
@@ -130,10 +135,10 @@ const TrendOverTime = ({ onError }) => {
         // If severity_counts is empty, initialize with zeros for selected severities
         const isSeverityCountsEmpty = Object.keys(sevCounts).length === 0;
         const proportions = {};
-        
+
         if (isSeverityCountsEmpty) {
           // Set all severities to 0
-          ["CRITICAL", "HIGH", "LOW"].forEach(sev => {
+          ["CRITICAL", "HIGH", "LOW"].forEach((sev) => {
             proportions[sev] = 0;
           });
         } else {
@@ -144,9 +149,9 @@ const TrendOverTime = ({ onError }) => {
             sumSev += cnt;
           });
           const scale = sumSev > 0 ? totalCount / sumSev : 1;
-          
+
           // Scale proportions
-          Object.keys(proportions).forEach(key => {
+          Object.keys(proportions).forEach((key) => {
             proportions[key] = proportions[key] * scale;
           });
         }
@@ -162,9 +167,10 @@ const TrendOverTime = ({ onError }) => {
               if (isSeverityCountsEmpty) {
                 point[key] = 0;
               } else {
-                point[key] = totalCount > 0 
-                  ? Math.round((proportions[key] || 0) * (total / totalCount))
-                  : 0;
+                point[key] =
+                  totalCount > 0
+                    ? Math.round((proportions[key] || 0) * (total / totalCount))
+                    : 0;
               }
             }
           });
@@ -181,15 +187,17 @@ const TrendOverTime = ({ onError }) => {
           });
         } else if (timeRange === "7 days") {
           const dayOrder = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-          rows.sort((a, b) => dayOrder.indexOf(a.date) - dayOrder.indexOf(b.date));
+          rows.sort(
+            (a, b) => dayOrder.indexOf(a.date) - dayOrder.indexOf(b.date)
+          );
         }
 
         // Always include all severities in availableSeverities
-        const apiSev = Object.keys(sevCounts).map(s => s.toUpperCase());
+        const apiSev = Object.keys(sevCounts).map((s) => s.toUpperCase());
         const dropdownSelected = Object.entries(selected)
           .filter(([k, v]) => v && k !== "total")
           .map(([k]) => k.toUpperCase());
-        
+
         // Always show TOTAL, CRITICAL, HIGH, LOW regardless of API response
         setAvailableSeverities(["TOTAL", "CRITICAL", "HIGH", "LOW"]);
 
@@ -216,15 +224,17 @@ const TrendOverTime = ({ onError }) => {
   const getDomainY = () => {
     if (chartData.length === 0) return [0, 100_000];
     const active = Object.keys(selected)
-      .filter((k) => selected[k] && availableSeverities.includes(k.toUpperCase()))
+      .filter(
+        (k) => selected[k] && availableSeverities.includes(k.toUpperCase())
+      )
       .map((k) => k.toUpperCase());
 
     const values = chartData.flatMap((d) => active.map((k) => d[k] ?? 0));
     const max = Math.max(...values, 0);
-    
+
     // If all values are 0, set a minimum domain
     if (max === 0) return [0, 10];
-    
+
     const top = Math.ceil((max * 1.15) / 100_000) * 100_000;
     return [0, top];
   };
@@ -250,9 +260,7 @@ const TrendOverTime = ({ onError }) => {
                 style={{ backgroundColor: p.color }}
               />
               <span className="text-gray-600">{p.name}:</span>
-              <span className="font-medium text-gray-800">
-                {p.value ?? 0}
-              </span>
+              <span className="font-medium text-gray-800">{p.value ?? 0}</span>
             </div>
           ))}
       </div>
@@ -386,7 +394,10 @@ const TrendOverTime = ({ onError }) => {
                 ticks={getTicksY()}
                 dx={-10}
               />
-              <Tooltip content={<CustomTooltip />} cursor={{ stroke: "#dbeafe", strokeWidth: 2 }} />
+              <Tooltip
+                content={<CustomTooltip />}
+                cursor={{ stroke: "#dbeafe", strokeWidth: 2 }}
+              />
 
               {activeLines.map((k) => (
                 <Line
