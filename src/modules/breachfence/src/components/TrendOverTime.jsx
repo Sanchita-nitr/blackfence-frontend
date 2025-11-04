@@ -1,4 +1,4 @@
-/*  TrendOverTime.jsx - Updated to show zero values when severity_counts is empty  */
+/*  TrendOverTime.jsx - Updated to use separate PeriodFilter component  */
 import React, { useState, useEffect, useRef } from "react";
 import {
   LineChart,
@@ -11,22 +11,9 @@ import {
 } from "recharts";
 import { ChevronDown } from "lucide-react";
 import InfoTooltip from "../../../../core/components/InfoTip";
+import PeriodFilter from "../../../../core/components/TimelineFilter"; // Import the new component
 import axios from "axios";
 import { VITE_REACT_URL } from "../../../../../config";
-
-/* ---------- Period Button ---------- */
-const PeriodButton = ({ label, active, onClick }) => (
-  <button
-    onClick={onClick}
-    className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-      active
-        ? "bg-blue-600 text-white rounded-2"
-        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-    }`}
-  >
-    {label}
-  </button>
-);
 
 /* ---------- Main Component ---------- */
 const TrendOverTime = ({ onError }) => {
@@ -300,16 +287,11 @@ const TrendOverTime = ({ onError }) => {
 
         <div className="flex items-center gap-3">
           <Legend />
-          <div className="flex gap-2 border-2 bg-[#F5F5F5] px-2 py-1">
-            {["7 days", "3 Months", "12 Months"].map((p) => (
-              <PeriodButton
-                key={p}
-                label={p}
-                active={timeRange === p}
-                onClick={() => setTimeRange(p)}
-              />
-            ))}
-          </div>
+          <PeriodFilter 
+            periods={["7 days", "3 Months", "12 Months"]}
+            activePeriod={timeRange}
+            onPeriodChange={setTimeRange}
+          />
         </div>
       </div>
 

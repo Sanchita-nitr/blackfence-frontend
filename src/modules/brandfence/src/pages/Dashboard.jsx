@@ -20,7 +20,7 @@ const DraggableCard = ({ children, id, onDragStart, onDragOver, onDrop }) => {
       onDrop={(e) => onDrop(e, id)}
       className="relative group cursor-move"
     >
-      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10 overflow-y-auto">
         <Grip className="w-4 h-4 text-gray-800" />
       </div>
       {children}
@@ -34,9 +34,9 @@ const Dashboard = () => {
       id: 'row1', 
       type: 'group',
       components: [
-        { id: 'critical', component: CriticalThreatSummary },
-        { id: 'ai', component: AIPenalInsight },
-        { id: 'sentiment', component: BrandSentiment }
+        { id: 'critical', component: CriticalThreatSummary, width: '45%' },
+        { id: 'ai', component: AIPenalInsight, width: '20%' },
+        { id: 'sentiment', component: BrandSentiment, width: '35%' }
       ]
     },
     { id: 'pie', component: ThreatLandscapePie },
@@ -85,7 +85,10 @@ const Dashboard = () => {
           {item.components.map((subItem) => {
             const Component = subItem.component;
             return (
-              <div key={subItem.id} className="flex-1">
+              <div 
+                key={subItem.id} 
+                style={{ width: subItem.width || 'auto' }}
+              >
                 <Component />
               </div>
             );
