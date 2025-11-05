@@ -77,13 +77,14 @@ export default function LeftPanel({
   currentPage,
   itemsPerPage,
   setCurrentPage,
-  jsonData, // for group view
+  jsonData, 
   expandedGroups,
   toggleGroup,
   apiUrl = DEFAULT_API_URL,
   search = "",
   filters = null,
   icons = [youtubeIcon, facebookIcon, instagramIcon],
+  onOpenFilters,
 }) {
   const [items, setItems] = useState([]);
   const [totalItems, setTotalItems] = useState(0);
@@ -190,7 +191,13 @@ export default function LeftPanel({
         </div>
         <div className="flex gap-2">
           <img src={Color} alt="color-icon" className="w-15 h-8 mt-2" />
-          <img src={filter} alt="filter-icon" className="w-15 h-8 mt-2" />
+          <img
+            src={filter}
+            alt="filter-icon"
+            className="w-15 h-8 mt-2 cursor-pointer"
+            onClick={() => onOpenFilters && onOpenFilters()}
+          />
+
           <img src={exportsIcon} alt="export-icon" className="w-15 h-8 mt-2" />
         </div>
       </div>

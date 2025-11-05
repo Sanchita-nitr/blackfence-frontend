@@ -3,12 +3,14 @@ import Searchbox from "../../components/inputs/searchbox/searchbox";
 import jsonData from "../../components/advertiser.json";
 import LeftPanel from "../../components/threatsScreenComp/LeftPanel";
 import RightPanel from "../../components/threatsScreenComp/RightPanel";
+import FilterModal from "../../components/threatsScreenComp/FilterModal";
 import youtubeIcon from "../../assets/Logo.png";
 import facebookIcon from "../../assets/Logo.png";
 import instagramIcon from "../../assets/Logo.png";
 import { VITE_REACT_URL } from "../../../../../../config";
 
 export default function ThreatIntelligenceLayout() {
+  // Server-driven state
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [search, setSearch] = useState("");
@@ -21,12 +23,15 @@ export default function ThreatIntelligenceLayout() {
     platform: [],
   });
 
+  // UI state
   const [showDetails, setShowDetails] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState(new Set());
   const [selectedProfile, setSelectedProfile] = useState(
     jsonData.data[0]?.advertiser || ""
   );
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
 
+  // icons
   const icons = useMemo(() => [youtubeIcon, facebookIcon, instagramIcon], []);
 
   // Right-panel helpers
@@ -37,6 +42,7 @@ export default function ThreatIntelligenceLayout() {
     (g) => g.advertiser === selectedProfile
   );
 
+  // debounce search input (300ms)
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 300);
     return () => clearTimeout(t);
@@ -65,7 +71,6 @@ export default function ThreatIntelligenceLayout() {
           <Searchbox
             value={search}
             onChange={(e) => {
-              // Searchbox might send event or value directly — support both
               const val = e?.target?.value ?? e;
               setSearch(val);
               setCurrentPage(1);
@@ -95,8 +100,7 @@ export default function ThreatIntelligenceLayout() {
             apiUrl={`${VITE_REACT_URL}brandfence/v1/threats-data/getthreats`}
             search={debouncedSearch}
             filters={filters}
-            // Optionally expose setters to control filters from UI:
-            // setFilters={setFilters}
+            onOpenFilters={() => setIsFilterModalOpen(true)} // <-- open modal
           />
 
           <RightPanel
@@ -106,6 +110,20 @@ export default function ThreatIntelligenceLayout() {
           />
         </div>
       </div>
+
+      {/* Filter modal */}
+      <FilterModal
+        isOpen={isFilterModalOpen}
+        onClose={() => setIsFilterModalOpen(false)}
+        apiUrl={`${VITE_REACT_URL}brandfence/v1/threats-data/get-threats-filters`}
+        initialSelected={filters}
+        onApply={(selectedFilters) => {
+          // selectedFilters contains keys returned by modal normalized to lowercase
+          // Keep date unchanged (modal doesn't edit dates in this implementation)
+          setFilters((prev) => ({ ...prev, ...selectedFilters }));
+          setCurrentPage(1); // reset to first page after applying filters
+        }}
+      />
     </div>
   );
 }
