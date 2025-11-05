@@ -235,42 +235,7 @@ const ThreatDashboard = () => {
             </p>
 
             {/* Legend + PeriodFilter */}
-
-            
-            <div className="flex items-center justify-between">
-
-              <div className="" ref={dropdownRef}>
-              <button
-                onClick={() => setShowDropdown((prev) => !prev)}
-                className="flex items-center justify-between w-full px-4 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <span className="text-gray-700">Severity options</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-gray-500 transition-transform ${showDropdown ? 'rotate-180' : ''}`}
-                />
-              </button>
-
-              {showDropdown && (
-                <div className="absolute top-full left-0 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-2">
-                  {['total', 'critical', 'high', 'medium', 'low'].map((s) => (
-                    <label
-                      key={s}
-                      className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-gray-50"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selected[s]}
-                        onChange={() => toggle(s)}
-                        className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
-                      />
-                      <span className="text-sm capitalize text-gray-700">
-                        {s === 'total' ? 'Total' : s}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
+            <div className="flex items-center justify-end">
               {/* Legend (left) */}
               {trendData.length > 0 && renderLegend()}
 
@@ -291,7 +256,7 @@ const ThreatDashboard = () => {
            
 
             {/* Severity Dropdown */}
-            {/* <div className="relative w-48" ref={dropdownRef}>
+            <div className="relative w-48" ref={dropdownRef}>
               <button
                 onClick={() => setShowDropdown((prev) => !prev)}
                 className="flex items-center justify-between w-full px-4 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -322,7 +287,7 @@ const ThreatDashboard = () => {
                   ))}
                 </div>
               )}
-            </div> */}
+            </div>
           </div>
 
           {error && (
