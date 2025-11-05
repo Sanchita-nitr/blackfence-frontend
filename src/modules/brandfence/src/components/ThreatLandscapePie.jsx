@@ -36,7 +36,7 @@ const ThreatLandscapePie = ({ data }) => (
         {data.map((entry, i) => (
           <div key={entry.category} className="flex items-center gap-3">
             <div
-              className="w-3 h-3 rounded-full flex-shrink-0"
+              className="w-5 h-3 rounded-md flex-shrink-0"
               style={{ backgroundColor: PIE_COLORS[i % PIE_COLORS.length] }}
             />
             <span className="text-sm text-gray-700 flex-1">{entry.category}</span>
@@ -55,43 +55,44 @@ const ThreatSourceBar = ({ data }) => (
       <h3 className="text-sm font-semibold text-gray-700">Threats by Source Platform</h3>
       <div className="flex items-center gap-4 text-xs text-gray-600">
         {[
-          { label: 'Critical', color: '#F87171' },
-          { label: 'High',     color: '#FDE047' },
-          { label: 'Medium',   color: '#93C5FD' },
-          { label: 'Low',      color: '#86EFAC' },
+          { label: 'Critical', color: '#FF718B' },
+          { label: 'High',     color: '#FFD3DB' },
+          { label: 'Medium',   color: '#F5C710' },
+          { label: 'Low',      color: '#7FE47E' },
         ].map((item, i) => (
           <div key={i} className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: item.color }} />
+            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
             <span>{item.label}</span>
           </div>
         ))}
       </div>
     </div>
 
-    <ResponsiveContainer width="100%" height={400}>
-      <BarChart
-        data={data}
-        layout="vertical"
-        barCategoryGap={12}
-        barSize={16}
-        margin={{ left: 10, right: 20, top: 5, bottom: 5 }}
-      >
-        <XAxis type="number" hide />
-        <YAxis
-          type="category"
-          dataKey="platform"
-          width={80}
-          tick={{ fontSize: 12, fill: '#6B7280' }}
-          axisLine={false}
-          tickLine={false}
-        />
-        <Tooltip />
-        <Bar dataKey="critical" stackId="a" fill="#F87171" />
-        <Bar dataKey="high"     stackId="a" fill="#FDE047" />
-        <Bar dataKey="medium"   stackId="a" fill="#93C5FD" />
-        <Bar dataKey="low"      stackId="a" fill="#86EFAC" radius={[0, 4, 4, 0]} />
-      </BarChart>
-    </ResponsiveContainer>
+    <ResponsiveContainer width="100%" height={200}>
+  <BarChart
+    data={data}
+    layout="vertical"
+    barCategoryGap="4px"  // ✅ strictly 4px gap between bars
+    barSize={8}
+    margin={{ left: 10, right: 20, top: 2, bottom: 5 }}
+  >
+    <XAxis type="number" hide />
+    <YAxis
+      type="category"
+      dataKey="platform"
+      width={80}
+      tick={{ fontSize: 12, fill: '#6B7280' }}
+      axisLine={false}
+      tickLine={false}
+    />
+    <Tooltip />
+    <Bar dataKey="critical" stackId="a" fill="#FF718B" radius={[4, 4, 4, 4]} />
+    <Bar dataKey="high"     stackId="a" fill="#FFD3DB" radius={[4, 4, 4, 0]} />
+    <Bar dataKey="medium"   stackId="a" fill="#F5C710" radius={[4, 4, 4, 0]} />
+    <Bar dataKey="low"      stackId="a" fill="#7FE47E" radius={[4, 4, 4, 0]} />
+  </BarChart>
+</ResponsiveContainer>
+
   </div>
 );
 
@@ -221,8 +222,8 @@ const ThreatLandscape = () => {
   }, []);
 
   return (
-    <div className="bg-gray-50 min-h-screen">
-      <div className="mx-auto max-w-7xl">
+    <div className="bg-gray-50">
+      <div className="mx-auto">
         <div className="bg-white rounded-lg shadow-sm p-6">
 
           {/* ---------- Header (same style as GlobalLeakSummary) ---------- */}
