@@ -77,7 +77,7 @@ export default function LeftPanel({
   currentPage,
   itemsPerPage,
   setCurrentPage,
-  jsonData, 
+  jsonData,
   expandedGroups,
   toggleGroup,
   apiUrl = DEFAULT_API_URL,
@@ -85,6 +85,9 @@ export default function LeftPanel({
   filters = null,
   icons = [youtubeIcon, facebookIcon, instagramIcon],
   onOpenFilters,
+  onItemsLoaded,
+  onItemClick,
+  selectedThreatId,
 }) {
   const [items, setItems] = useState([]);
   const [totalItems, setTotalItems] = useState(0);
@@ -156,6 +159,12 @@ export default function LeftPanel({
 
         setItems(normalized);
         setTotalItems(total);
+
+        // notify parent of first item's id (for default selection)
+        if (typeof onItemsLoaded === "function") {
+          const firstId = normalized.length > 0 ? normalized[0].id : null;
+          onItemsLoaded(firstId);
+        }
       })
       .catch((err) => {
         if (!mountedRef.current) return;
@@ -228,10 +237,19 @@ export default function LeftPanel({
                 {items.map((th) => (
                   <ThreatsItem
                     key={th.id}
+                    id={th.id}
                     level={th.level}
                     date={th.date}
                     icon={th.icon}
                     description={th.description}
+                    isSelected={
+                      typeof selectedThreatId !== "undefined" &&
+                      selectedThreatId === th.id
+                    }
+                    onClick={() => {
+                      // call local selection behaviour if any
+                      onItemClick && onItemClick(th.id);
+                    }}
                   />
                 ))}
               </div>

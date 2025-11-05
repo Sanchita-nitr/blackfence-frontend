@@ -31,6 +31,9 @@ export default function ThreatIntelligenceLayout() {
   );
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
 
+  // New: selected threat id for right panel
+  const [selectedThreatId, setSelectedThreatId] = useState(null);
+
   // icons
   const icons = useMemo(() => [youtubeIcon, facebookIcon, instagramIcon], []);
 
@@ -63,11 +66,23 @@ export default function ThreatIntelligenceLayout() {
     setSelectedProfile(advertiser);
   };
 
+  // Called by LeftPanel after it gets the list (so default first id is set)
+  function handleItemsLoaded(firstId) {
+    // only set if not already set (so we don't overwrite user's selection)
+    if (!selectedThreatId && firstId) {
+      setSelectedThreatId(firstId);
+    }
+  }
+
+  // Called by LeftPanel when user clicks an item
+  function handleItemClick(id) {
+    setSelectedThreatId(id);
+  }
+
   return (
     <div className="w-full min-h-screen bg-[#F6F9FF] font-work flex flex-col">
       <div className="flex flex-col gap-3 p-4 mt-2">
         <div className="flex justify-between h-10">
-          {/* Controlled Searchbox: adjust if your Searchbox props differ */}
           <Searchbox
             value={search}
             onChange={(e) => {
@@ -100,28 +115,32 @@ export default function ThreatIntelligenceLayout() {
             apiUrl={`${VITE_REACT_URL}brandfence/v1/threats-data/getthreats`}
             search={debouncedSearch}
             filters={filters}
-            onOpenFilters={() => setIsFilterModalOpen(true)} // <-- open modal
+            onOpenFilters={() => setIsFilterModalOpen(true)}
+            // New callbacks:
+            onItemsLoaded={handleItemsLoaded}
+            onItemClick={handleItemClick}
+            selectedThreatId={selectedThreatId}
           />
 
           <RightPanel
             showDetails={showDetails}
             selectedProfileData={selectedProfileData}
             selectedProfileIndex={selectedProfileIndex}
+            // new prop for selected threat id and base url for API
+            selectedThreatId={selectedThreatId}
+            selectedThreatApiUrl={`${VITE_REACT_URL}brandfence/v1/threats-data/get-selected-threat`}
           />
         </div>
       </div>
 
-      {/* Filter modal */}
       <FilterModal
         isOpen={isFilterModalOpen}
         onClose={() => setIsFilterModalOpen(false)}
         apiUrl={`${VITE_REACT_URL}brandfence/v1/threats-data/get-threats-filters`}
         initialSelected={filters}
         onApply={(selectedFilters) => {
-          // selectedFilters contains keys returned by modal normalized to lowercase
-          // Keep date unchanged (modal doesn't edit dates in this implementation)
           setFilters((prev) => ({ ...prev, ...selectedFilters }));
-          setCurrentPage(1); // reset to first page after applying filters
+          setCurrentPage(1);
         }}
       />
     </div>
