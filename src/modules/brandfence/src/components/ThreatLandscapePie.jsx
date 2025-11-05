@@ -1,54 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   PieChart, Pie, Cell, Tooltip, ResponsiveContainer,
   BarChart, Bar, XAxis, YAxis
-} from 'recharts';
+} from "recharts";
+import PeriodDropdown from "../../../../core/components/PeriodDropdown";
+import InfoTooltip from "../../../../core/components/InfoTip";
 
 const API_URL = 'https://blackfence.test.saptanglabs.com/api/brandfence/v1/dashboard/get-threat-landscape';
 const PIE_COLORS = ['#3B82F6', '#93C5FD', '#FDE68A', '#86EFAC', '#34D399', '#FCA5A5', '#F97316'];
-
-/* ---------- PERIOD DROPDOWN ---------- */
-const PeriodDropdown = ({ isOpen, selectedPeriod, onToggle, onSelect, onClose }) => {
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleClick = () => onClose();
-    document.addEventListener('click', handleClick);
-    return () => document.removeEventListener('click', handleClick);
-  }, [isOpen, onClose]);
-
-  const periods = [
-    { value: 'this_month', label: 'This Month' },
-    { value: 'last_month', label: 'Last Month' },
-    { value: 'last_week', label: 'Last Week' },
-  ];
-
-  return (
-    <div className="relative" onClick={(e) => e.stopPropagation()}>
-      <button
-        onClick={onToggle}
-        className="px-4 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
-      >
-        {periods.find(p => p.value === selectedPeriod)?.label || 'Select Period'}
-        <span className="ml-2">▼</span>
-      </button>
-      {isOpen && (
-        <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-10">
-          {periods.map(period => (
-            <button
-              key={period.value}
-              onClick={() => onSelect(period.value)}
-              className={`block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${
-                selectedPeriod === period.value ? 'bg-blue-50 text-blue-700' : 'text-gray-700'
-              }`}
-            >
-              {period.label}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
 
 /* ---------- PIE CHART ---------- */
 const ThreatLandscapePie = ({ data }) => (
@@ -115,10 +74,9 @@ const ThreatSourceBar = ({ data }) => (
         layout="vertical"
         barCategoryGap={12}
         barSize={16}
-        margin={{ left: 80, right: 20, top: 5, bottom: 5 }}
+        margin={{ left: 10, right: 20, top: 5, bottom: 5 }}
       >
         <XAxis type="number" hide />
-        
         <YAxis
           type="category"
           dataKey="platform"
@@ -127,12 +85,10 @@ const ThreatSourceBar = ({ data }) => (
           axisLine={false}
           tickLine={false}
         />
-
         <Tooltip />
-
-        <Bar dataKey="critical" stackId="a" fill="#F87171" radius={[0, 0, 0, 0]} />
-        <Bar dataKey="high"     stackId="a" fill="#FDE047" radius={[0, 0, 0, 0]} />
-        <Bar dataKey="medium"   stackId="a" fill="#93C5FD" radius={[0, 0, 0, 0]} />
+        <Bar dataKey="critical" stackId="a" fill="#F87171" />
+        <Bar dataKey="high"     stackId="a" fill="#FDE047" />
+        <Bar dataKey="medium"   stackId="a" fill="#93C5FD" />
         <Bar dataKey="low"      stackId="a" fill="#86EFAC" radius={[0, 4, 4, 0]} />
       </BarChart>
     </ResponsiveContainer>
@@ -145,46 +101,104 @@ const ThreatLandscape = () => {
   const [barData, setBarData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [selectedSummarySort, setSelectedSummarySort] = useState('this_month');
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [periodLabel, setPeriodLabel] = useState('This Month');
+  const [selectedPeriod, setSelectedPeriod] = useState("This Month"); // matches dropdown labels
 
-  const periodLabelMap = {
-    this_month: 'This Month',
-    last_month: 'Last Month',
-    last_week: 'Last Week',
-    custom: 'Custom Period',
+  // ---------- Helper: format date range (same as GlobalLeakSummary) ----------
+  const getDateRange = () => {
+    const now = new Date();
+    const formatDate = (date) => {
+      const months = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+      return `${months[date.getMonth()]} ${date.getDate()}`;
+    };
+
+    switch (selectedPeriod) {
+      case "Today":
+        return formatDate(now);
+      case "This Week": {
+        const start = new Date(now);
+        start.setDate(now.getDate() - now.getDay());
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        return `${formatDate(start)} - ${formatDate(end)}`;
+      }
+      case "Last Week": {
+        const start = new Date(now);
+        start.setDate(now.getDate() - now.getDay() - 7);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        return `${formatDate(start)} - ${formatDate(end)}`;
+      }
+      case "This Month": {
+        const start = new Date(now.getFullYear(), now.getMonth(), 1);
+        return `${formatDate(start)} - ${formatDate(now)}`;
+      }
+      case "Last Month": {
+        const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const end = new Date(now.getFullYear(), now.getMonth(), 0);
+        return `${formatDate(start)} - ${formatDate(end)}`;
+      }
+      case "This Year": {
+        const start = new Date(now.getFullYear(), 0, 1);
+        return `${formatDate(start)} - ${formatDate(now)}`;
+      }
+      case "Last Year": {
+        const start = new Date(now.getFullYear() - 1, 0, 1);
+        const end = new Date(now.getFullYear() - 1, 11, 31);
+        return `${formatDate(start)} - ${formatDate(end)}`;
+      }
+      case "Total":
+        return "All Time";
+      default:
+        return "";
+    }
   };
 
-  const fetchThreatData = async (sort = 'this_month') => {
+  // ---------- API CALL ----------
+  const fetchThreatData = async (periodLabel) => {
     setLoading(true);
     setError(null);
     try {
+      const sortKey = periodLabel.toLowerCase().replace(" ", "_"); // e.g. "last_month"
       const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sort }),
+        method: "POST",
+        headers: { "Accept": "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({ sort: sortKey }),
       });
       const json = await res.json();
 
-      if (json.success && json.data) {
-        setPieData(json.data.threats_by_category.map(c => ({
+      if (!json.success || !json.data) throw new Error(json.message || "Failed");
+
+      // Pie data
+      setPieData(
+        json.data.threats_by_category.map(c => ({
           category: c.category,
           count: c.count,
-        })));
+        }))
+      );
 
-        setBarData(json.data.threats_by_source_platform.map(p => ({
-          platform: p.platform === 'FB' ? 'Facebook' :
-                    p.platform === 'Twitter' ? 'Twitter/X' : p.platform,
+      // Bar data
+      setBarData(
+        json.data.threats_by_source_platform.map(p => ({
+          platform:
+            p.platform === "FB" ? "Facebook" :
+            p.platform === "Twitter" ? "Twitter/X" : p.platform,
           critical: p.critical,
           high: p.high,
           medium: p.medium,
           low: p.low,
-        })));
+        }))
+      );
 
-        setPeriodLabel(periodLabelMap[sort] || 'Custom');
-      } else {
-        throw new Error(json.message || 'Failed to load data');
+      // If API returns startDate/endDate → use them
+      const { startDate, endDate } = json.data;
+      if (startDate && endDate) {
+        const fmt = (d) => new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        // setPeriodLabel(`${fmt(startDate)} – ${fmt(endDate)}`);
+        // → But we prefer the computed range from dropdown
       }
     } catch (e) {
       setError(e.message);
@@ -194,66 +208,65 @@ const ThreatLandscape = () => {
     }
   };
 
-  const handlePeriodSelect = (value) => {
-    setSelectedSummarySort(value);
+  // ---------- Handlers ----------
+  const handlePeriodSelect = (period) => {
+    setSelectedPeriod(period);
     setDropdownOpen(false);
-    fetchThreatData(value);
+    fetchThreatData(period);
   };
 
+  // ---------- Initial load ----------
   useEffect(() => {
-    fetchThreatData(selectedSummarySort);
+    fetchThreatData(selectedPeriod);
   }, []);
 
   return (
-    <div className="bg-gray-50">
-      <div className="mx-auto">
+    <div className="bg-gray-50 min-h-screen">
+      <div className="mx-auto max-w-7xl">
         <div className="bg-white rounded-lg shadow-sm p-6">
 
-          {/* Header */}
+          {/* ---------- Header (same style as GlobalLeakSummary) ---------- */}
           <div className="flex items-center justify-between mb-6">
-            <div>
+            <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-semibold text-gray-900">Threat Landscape</h2>
-                <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-bold">
-                  i
-                </div>
+                <InfoTooltip text="Overview of threats across categories and source platforms." />
               </div>
-              <p className="text-sm text-gray-500 mt-1">{periodLabel}</p>
+              <div className="text-sm text-gray-500">{getDateRange()}</div>
             </div>
 
-            {/* Period Dropdown */}
-            <div className="relative">
-              <PeriodDropdown
-                isOpen={dropdownOpen}
-                selectedPeriod={selectedSummarySort}
-                onToggle={() => setDropdownOpen(v => !v)}
-                onSelect={handlePeriodSelect}
-                onClose={() => setDropdownOpen(false)}
-              />
-            </div>
+            <PeriodDropdown
+              isOpen={dropdownOpen}
+              selectedPeriod={selectedPeriod}
+              onToggle={() => setDropdownOpen(v => !v)}
+              onSelect={handlePeriodSelect}
+              onClose={() => setDropdownOpen(false)}
+            />
           </div>
 
-          {/* Loading / Error */}
+          {/* ---------- Loading ---------- */}
           {loading && (
             <div className="flex justify-center items-center h-64">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
             </div>
           )}
 
+          {/* ---------- Error ---------- */}
           {error && (
             <div className="text-red-600 text-center p-4 bg-red-50 rounded-md mb-4">
               Error: {error}
             </div>
           )}
 
-          {/* Charts */}
+          {/* ---------- Charts ---------- */}
           {!loading && !error && (pieData.length || barData.length) && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {pieData.length ? <ThreatLandscapePie data={pieData} /> : null}
-              {barData.length ? <ThreatSourceBar data={barData} /> : null}
+              {pieData.length && <ThreatLandscapePie data={pieData} />}
+              {barData.length && <ThreatSourceBar data={barData} />}
             </div>
           )}
 
+          {/* ---------- Empty ---------- */}
           {!loading && !error && !pieData.length && !barData.length && (
             <div className="text-gray-500 text-center p-8">No threat data available.</div>
           )}
