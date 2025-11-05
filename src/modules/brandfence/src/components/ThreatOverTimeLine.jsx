@@ -1,29 +1,65 @@
 // src/components/ThreatDashboard.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, Legend,
   CartesianGrid, ResponsiveContainer
 } from 'recharts';
+import PeriodFilter from '../../../../core/components/TimelineFilter';
 import PeriodDropdown from '../../../../core/components/PeriodDropdown';
+import { ChevronDown } from "lucide-react";
 
 const ThreatDashboard = () => {
   /* ---------- Left Panel (Trend) ---------- */
-  const [leftDropdownOpen, setLeftDropdownOpen] = useState(false);
-  const [leftFilter, setLeftFilter] = useState('3months'); // API values
-
-  /* ---------- Right Panel (Fake Ads) ---------- */
-  const [rightDropdownOpen, setRightDropdownOpen] = useState(false);
-  const [rightFilter, setRightFilter] = useState('7days'); // default
-
-  /* ---------- Chart State ---------- */
+  const [leftFilter, setLeftFilter] = useState('3months');
   const [trendData, setTrendData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [selectedSeverities] = useState(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']);
+
+  /* ---------- Severity Dropdown State ---------- */
+  const [selected, setSelected] = useState({
+    total: true,
+    critical: true,
+    high: true,
+    medium: true,
+    low: true,
+  });
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef(null);
+
+  const toggle = (key) => {
+    setSelected((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  /* ---------- Right Panel (Fake Ads) ---------- */
+  const [rightDropdownOpen, setRightDropdownOpen] = useState(false);
+  const [rightFilter, setRightFilter] = useState('7days');
 
   const BASE_URL = 'https://blackfence.test.saptanglabs.com/api/brandfence/v1/dashboard';
 
-  /* ---------- Helpers ---------- */
+  /* ---------- Date Helpers ---------- */
+  const formatDate = (date) => {
+    const options = { month: 'short', day: 'numeric' };
+    return date.toLocaleDateString('en-US', options);
+  };
+
+  const getDateRange = (filter) => {
+    const end = new Date();
+    const start = new Date();
+
+    if (filter === '7days') {
+      start.setDate(end.getDate() - 6); // 7 days including today
+    } else if (filter === '3months') {
+      start.setMonth(end.getMonth() - 3);
+      start.setDate(1); // start of the month
+    } else if (filter === '12months') {
+      start.setFullYear(end.getFullYear() - 1);
+      start.setMonth(0); // Jan 1
+      start.setDate(1);
+    }
+
+    return `${formatDate(start)}–${formatDate(end)}`;
+  };
+
   const formatRequestDate = (date) => {
     const pad = (n) => n.toString().padStart(2, '0');
     const ms = date.getMilliseconds().toString().padStart(3, '0');
@@ -39,7 +75,7 @@ const ThreatDashboard = () => {
     else if (filter === '12months') start.setFullYear(end.getFullYear() - 1);
 
     return {
-      severities: selectedSeverities,
+      severities: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'],
       period: filter,
       start_date: formatRequestDate(start),
       end_date: formatRequestDate(end),
@@ -48,14 +84,32 @@ const ThreatDashboard = () => {
 
   const getDisplayText = (filter) => {
     switch (filter) {
-      case '7days': return 'Last Week';
-      case '3months': return 'Last 3 Months';
-      case '12months': return 'Last Year';
-      default: return 'Last 3 Months';
+      case '7days': return '7 days';
+      case '3months': return '3 Months';
+      case '12months': return '12 Months';
+      default: return '3 Months';
     }
   };
 
-  /* ---------- Left Panel: Fetch Trend Data ---------- */
+  /* ---------- X-Axis formatting ---------- */
+  const xAxisTickFormatter = useMemo(() => {
+    if (leftFilter === '7days') return (v) => v;
+    if (leftFilter === '3months') return (v) => `Week ${v.split(' ')[1]}`;
+    return (v) => v.split(' ')[0];
+  }, [leftFilter]);
+
+  const sortChartData = (raw) => {
+    if (leftFilter === '7days') {
+      const order = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      return raw.sort((a, b) => order.indexOf(a.month) - order.indexOf(b.month));
+    }
+    if (leftFilter === '3months') {
+      return raw.sort((a, b) => parseInt(a.month.split(' ')[1]) - parseInt(b.month.split(' ')[1]));
+    }
+    return raw;
+  };
+
+  /* ---------- Fetch Trend Data ---------- */
   useEffect(() => {
     const fetchTrendData = async () => {
       setLoading(true);
@@ -114,18 +168,7 @@ const ThreatDashboard = () => {
           return point;
         });
 
-        if (leftFilter === '7days') {
-          const order = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-          chartData.sort((a, b) => order.indexOf(a.month) - order.indexOf(b.month));
-        } else {
-          chartData.sort((a, b) => {
-            const weekA = parseInt(a.month.split(' ')[1]);
-            const weekB = parseInt(b.month.split(' ')[1]);
-            return weekA - weekB;
-          });
-        }
-
-        setTrendData(chartData);
+        setTrendData(sortChartData(chartData));
       } catch (err) {
         console.error(err);
         setError(err.message || 'Failed to load data');
@@ -143,88 +186,175 @@ const ThreatDashboard = () => {
     return value;
   };
 
+  /* ---------- Custom Legend ---------- */
+  const renderLegend = () => {
+    const items = [
+      { key: 'total', label: 'Total', color: '#60a5fa' },
+      { key: 'critical', label: 'Critical', color: '#f87171' },
+      { key: 'high', label: 'High', color: '#fbbf24' },
+      { key: 'medium', label: 'Medium', color: '#a3e635' },
+      { key: 'low', label: 'Low', color: '#34d399' },
+    ].filter((item) => selected[item.key]);
+
+    if (items.length === 0) return null;
+
+    return (
+      <div className="flex items-center gap-6">
+        {items.map((item) => (
+          <div key={item.key} className="flex items-center gap-1.5">
+            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
+            <span className="text-xs text-gray-700">{item.label}</span>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   /* ---------- Render ---------- */
   return (
     <div className="bg-gray-50 font-sans">
       <style jsx>{`
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
-        .spinner {
-          animation: spin 1s linear infinite;
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spinner { animation: spin 1s linear infinite; }
       `}</style>
 
       <div className="grid grid-cols-12 gap-6">
         {/* ---------- LEFT PANEL – 70% ---------- */}
         <div className="col-span-12 lg:col-span-8 bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
-          <div className="flex justify-between items-center mb-3">
+          {/* Header Section */}
+          <div className="flex flex-col gap-3">
+            {/* Title + Info */}
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-gray-900">Trend Over Time</h2>
+              <h2 className="text-md font-semibold text-gray-900">Trend Over Time</h2>
               <div className="w-4 h-4 rounded-full bg-blue-500 text-white text-xs flex items-center justify-center font-bold cursor-pointer">
                 i
               </div>
             </div>
+             <p className="text-xs text-gray-500">
+              {getDateRange(leftFilter)}
+            </p>
 
-            {/* PeriodDropdown for LEFT */}
-            <div className="relative">
-              <PeriodDropdown
-                isOpen={leftDropdownOpen}
-                selectedPeriod={leftFilter}
-                onToggle={() => setLeftDropdownOpen((v) => !v)}
-                onSelect={(period) => {
-                  setLeftFilter(period);
-                  setLeftDropdownOpen(false);
-                }}
-                onClose={() => setLeftDropdownOpen(false)}
-              />
+            {/* Legend + PeriodFilter */}
+            <div className="flex items-center justify-end">
+              {/* Legend (left) */}
+              {trendData.length > 0 && renderLegend()}
 
+              {/* PeriodFilter – reduced width */}
+              <div className="ml-5">
+                <PeriodFilter
+                  periods={['7 days', '3 Months', '12 Months']}
+                  activePeriod={getDisplayText(leftFilter)}
+                  onPeriodChange={(period) => {
+                    const map = { '7 days': '7days', '3 Months': '3months', '12 Months': '12months' };
+                    setLeftFilter(map[period]);
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Dynamic Date Range – ABOVE severity dropdown */}
+           
+
+            {/* Severity Dropdown */}
+            <div className="relative w-48" ref={dropdownRef}>
+              <button
+                onClick={() => setShowDropdown((prev) => !prev)}
+                className="flex items-center justify-between w-full px-4 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <span className="text-gray-700">Severity options</span>
+                <ChevronDown
+                  className={`w-4 h-4 text-gray-500 transition-transform ${showDropdown ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              {showDropdown && (
+                <div className="absolute top-full left-0 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-2">
+                  {['total', 'critical', 'high', 'medium', 'low'].map((s) => (
+                    <label
+                      key={s}
+                      className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-gray-50"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selected[s]}
+                        onChange={() => toggle(s)}
+                        className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                      />
+                      <span className="text-sm capitalize text-gray-700">
+                        {s === 'total' ? 'Total' : s}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
-          <p className="text-xs text-gray-500 mb-5">October 9–10</p>
-
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-md mb-4">
+            <div className="bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-md mb-4 mt-4">
               {error}
             </div>
           )}
 
           {loading ? (
-            <div className="flex justify-center items-center h-80">
+            <div className="flex justify-center items-center h-80 mt-6">
               <div className="w-10 h-10 border-4 border-gray-200 border-t-blue-600 rounded-full spinner" />
             </div>
           ) : trendData.length === 0 ? (
-            <div className="flex justify-center items-center h-80 text-gray-500 text-sm">
+            <div className="flex justify-center items-center h-80 text-gray-500 text-sm mt-6">
               No data available
             </div>
           ) : (
-            <ResponsiveContainer width="100%" height={340}>
-              <LineChart data={trendData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+            <ResponsiveContainer width="100%" height={340} className="mt-6">
+              <LineChart data={trendData} margin={{ top: 5, right: 30, left: 0, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6b7280' }} axisLine={{ stroke: '#e5e7eb' }} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: '#6b7280' }} axisLine={false} tickLine={false} tickFormatter={formatYAxis} />
+                <XAxis
+                  dataKey="month"
+                  tick={{ fontSize: 11, fill: '#6b7280' }}
+                  axisLine={{ stroke: '#e5e7eb' }}
+                  tickLine={false}
+                  tickFormatter={xAxisTickFormatter}
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#6b7280' }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={formatYAxis}
+                />
                 <Tooltip
-                  contentStyle={{ backgroundColor: 'white', border: '1px solid #e5e7eb', borderRadius: '6px', fontSize: '12px' }}
+                  contentStyle={{
+                    backgroundColor: 'white',
+                    border: '1px solid #e5e7eb',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                  }}
                   formatter={formatYAxis}
                 />
-                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '16px' }} iconType="line" />
-                <Line type="monotone" dataKey="total" stroke="#60a5fa" strokeWidth={2} strokeDasharray="5 5" name="Total" dot={false} />
-                <Line type="monotone" dataKey="critical" stroke="#f87171" strokeWidth={2} strokeDasharray="5 5" name="Critical" dot={false} />
-                <Line type="monotone" dataKey="high" stroke="#fbbf24" strokeWidth={2} strokeDasharray="5 5" name="High" dot={false} />
-                <Line type="monotone" dataKey="medium" stroke="#a3e635" strokeWidth={2} strokeDasharray="5 5" name="Medium" dot={false} />
-                <Line type="monotone" dataKey="low" stroke="#34d399" strokeWidth={2} strokeDasharray="5 5" name="Low" dot={false} />
+
+                {selected.total && (
+                  <Line type="monotone" dataKey="total" stroke="#60a5fa" strokeWidth={2} strokeDasharray="5 5" name="Total" dot={false} />
+                )}
+                {selected.critical && (
+                  <Line type="monotone" dataKey="critical" stroke="#f87171" strokeWidth={2} strokeDasharray="5 5" name="Critical" dot={false} />
+                )}
+                {selected.high && (
+                  <Line type="monotone" dataKey="high" stroke="#fbbf24" strokeWidth={2} strokeDasharray="5 5" name="High" dot={false} />
+                )}
+                {selected.medium && (
+                  <Line type="monotone" dataKey="medium" stroke="#a3e635" strokeWidth={2} strokeDasharray="5 5" name="Medium" dot={false} />
+                )}
+                {selected.low && (
+                  <Line type="monotone" dataKey="low" stroke="#34d399" strokeWidth={2} strokeDasharray="5 5" name="Low" dot={false} />
+                )}
               </LineChart>
             </ResponsiveContainer>
           )}
         </div>
 
-        {/* ---------- RIGHT PANEL – 30% ---------- */}
+        {/* ---------- RIGHT PANEL – 30% (unchanged) ---------- */}
         <div className="col-span-12 lg:col-span-4 bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
           <div className="flex justify-between items-center mb-2">
             <h2 className="text-sm font-semibold text-gray-900">Fake Reviews & Ads Snapshot</h2>
-
-            {/* PeriodDropdown for RIGHT */}
             <div className="relative">
               <PeriodDropdown
                 isOpen={rightDropdownOpen}
@@ -236,8 +366,6 @@ const ThreatDashboard = () => {
                 }}
                 onClose={() => setRightDropdownOpen(false)}
               />
-
-             
             </div>
           </div>
 
@@ -248,7 +376,6 @@ const ThreatDashboard = () => {
               <div className="text-2xl font-bold text-gray-900">245</div>
               <div className="text-xs text-gray-600">Fake Ads Running</div>
             </div>
-           
             <div className="flex-1 text-center py-3 bg-gray-50">
               <div className="text-2xl font-bold text-gray-900">11.3k</div>
               <div className="text-xs text-gray-600">Fake Google Maps Review</div>
