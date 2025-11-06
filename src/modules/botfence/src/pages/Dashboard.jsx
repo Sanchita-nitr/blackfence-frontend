@@ -63,7 +63,6 @@ const Dashboard = () => {
 
 			{/* Additional panels: Top Affected URLs + Bot Traffic Heat Map */}
 			<div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
-				{/* Left: Top Affected URLs */}
 				<div className='col-span-1'>
 					<div className='p-4 bg-white rounded-lg shadow-sm'>
 						<div className='flex items-center justify-between mb-3'>
@@ -78,7 +77,6 @@ const Dashboard = () => {
 							</select>
 						</div>
 
-						{/* simple bars list */}
 						<div className='space-y-4'>
 							{[
 								{ url: 'appointment/checkissiotavailable', pct: 80 },
@@ -107,7 +105,6 @@ const Dashboard = () => {
 					</div>
 				</div>
 
-				{/* Right: Bot Traffic Heat Map (use RegionMap component) */}
 				<div className='col-span-1 lg:col-span-2'>
 					<RegionMap />
 				</div>
