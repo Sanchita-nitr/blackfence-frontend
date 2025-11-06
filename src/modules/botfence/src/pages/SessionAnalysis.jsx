@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { Search } from 'lucide-react';
 import Pagination from '../../../../core/components/pagination';
+import TopBlockedIps from '../components/tables/TopBlockedIps';
+import CriticalApplicationPaths from '../components/tables/CriticalApplicationPaths';
+import MostAffectedRoutes from '../components/tables/MostAffectedRoutes';
 export default function SessionAnalysis() {
 	const [activeTab, setActiveTab] = useState('Top Blocked IPs');
 	return (
@@ -52,6 +55,11 @@ export default function SessionAnalysis() {
 						onPageChange={() => {}}
 					/>
 				</div>
+			</div>
+			<div className='mt-6'>
+				{activeTab === 'Top Blocked IPs' && <TopBlockedIps />}
+				{activeTab === 'Critical Application Paths' && <CriticalApplicationPaths />}
+				{activeTab === 'Top Countries by Bot Traffic' && <MostAffectedRoutes />}
 			</div>
 		</div>
 	);
