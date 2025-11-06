@@ -79,14 +79,28 @@ export default function ThreatIntelligenceLayout() {
     setSelectedThreatId(id);
   }
 
+  // NEW: handle date-range apply from LeftPanel
+  function handleApplyDateRange({ start, end }) {
+    setFilters((prev) => ({
+      ...prev,
+      date: { detection_start: start || "", detection_end: end || "" },
+    }));
+    setCurrentPage(1);
+  }
+
   return (
     <div className="w-full min-h-screen bg-[#F6F9FF] font-work flex flex-col">
       <div className="flex flex-col gap-3 p-4 mt-2">
         <div className="flex justify-between h-10">
+          <span className="font-bold">Threats Details</span>
           <Searchbox
             value={search}
-            onChange={(e) => {
-              const val = e?.target?.value ?? e;
+            onChangeValue={(val) => {
+              setSearch(val); // your debounce will handle API call
+              setCurrentPage(1);
+            }}
+            onSubmit={(val) => {
+              // optional: immediate submit on Enter (also aligns types)
               setSearch(val);
               setCurrentPage(1);
             }}
@@ -120,6 +134,8 @@ export default function ThreatIntelligenceLayout() {
             onItemsLoaded={handleItemsLoaded}
             onItemClick={handleItemClick}
             selectedThreatId={selectedThreatId}
+            // NEW: handle date range apply from left panel
+            onApplyDateRange={handleApplyDateRange}
           />
 
           <RightPanel

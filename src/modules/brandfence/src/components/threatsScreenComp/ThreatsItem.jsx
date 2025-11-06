@@ -10,15 +10,20 @@ import Bookmark from "../../components/bookmark/bookmark";
  * - icon: string (src)
  * - onClick: function (called when row clicked)
  * - isSelected: boolean (apply selected styles)
+ * - isChecked: boolean (controlled checkbox)
+ * - onCheckboxChange: function (toggle checkbox)
  */
 export default function ThreatsItem({
   id,
   level,
   date,
   description,
+  allData,
   icon,
   onClick,
   isSelected = false,
+  isChecked = false,
+  onCheckboxChange,
 }) {
   const getBorderColor = () => {
     switch (level?.toLowerCase()) {
@@ -35,8 +40,8 @@ export default function ThreatsItem({
 
   // selected styles - adjust to taste
   const selectedClass = isSelected
-    ? "bg-[#E8EBFF] ring-2 ring-[#65558F33]" // subtle highlight
-    : "";
+    ? "bg-[#F8F9FC] ring-1 ring-[#1E64C88F] "
+    : "bg-[#EBEBEB]";
 
   return (
     <div
@@ -50,34 +55,49 @@ export default function ThreatsItem({
       }}
       className={`bg-[#FFFFFF] rounded-md hover:shadow-md p-3 flex gap-3 items-start cursor-pointer ${getBorderColor()} ${selectedClass}`}
     >
-      <input
-        type="checkbox"
-        onClick={(e) => e.stopPropagation()}
-        className="peer h-5 w-5 cursor-pointer appearance-none rounded border border-[#65558F] checked:bg-[#65558F] checked:border-[#65558F]"
-        aria-label="Select threat"
-      />
+      <label className="flex items-center cursor-pointer relative">
+        <input
+          type="checkbox"
+          checked={!!isChecked}
+          onChange={(e) => {
+            e.stopPropagation();
+            onCheckboxChange && onCheckboxChange(id);
+          }}
+          onClick={(e) => e.stopPropagation()}
+          className="peer h-5 w-5 cursor-pointer appearance-none rounded border border-[#0E4DA6] checked:bg-[#0E4DA6] checked:border-[#0E4DA6]"
+          aria-label="Select threat"
+        />
+        <span className="absolute text-white opacity-0 peer-checked:opacity-100 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+          ✓
+        </span>
+      </label>
 
       <div className="w-full flex flex-col gap-2">
         <div className="flex items-center justify-between w-full">
           <div className="flex gap-3 items-center">
-            <Indicator level={level} />
-
             <div className="flex gap-2 items-center">
-              <span className="text-sm">{date || "20 December 2023"}</span>
-              <span className="bg-[#65558F] rounded-full w-2 h-2" />
-              <span className="text-sm">
-                {/* time part if you want separate */}
-              </span>
-              {icon && (
-                <img src={icon} alt="threat-icon" className="w-5 h-5 ml-2" />
-              )}
+              <span className=" font-bold">{description || "N/A"}</span>
+              <span>of</span>
+              <span>{allData.raw.entityValue || "N/A"}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            {/* stopPropagation so clicking bookmark doesn't select row */}
-            <div onClick={(e) => e.stopPropagation()}>
-              <Bookmark isBookmarked />
+            <div
+              onClick={(e) => {
+                e.stopPropagation();
+                // handle bookmark toggle if desired
+              }}
+            >
+              {/* <Bookmark isBookmarked /> */}
+              <Bookmark
+                isBookmarked={allData?.raw?.bookmarked ?? false}
+                onToggle={(next) => {
+                  // send to parent
+                  onToggleBookmark?.(id, next);
+                }}
+                size={18}
+              />
             </div>
 
             <svg
@@ -98,9 +118,9 @@ export default function ThreatsItem({
           </div>
         </div>
 
-        <p className="text-sm">
-          <span className="font-bold capitalize mr-1">{level}</span>
-          <span>{description}</span>
+        <p className="flex justify-between">
+          <Indicator level={level} />
+          <span className=" text-[#5E5E5E]">{date || "N/A"}</span>
         </p>
       </div>
     </div>
