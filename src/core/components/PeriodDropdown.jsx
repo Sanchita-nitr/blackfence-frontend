@@ -19,7 +19,7 @@ function PeriodDropdown({
     { label: "Last Month", value: "last_month" },
     { label: "This Year", value: "this_year" },
     { label: "Last Year", value: "last_year" },
-    { label: "Total", value: "total" },
+    { label: "Till Date", value: "till_date" },
   ];
 
   // Close dropdown on outside click

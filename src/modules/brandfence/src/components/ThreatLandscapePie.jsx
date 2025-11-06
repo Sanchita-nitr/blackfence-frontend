@@ -5,14 +5,16 @@ import {
 } from "recharts";
 import PeriodDropdown from "../../../../core/components/PeriodDropdown";
 import InfoTooltip from "../../../../core/components/InfoTip";
+import { VITE_REACT_URL } from "../../../../../config.js";
 
-const API_URL = 'https://blackfence.test.saptanglabs.com/api/brandfence/v1/dashboard/get-threat-landscape';
+const API_URL = VITE_REACT_URL
 const PIE_COLORS = ['#3B82F6', '#93C5FD', '#FDE68A', '#86EFAC', '#34D399', '#FCA5A5', '#F97316'];
 
 /* ---------- PIE CHART ---------- */
 const ThreatLandscapePie = ({ data }) => (
   <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-    <h3 className="text-sm font-semibold text-gray-700 mb-4">Threats by Category</h3>
+    <h3 className="text-sm font-semibold text-gray-700 mb-4">Threats by Category
+     <span className="ml-3"><InfoTooltip text="Breakdown of critical threats detected across monitored platforms and sources." /></span></h3>
     <div className="flex items-center justify-center gap-8">
       <ResponsiveContainer width={240} height={300}>
         <PieChart>
@@ -49,52 +51,119 @@ const ThreatLandscapePie = ({ data }) => (
 );
 
 /* ---------- HORIZONTAL STACKED BAR ---------- */
-const ThreatSourceBar = ({ data }) => (
-  <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-    <div className="flex items-center justify-between mb-4">
-      <h3 className="text-sm font-semibold text-gray-700">Threats by Source Platform</h3>
-      <div className="flex items-center gap-4 text-xs text-gray-600">
-        {[
-          { label: 'Critical', color: '#FF718B' },
-          { label: 'High',     color: '#FFD3DB' },
-          { label: 'Medium',   color: '#F5C710' },
-          { label: 'Low',      color: '#7FE47E' },
-        ].map((item, i) => (
-          <div key={i} className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-            <span>{item.label}</span>
-          </div>
-        ))}
+/* ---------- CARD-BASED SOURCE PLATFORM ---------- */
+// src/components/ThreatSourceBar.jsx
+// import React from 'react';
+// import InfoTooltip from '../../../../core/components/InfoTip';
+
+// Map platform names to logo filenames (case-insensitive)
+
+
+// src/components/ThreatSourceBar.jsx
+import twitterLogo from '../../../../assets/twitter.png';
+import instagramLogo from '../../../../assets/Instagram.png';
+import FbLogo from '../../../../assets/FBS.png';
+// import documentLogo from '../../../../assets/document.png';
+import adsLogo from '../../../../assets/ads.png';
+import apkLogo from '../../../../assets/apks.png';
+// import urlLogo from '../../../../assets/url.png';
+// import domainLogo from '../../../../assets/domain.png';
+// import financialLogo from '../../../../assets/financial.png';
+// import scribdLogo from '../../../../assets/scribd.png';
+
+// Map platform → direct logo path
+const platformLogoMap = {
+  twitter: twitterLogo,
+  'twitter/x': twitterLogo,
+  instagram: instagramLogo,
+  facebook: FbLogo,
+  advertisements: adsLogo,
+  apk : apkLogo,
+  // advertisements: apkLogo,
+  // android: androidLogo,
+  // url: urlLogo,
+  // domain: domainLogo,
+  // 'financial fraud': financialLogo,
+  // scribd: scribdLogo,
+};
+
+// Fallback emojis
+const fallbackEmojis = {
+  twitter: 'bird',
+  instagram: 'camera',
+  telegram: 'airplane',
+  'document leaks': 'page',
+  ads: 'megaphone',
+  android: 'robot',
+  url: 'link',
+  domain: 'globe',
+  'financial fraud': 'credit card',
+  scribd: 'note',
+};
+
+const ThreatSourceBar = ({ data = [] }) => {
+  const total = data.reduce((sum, p) => sum + (p.critical + p.high + p.medium + p.low), 0);
+
+  return (
+    <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-gray-700">Threats by Source Platform</h3>
+          <InfoTooltip text="Breakdown of critical threats detected across monitored platforms and sources." />
+        </div>
+        <div className="text-sm text-gray-600">
+          <span className="font-medium">Total Platforms:</span>{' '}
+          <span className="font-semibold text-gray-900">{total.toLocaleString()}</span>
+        </div>
       </div>
+
+      <div className="grid grid-cols-5 gap-4">
+        {data.map((platform, i) => {
+          const count = platform.critical + platform.high + platform.medium + platform.low;
+          const platformKey = platform.platform.toLowerCase();
+          const logoSrc = platformLogoMap[platformKey];
+          const fallbackEmoji = fallbackEmojis[platformKey] || 'bar chart';
+
+          return (
+            <div
+              key={i}
+              className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all duration-200 cursor-default"
+            >
+              <div className="flex flex-col items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center overflow-hidden border border-gray-200">
+                  {logoSrc ? (
+                    <img
+                      src={logoSrc}
+                      alt={platform.platform}
+                      className="w-8 h-8 object-contain"
+                      onError={(e) => {
+                        e.target.style.display = 'none';
+                        e.target.nextSibling.style.display = 'flex';
+                      }}
+                    />
+                  ) : null}
+                  <div className={`text-2xl ${logoSrc ? 'hidden' : 'flex'} items-center justify-center w-full h-full`}>
+                    {fallbackEmoji}
+                  </div>
+                </div>
+
+                <div className="text-2xl font-bold text-gray-900">{count.toLocaleString()}</div>
+                <div className="text-xs text-gray-600 text-center font-medium">
+                  {platform.platform}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {data.length === 0 && (
+        <p className="text-center text-gray-500 text-sm py-8">No platform data available</p>
+      )}
     </div>
+  );
+};
 
-    <ResponsiveContainer width="100%" height={200}>
-  <BarChart
-    data={data}
-    layout="vertical"
-    barCategoryGap="4px"  // ✅ strictly 4px gap between bars
-    barSize={8}
-    margin={{ left: 10, right: 20, top: 2, bottom: 5 }}
-  >
-    <XAxis type="number" hide />
-    <YAxis
-      type="category"
-      dataKey="platform"
-      width={80}
-      tick={{ fontSize: 12, fill: '#6B7280' }}
-      axisLine={false}
-      tickLine={false}
-    />
-    <Tooltip />
-    <Bar dataKey="critical" stackId="a" fill="#FF718B" radius={[4, 4, 4, 4]} />
-    <Bar dataKey="high"     stackId="a" fill="#FFD3DB" radius={[4, 4, 4, 0]} />
-    <Bar dataKey="medium"   stackId="a" fill="#F5C710" radius={[4, 4, 4, 0]} />
-    <Bar dataKey="low"      stackId="a" fill="#7FE47E" radius={[4, 4, 4, 0]} />
-  </BarChart>
-</ResponsiveContainer>
-
-  </div>
-);
 
 /* ---------- MAIN COMPONENT ---------- */
 const ThreatLandscape = () => {
@@ -103,7 +172,7 @@ const ThreatLandscape = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [selectedPeriod, setSelectedPeriod] = useState("This Month"); // matches dropdown labels
+  const [selectedPeriod, setSelectedPeriod] = useState("Last Month"); // matches dropdown labels
 
   // ---------- Helper: format date range (same as GlobalLeakSummary) ----------
   const getDateRange = () => {
@@ -164,7 +233,7 @@ const ThreatLandscape = () => {
     setError(null);
     try {
       const sortKey = periodLabel.toLowerCase().replace(" ", "_"); // e.g. "last_month"
-      const res = await fetch(API_URL, {
+      const res = await fetch(`${API_URL}brandfence/v1/dashboard/get-threat-landscape`, {
         method: "POST",
         headers: { "Accept": "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({ sort: sortKey }),
@@ -231,7 +300,7 @@ const ThreatLandscape = () => {
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-semibold text-gray-900">Threat Landscape</h2>
-                <InfoTooltip text="Overview of threats across categories and source platforms." />
+                {/* <InfoTooltip text="Overview of threats across categories and source platforms." /> */}
               </div>
               <div className="text-sm text-gray-500">{getDateRange()}</div>
             </div>
