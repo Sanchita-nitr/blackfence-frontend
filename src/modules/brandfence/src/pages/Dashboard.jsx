@@ -35,14 +35,14 @@ const Dashboard = () => {
       type: 'group',
       components: [
         { id: 'critical', component: CriticalThreatSummary, width: '45%' },
-        { id: 'ai', component: AIPenalInsight, width: '20%' },
-        { id: 'sentiment', component: BrandSentiment, width: '35%' }
+        { id: 'ai', component: AIPenalInsight, width: '55%' },
+        // { id: 'sentiment', component: BrandSentiment, width: '35%' }
       ]
     },
     { id: 'pie', component: ThreatLandscapePie },
     { id: 'line', component: ThreatOverTimeLine },
     { id: 'threats', component: SourceCriticalThreats },
-    { id: 'reports', component: ReportsEvidence },
+    // { id: 'reports', component: ReportsEvidence },
   ];
 
   const [layout, setLayout] = useState(defaultLayout);

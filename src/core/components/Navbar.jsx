@@ -45,8 +45,8 @@ const Navbar = () => {
   const rightNavItemsTemplate = [
     { label: "Dashboard", path: "dashboard", hasDropdown: true },
     { label: "Threat Intelligence", path: "threat-intelligence", hasDropdown: true },
-    { label: "Events", path: "events" },
-    { label: "Groups", path: "groups" },
+    // { label: "Events", path: "events" },
+    // { label: "Groups", path: "groups" },
   ];
 
   // Get current module key from activeTab

@@ -3,7 +3,7 @@ import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
 import PeriodDropdown from "../../../../core/components/PeriodDropdown";
 import InfoTooltip from "../../../../core/components/InfoTip";
-import { VITE_REACT_URL } from "../../../../../config";
+import { VITE_REACT_URL } from "../../../../../config.js";
 
 function LeakSourceDistribution() {
   const [distribution, setDistribution] = useState([]);

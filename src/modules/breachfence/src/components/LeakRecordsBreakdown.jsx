@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from "react";
 import { PieChart, Pie, Cell } from "recharts";
 import PeriodDropdown from "../../../../core/components/PeriodDropdown";
 import InfoTooltip from "../../../../core/components/InfoTip";
-import { VITE_REACT_URL } from "../../../../../config";
+import { VITE_REACT_URL } from "../../../../../config.js";
 
 function LeakedRecordsBreakdown({ onError }) {
   const [pieData, setPieData] = useState([]);
