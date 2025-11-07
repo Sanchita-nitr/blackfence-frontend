@@ -106,10 +106,10 @@ export default function ThreatIntelligenceLayout() {
             }}
           />
           <button
-            className="bg-[#8b99dd14] border-[#566de154] border rounded-md py-1 px-2 text-base font-semibold"
+            className="py-1 px-2 text-base font-semibold"
             onClick={handleGroupThreatClick}
           >
-            Group Threat
+            {/* Group Threat */}
           </button>
         </div>
 
