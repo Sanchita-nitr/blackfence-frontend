@@ -102,7 +102,7 @@ const fallbackEmojis = {
 };
 
 const ThreatSourceBar = ({ data = [] }) => {
-  const total = data.reduce((sum, p) => sum + (p.critical + p.high + p.medium + p.low), 0);
+  const platformCount = data.length; // This is what you want: number of platforms
 
   return (
     <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
@@ -113,7 +113,7 @@ const ThreatSourceBar = ({ data = [] }) => {
         </div>
         <div className="text-sm text-gray-600">
           <span className="font-medium">Total Platforms:</span>{' '}
-          <span className="font-semibold text-gray-900">{total.toLocaleString()}</span>
+          <span className="font-semibold text-gray-900">{platformCount}</span>
         </div>
       </div>
 
@@ -163,7 +163,6 @@ const ThreatSourceBar = ({ data = [] }) => {
     </div>
   );
 };
-
 
 /* ---------- MAIN COMPONENT ---------- */
 const ThreatLandscape = () => {
