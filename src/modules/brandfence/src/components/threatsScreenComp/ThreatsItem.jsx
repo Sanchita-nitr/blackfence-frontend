@@ -53,7 +53,7 @@ export default function ThreatsItem({
           onClick && onClick(id);
         }
       }}
-      className={`bg-[#FFFFFF] rounded-md hover:shadow-md p-3 flex gap-3 items-start cursor-pointer ${getBorderColor()} ${selectedClass}`}
+      className={`rounded-md hover:shadow-md p-3 flex gap-3 items-start cursor-pointer ${getBorderColor()} ${selectedClass}`}
     >
       <label className="flex items-center cursor-pointer relative">
         <input

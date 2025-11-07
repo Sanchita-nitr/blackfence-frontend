@@ -15,6 +15,7 @@ import pickTickIcon from "../../assets/pinkTick.svg";
 import dateFilterIcon from "../../assets/dateFilter.svg";
 import leftMoveIcon from "../../assets/leftMove.svg";
 import rightMoveIcon from "../../assets/rightMove.svg";
+import ExportModal from "../../components/threatsScreenComp/ExportModal";
 
 const DEFAULT_API_URL = `${VITE_REACT_URL}brandfence/v1/threats-data/getthreats`;
 
@@ -101,6 +102,8 @@ export default function LeftPanel({
 
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [selectAllChecked, setSelectAllChecked] = useState(false);
+
+  const [isExportOpen, setIsExportOpen] = useState(false);
 
   // date range popover UI state
   const [showDatePopover, setShowDatePopover] = useState(false);
@@ -252,7 +255,7 @@ export default function LeftPanel({
   }
 
   return (
-    <div className="w-1/2 flex flex-col gap-4 pr-4 overflow-y-auto bg-gray-100 rounded-lg p-4 border-r border-gray-200">
+    <div className="w-2/3 flex flex-col gap-4 pr-4 overflow-y-auto bg-gray-100 rounded-lg p-4 border-r border-gray-200">
       {/* Header: left global select + results count; right top pagination + export */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -271,8 +274,9 @@ export default function LeftPanel({
 
           <div className="text-sm font-medium">{totalItems} Results</div>
           <button
-            className="p-1 rounded-md hover:bg-gray-100"
-            title="Export / Upload"
+            className="p-1 rounded hover:bg-gray-100"
+            title="Export"
+            onClick={() => setIsExportOpen(true)}
           >
             <img src={exportsIcon} alt="export" className="w-6 h-6" />
           </button>
@@ -469,6 +473,13 @@ export default function LeftPanel({
           )}
         </>
       )}
+
+      {/* Export modal */}
+      <ExportModal
+        open={isExportOpen}
+        onClose={() => setIsExportOpen(false)}
+        selectedIds={Array.from(selectedIds)}
+      />
     </div>
   );
 }
