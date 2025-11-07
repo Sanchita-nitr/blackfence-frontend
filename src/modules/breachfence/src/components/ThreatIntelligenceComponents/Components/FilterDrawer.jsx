@@ -150,33 +150,47 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
 
   const BASE_URL = VITE_REACT_URL;
 
-  useEffect(() => {
-    const fetchFilters = async () => {
-      setLoading(true);
-      try {
-        const res = await fetch(`${BASE_URL}v1/data-leaks/get-leak-filters`);
-        const json = await res.json();
-        if (json.success && json.data) {
-          const d = json.data;
-          setFilters({
-            severity: d.severity || [],
-            status: d.status || [],
-            source: d.source || [],
-            vendor_name: d.user_names || [],
-            affected_domains: d.sub_domains || [],
-            malware_family: d.malware_family || [],
-            affected_urls: d.affected_urls || [],
-            affected_android_apps: d.applications || [],
-          });
-        }
-      } catch (err) {
-        console.error("Error fetching filters:", err);
-      } finally {
-        setLoading(false);
+  const fetchFilters = async (selectedFilters = {}) => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${BASE_URL}v1/data-leaks/get-leak-filters`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          filters: selectedFilters,
+        }),
+      });
+
+      const json = await res.json();
+      if (json.success && json.data) {
+        const d = json.data;
+        setFilters({
+          severity: d.severity || [],
+          status: d.status || [],
+          source: d.source || [],
+          vendor_name: d.vendor_name || [],
+          affected_domains: d.affected_domains || [],
+          malware_family: d.malware_family || [],
+          affected_urls: d.affected_urls || [],
+          affected_android_apps: d.affected_android_apps || [],
+        });
       }
-    };
+    } catch (err) {
+      console.error("Error fetching filters:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchFilters();
   }, []);
+
+  useEffect(() => {
+    fetchFilters(selected);
+  }, [selected]);
 
   if (!isOpen) return null;
 
@@ -185,7 +199,6 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
 
   const handleApply = () => {
     const payload = {
-      // date: startDate || endDate ? { start: startDate, end: endDate } : null,
       date:
         startDate || endDate
           ? { detection_start: startDate, detection_end: endDate }
