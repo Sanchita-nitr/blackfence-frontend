@@ -15,8 +15,8 @@ function GlobalLeakSummary({ onError }) {
   const BASE_URL = VITE_REACT_URL;
 
   const calculateWidth = (value) => {
-    const minWidth = 64;
-    const baseWidth = 50;
+    const minWidth = 34;
+    const baseWidth = 60;
     if (value === 0) return minWidth;
     const digits = value.toString().length;
     return Math.max(minWidth, baseWidth + digits * 8);
@@ -171,7 +171,7 @@ function GlobalLeakSummary({ onError }) {
   }
 
   return (
-    <Card className="h-[380px] flex flex-col rounded-lg shadow p-6 bg-white">
+    <Card className="h-[32vh] flex flex-col rounded-lg shadow p-6 bg-white">
       <CardHeader className="flex items-center justify-between p-0 mb-4">
         <div className="flex w-full items-center justify-between">
           <div className="flex flex-col gap-1">
@@ -202,16 +202,16 @@ function GlobalLeakSummary({ onError }) {
           <div className="text-sm text-gray-500">Total Leaked Records</div>
         </div>
 
-        <div className="flex gap-2 mb-4 flex-wrap">
+        <div className="flex flex-row mb-4 w-full">
           {["critical", "high", "medium", "low"].map((lvl) => (
-            <div key={lvl} className="flex flex-col items-center">
+            <div key={lvl} className="flex flex-col items-center w-full">
               <span className="text-xs capitalize text-gray-600">{lvl}</span>
               <span
                 className="mt-1 px-3 py-1 rounded-full text-sm font-medium flex items-center justify-center transition-all duration-300"
                 style={{
                   width: `${calculateWidth(
                     summaryData?.severityCounts?.[lvl] ?? 0
-                  )}px`,
+                  )}%`,
                   height: "33px",
                   background: getSeverityColor(lvl),
                   color: lvl === "critical" ? "white" : "black",

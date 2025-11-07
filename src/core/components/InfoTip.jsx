@@ -1,4 +1,5 @@
 import { useState } from "react";
+import InfoBadge from "../../assets/info.svg";
 
 const InfoTooltip = ({
   text = "Quick view of your organisation's most urgent and critical data leaks.",
@@ -7,20 +8,17 @@ const InfoTooltip = ({
 
   return (
     <div className="relative inline-block">
-      {/* Info Icon */}
       <div
-        className="w-5 h-5 bg-[#1E64C8] rounded-full flex items-center justify-center cursor-pointer hover:bg-blue-700 transition-colors"
+        className="w-[3.5vh] h-[3.5vh] flex items-center justify-center cursor-pointer transition-colors"
         onMouseEnter={() => setShowTooltip(true)}
         onMouseLeave={() => setShowTooltip(false)}
       >
-        <span className="text-white text-xs regular">i</span>
+        <img src={InfoBadge} alt="" className="bg-white"/>
       </div>
 
-      {/* Tooltip Box */}
       {showTooltip && (
         <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 z-50 w-60">
           <div className="relative bg-[#3E3E3E] text-white text-[13px] font-inter rounded-[8px] px-3 py-2 shadow-lg leading-snug max-w-sm whitespace-normal text-left">
-            {/* Centered Pointer */}
             <div
               className="absolute -top-2 left-1/2 -translate-x-1/2 
               w-0 h-0 

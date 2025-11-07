@@ -19,7 +19,7 @@ function AIRecommendations() {
         <h2 className="text-sm font-semibold text-purple-600">AI Recommendations</h2>
       </div>
       
-      <div className="space-y-3">
+      <div className="space-y-3 max-h-[420px] overflow-x-scroll">
         {recommendations.map((rec, index) => (
           <div 
             key={index} 

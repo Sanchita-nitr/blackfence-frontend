@@ -172,11 +172,11 @@ function LeakSourceDistribution() {
   };
 
   return (
-    <div className="h-[380px] flex flex-col bg-white rounded-lg shadow p-6 border-2">
+    <div className="h-[32vh] flex flex-col bg-white rounded-lg shadow p-6 border-2">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <h2 className="text-base font-semibold text-gray-800">
               Leak Source Distribution
             </h2>

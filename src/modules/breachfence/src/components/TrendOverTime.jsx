@@ -277,8 +277,8 @@ const TrendOverTime = ({ onError }) => {
   return (
     <div className="bg-white rounded-lg shadow p-6">
       {/* Header + Legend + Period */}
-      <div className="flex items-center justify-between mb-5">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-1">
           <h3 className="text-lg font-semibold text-gray-800">
             Trend Over Time
           </h3>
@@ -299,7 +299,7 @@ const TrendOverTime = ({ onError }) => {
       <div className="relative mb-4" ref={dropdownRef}>
         <button
           onClick={() => setShowDropdown((prev) => !prev)}
-          className="flex items-center justify-between w-48 px-4 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="flex items-center justify-between w-[10%] px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <span className="text-gray-700">Severity options</span>
           <ChevronDown
@@ -338,7 +338,7 @@ const TrendOverTime = ({ onError }) => {
       )}
 
       {/* Chart */}
-      <div className="relative h-80">
+      <div className="relative h-[30vh]">
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-10">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />

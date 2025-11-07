@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { AlertCircle, Info } from "lucide-react";
 import axios from "axios";
 import { VITE_REACT_URL } from "../../../../../config";
+import InfoTooltip from "../../../../core/components/InfoTip";
 
 function DataExposureTable({ onError }) {
   const [dataExposure, setDataExposure] = useState([]);
@@ -88,25 +89,25 @@ function DataExposureTable({ onError }) {
 
   return (
     <div className="bg-white rounded-lg shadow p-6 font-inter">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center gap-1 mb-4">
         <h2 className="text-lg font-semibold">Data Exposure</h2>
-        <Info className="w-4 h-4 text-gray-400" />
+        <InfoTooltip text="Identifies your top exposed data points to guide policy and enforcement priorities." />
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm text-left rtl:text-right">
           <thead>
             <tr className="border-b border-2 bg-[#E5E7EB] p-2">
-              <th className="text-left py-2 text-[#6B6B6B] p-2">Type</th>
-              <th className="text-left py-2 text-[#6B6B6B]">Volume</th>
-              <th className="text-left py-2 text-[#6B6B6B]">Impact/Action</th>
+              <th scope="col" className="text-left px-6 py-3 text-[#6B6B6B]">Type</th>
+              <th scope="col" className="text-left px-6 py-3 text-[#6B6B6B]">Volume</th>
+              <th scope="col" className="text-left px-6 py-3 text-[#6B6B6B]">Impact/Action</th>
             </tr>
           </thead>
           <tbody>
             {dataExposure.map((item, index) => (
               <tr key={index} className="border-b">
-                <td className="py-2">{item.label}</td>
-                <td className="py-2 font-semibold">{item.value}</td>
-                <td className="py-2">
+                <td scope="row" className="px-8 py-4">{item.label}</td>
+                <td scope="row" className="px-8 py-4 font-semibold">{item.value}</td>
+                <td scope="row" className="px-8 py-4">
                   <div className="flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-red-500" />
                     <span className="text-xs">{item.status}</span>

@@ -29,6 +29,8 @@ function Dashboard() {
   // Error handler function using useRef to prevent duplicates
   const errorCacheRef = useRef(new Set());
 
+  
+
   const handleError = (errorInfo) => {
     if (!errorInfo) {
       // Clear errors when null is passed
@@ -107,7 +109,7 @@ function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 font-inter">
+    <div className="min-h-screen bg-[bg-[#F5F5F5]] font-inter">
       {/* <Navbar /> */}
       <div className="p-6 mx-[35px] bg-gray-50 min-h-screen">
         {/* Error notifications - Fixed at top */}
@@ -165,7 +167,7 @@ function Dashboard() {
                 onDrop={(e) => handleRowDrop(e, id)}
                 className="
     relative group cursor-move
-    grid gap-4 mb-8
+    grid gap-4 mb-4
     grid-cols-1 sm:grid-cols-2 lg:grid-cols-[30%_28%_40%]
   "
               >
@@ -198,12 +200,12 @@ function Dashboard() {
                 onDragStart={(e) => handleRowDragStart(e, id)}
                 onDragOver={handleRowDragOver}
                 onDrop={(e) => handleRowDrop(e, id)}
-                className="relative group cursor-move mb-6"
+                className="relative group cursor-move mb-4"
               >
                 <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-700 text-white p-1 rounded z-10">
                   <Grip size={12} />
                 </div>
-                <TrendOverTime onError={handleError} />
+                <TrendOverTime />
               </div>
             );
           }
@@ -216,7 +218,7 @@ function Dashboard() {
                 onDragStart={(e) => handleRowDragStart(e, id)}
                 onDragOver={handleRowDragOver}
                 onDrop={(e) => handleRowDrop(e, id)}
-                className="relative group cursor-move grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6"
+                className="relative group cursor-move grid grid-cols-1 lg:grid-cols-2 gap-6 mb-3"
               >
                 <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-700 text-white p-1 rounded z-10">
                   <Grip size={12} />
@@ -243,10 +245,10 @@ function Dashboard() {
                 <div className="absolute top-2 right-5 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-700 text-white p-1 rounded z-10">
                   <Grip size={12} />
                 </div>
-                <div className="h-[600px] overflow-y-auto">
+                <div>
                   <RecentDataLeaks onError={handleError} />
                 </div>
-                <div className="h-[600px] overflow-y-auto">
+                <div>
                   <AIRecommendations onError={handleError} />
                 </div>
               </div>

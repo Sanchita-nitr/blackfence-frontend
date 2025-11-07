@@ -211,11 +211,11 @@ function LeakedRecordsBreakdown({ onError }) {
   }
 
   return (
-    <div className="h-[380px] flex flex-col bg-white rounded-lg shadow p-6 border-2">
+    <div className="h-[32vh] flex flex-col bg-white rounded-lg shadow p-6 border-2">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <h2 className="text-base font-semibold">Leaks Breakdown</h2>
             <InfoTooltip text="Shows the percentage of leaked records across your organisation's key entities." />
           </div>
@@ -230,20 +230,15 @@ function LeakedRecordsBreakdown({ onError }) {
           onClose={() => setDropdownOpen(false)}
         />
       </div>
-
-      {/* Chart + Legend */}
       <div className="flex-1 flex items-start justify-between gap-6">
         <div className="relative w-52 h-52 flex-shrink-0">
           {MemoizedPie}
-
-          {/* ---- NEW: 0 in the middle when total is 0 ---- */}
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
             <div className="text-2xl font-bold">
               {total === 0 ? "0" : total.toLocaleString()}
             </div>
             <div className="text-xs text-gray-500">Total Leaks</div>
           </div>
-          {/* -------------------------------------------- */}
         </div>
 
         <div className="flex-1 space-y-3 mt-14">

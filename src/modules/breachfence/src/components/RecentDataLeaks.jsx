@@ -112,7 +112,6 @@ function RecentDataLeaks() {
     }
   };
 
-  // Define Columns (fixed export button)
   const columns = useMemo(
     () => [
       {
@@ -167,10 +166,11 @@ function RecentDataLeaks() {
           // console.log(info,'info');
           const item = info.row.original;
           return (
-            <div className="flex items-center gap-2">
+            <div className="flex justify-center">
               {/* <button title="Mark Resolved">
                 <img src={TickIcon} alt="Mark Resolved" />
               </button> */}
+              <div> </div>
               <button
                 title="Export Report"
                 onClick={() => handleDownload(item.doc_id)}
@@ -192,10 +192,9 @@ function RecentDataLeaks() {
   });
 
   return (
-    <div className="bg-white rounded-lg shadow-sm p-6 mt-6 font-inter border-2">
-      {/* Header + Search */}
+    <div className="bg-white rounded-lg shadow-sm p-6 font-inter border-2">
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <h2 className="text-lg font-semibold text-gray-800">
             Recent Data Leaks
           </h2>
@@ -215,74 +214,82 @@ function RecentDataLeaks() {
           />
         </div>
       </div>
-
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm border-collapse">
-          <thead className="bg-[#E5E7EB] border-b border-gray-200 text-[#6B6B6B]">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <th key={header.id} className="text-left py-3 px-4">
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext()
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          <tbody>
-            {isLoading ? (
-              <tr>
-                <td
-                  colSpan={columns.length}
-                  className="text-center py-6 text-gray-500"
-                >
-                  Fetching data...
-                </td>
-              </tr>
-            ) : error ? (
-              <tr>
-                <td
-                  colSpan={columns.length}
-                  className="text-center py-6 text-red-500"
-                >
-                  {error}
-                </td>
-              </tr>
-            ) : leaksData.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={columns.length}
-                  className="text-center py-6 text-gray-500"
-                >
-                  {searchTerm
-                    ? "No results found for your search."
-                    : "No recent data leaks found."}
-                </td>
-              </tr>
-            ) : (
-              table.getRowModel().rows.map((row) => (
-                <tr
-                  key={row.id}
-                  className="border-b border-gray-100 hover:bg-gray-50 text-[#000000]"
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="py-3 px-4">
+      <div className="w-full border border-gray-200 rounded-lg overflow-hidden">
+        <div className="max-h-[400px] overflow-y-auto">
+          <table className="w-full text-sm border-collapse table-fixed">
+            <thead className="bg-[#E5E7EB] border-b border-gray-200 text-[#6B6B6B] sticky top-0 z-10">
+              {table.getHeaderGroups().map((headerGroup) => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => (
+                    <th
+                      key={header.id}
+                      className="text-left py-3 px-6 min-w-[160px] whitespace-nowrap"
+                    >
                       {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
+                        header.column.columnDef.header,
+                        header.getContext()
                       )}
-                    </td>
+                    </th>
                   ))}
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ))}
+            </thead>
+
+            <tbody className="text-[#000000]">
+              {isLoading ? (
+                <tr>
+                  <td
+                    colSpan={columns.length}
+                    className="text-center py-6 text-gray-500"
+                  >
+                    Fetching data...
+                  </td>
+                </tr>
+              ) : error ? (
+                <tr>
+                  <td
+                    colSpan={columns.length}
+                    className="text-center py-6 text-red-500"
+                  >
+                    {error}
+                  </td>
+                </tr>
+              ) : leaksData.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={columns.length}
+                    className="text-center py-6 text-gray-500"
+                  >
+                    {searchTerm
+                      ? "No results found for your search."
+                      : "No recent data leaks found."}
+                  </td>
+                </tr>
+              ) : (
+                table.getRowModel().rows.map((row) => (
+                  <tr
+                    key={row.id}
+                    className="border-b border-gray-100 hover:bg-gray-50"
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <td
+                        key={cell.id}
+                        className="py-3 px-4 min-w-[160px] whitespace-nowrap"
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
+
     </div>
   );
 }
