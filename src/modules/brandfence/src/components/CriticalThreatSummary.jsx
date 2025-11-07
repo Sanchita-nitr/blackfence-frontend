@@ -126,7 +126,7 @@ const CriticalThreatSummary = () => {
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center gap-2">
           <div>
-          <h2 className="text-base font-semibold text-gray-900">Critical Threats Summary
+          <h2 className="text-base font-semibold text-gray-900">Threat Severity Summary
             <span className='ml-4'><InfoTooltip text="Summary of threats by severity level for the selected period." /></span>
           </h2>
            <p className="text-sm text-gray-500">{dateRange}</p>
