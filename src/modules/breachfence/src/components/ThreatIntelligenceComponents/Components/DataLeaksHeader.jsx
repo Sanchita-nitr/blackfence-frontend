@@ -26,7 +26,7 @@ export function DataLeaksHeader({
   const end = Math.min(page * itemsPerPage, total);
 
   return (
-    <div className="bg-white px-6 py-5">
+    <div className="bg-white px-2 py-5">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
         <div className="flex items-center gap-3">
           <h2 className="text-[#000000] font-bold text-[18px] leading-[24px] font-sans">
@@ -52,7 +52,7 @@ export function DataLeaksHeader({
             type="checkbox"
             checked={allSelected}
             onChange={(e) => onToggleSelectAll(e.target.checked)}
-            className="accent-blue-600 w-[20px] h-[20px]"
+            className="accent-blue-600 w-[15px] h-[15px]"
             title="Select All"
           />
 

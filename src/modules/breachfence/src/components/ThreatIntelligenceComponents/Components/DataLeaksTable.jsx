@@ -79,14 +79,14 @@ export function DataLeaksTable({
                   className="border-t hover:bg-gray-50 transition-colors text-[#000000]"
                 >
                   <td
-                    className="py-3 px-4"
+                    className="py-2 px-2"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <input
                       type="checkbox"
                       checked={selectedIds.includes(item.id)}
                       onChange={(e) => toggleSelect(e, item.id)}
-                      className="accent-blue-600 w-[20px] h-[20px]"
+                      className="accent-blue-600 w-[15px] h-[15px]"
                     />
                   </td>
 
@@ -98,22 +98,25 @@ export function DataLeaksTable({
 
                   <td className="py-3 px-4">
                     <span
-                      className={`w-[64px] h-[33px] rounded-[10px] p-2 flex items-center justify-center ${
-                        severityColor[item.severity] ||
+                      className={`w-fit rounded-[10px] px-2 py-2 flex items-center justify-center text-xs ${severityColor[item.severity] ||
                         "bg-[#7FE47E] text-[#000000]"
-                      }`}
+                        }`}
                     >
-                      {item.severity || "—"}
+                      {item.severity
+                        ? item.severity.charAt(0).toUpperCase() + item.severity.slice(1).toLowerCase()
+                        : "—"}
                     </span>
                   </td>
 
-                  <td className="py-3 px-4">{item.status || "—"}</td>
+                  <td className="py-3 px-4">{item.status
+                        ? item.status.charAt(0).toUpperCase() + item.status.slice(1).toLowerCase()
+                        : "—"}</td>
                   <td className="py-3 px-4 text-[#6B6B6B]">
                     {item.created
                       ? new Date(item.created).toLocaleString("en-IN", {
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                        })
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })
                       : "—"}
                   </td>
 
