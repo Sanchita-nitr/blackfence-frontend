@@ -18,6 +18,7 @@ import rightMoveIcon from "../../assets/rightMove.svg";
 import ExportModal from "../../components/threatsScreenComp/ExportModal";
 
 const DEFAULT_API_URL = `${VITE_REACT_URL}brandfence/v1/threats-data/getthreats`;
+const UPDATE_BOOKMARK_API = `${VITE_REACT_URL}brandfence/v1/threats-data/update-threats`;
 
 function mapSeverityToLevel(sev) {
   if (!sev) return "low";
@@ -104,6 +105,7 @@ export default function LeftPanel({
   const [selectAllChecked, setSelectAllChecked] = useState(false);
 
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [bookmarkingIds, setBookmarkingIds] = useState(new Set());
 
   // date range popover UI state
   const [showDatePopover, setShowDatePopover] = useState(false);
@@ -265,6 +267,48 @@ export default function LeftPanel({
       onApplyDateRange({ start: dateStart, end: dateEnd });
     } else {
       onOpenFilters && onOpenFilters();
+    }
+  }
+
+  async function handleToggleBookmark(id, next) {
+    // mark as busy
+    setBookmarkingIds((prev) => new Set(prev).add(id));
+
+    // optimistic UI
+    setItems((prev) =>
+      prev.map((it) =>
+        it.id === id ? { ...it, raw: { ...it.raw, bookmarked: next } } : it
+      )
+    );
+
+    try {
+      const res = await fetch(UPDATE_BOOKMARK_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ thread_id: [id], bookmark: next }),
+      });
+
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        throw new Error(txt || `HTTP ${res.status}`);
+      }
+      // success → nothing else to do
+    } catch (e) {
+      // revert optimistic change
+      setItems((prev) =>
+        prev.map((it) =>
+          it.id === id ? { ...it, raw: { ...it.raw, bookmarked: !next } } : it
+        )
+      );
+      console.error("Bookmark update failed:", e);
+      // optional UX; replace with your toast if you have one
+      alert("Failed to update bookmark. Please try again.");
+    } finally {
+      setBookmarkingIds((prev) => {
+        const n = new Set(prev);
+        n.delete(id);
+        return n;
+      });
     }
   }
 
@@ -479,6 +523,8 @@ export default function LeftPanel({
                     onClick={() => {
                       onItemClick && onItemClick(th.id);
                     }}
+                    onToggleBookmark={handleToggleBookmark}
+                    bookmarkDisabled={bookmarkingIds.has(th.id)}
                   />
                 ))}
               </div>

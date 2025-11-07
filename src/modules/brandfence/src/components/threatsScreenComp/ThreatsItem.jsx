@@ -3,15 +3,17 @@ import Bookmark from "../../components/bookmark/bookmark";
 
 /**
  * Props:
- * - id? : string (optional, for identification)
+ * - id? : string
  * - level: "high" | "medium" | "low"
- * - date: string (already formatted by LeftPanel)
+ * - date: string
  * - description: string
- * - icon: string (src)
- * - onClick: function (called when row clicked)
- * - isSelected: boolean (apply selected styles)
- * - isChecked: boolean (controlled checkbox)
- * - onCheckboxChange: function (toggle checkbox)
+ * - icon: string
+ * - onClick: (id) => void
+ * - isSelected: boolean
+ * - isChecked: boolean
+ * - onCheckboxChange: (id) => void
+ * - onToggleBookmark?: (id, nextBool) => Promise|void   // NEW
+ * - bookmarkDisabled?: boolean                           // NEW
  */
 export default function ThreatsItem({
   id,
@@ -24,6 +26,8 @@ export default function ThreatsItem({
   isSelected = false,
   isChecked = false,
   onCheckboxChange,
+  onToggleBookmark,
+  bookmarkDisabled = false,
 }) {
   const getBorderColor = () => {
     switch (level?.toLowerCase()) {
@@ -38,9 +42,8 @@ export default function ThreatsItem({
     }
   };
 
-  // selected styles - adjust to taste
   const selectedClass = isSelected
-    ? "bg-[#F8F9FC] ring-1 ring-[#1E64C88F] "
+    ? "bg-[#F8F9FC] ring-1 ring-[#1E64C88F]"
     : "bg-[#EBEBEB]";
 
   return (
@@ -48,11 +51,9 @@ export default function ThreatsItem({
       role="button"
       tabIndex={0}
       onClick={() => onClick && onClick(id)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          onClick && onClick(id);
-        }
-      }}
+      onKeyDown={(e) =>
+        (e.key === "Enter" || e.key === " ") && onClick && onClick(id)
+      }
       className={`rounded-md hover:shadow-md p-3 flex gap-3 items-start cursor-pointer ${getBorderColor()} ${selectedClass}`}
     >
       <label className="flex items-center cursor-pointer relative">
@@ -76,9 +77,9 @@ export default function ThreatsItem({
         <div className="flex items-center justify-between w-full">
           <div className="flex gap-3 items-center">
             <div className="flex gap-2 items-center">
-              <span className=" font-bold">{description || "N/A"}</span>
+              <span className="font-bold">{description || "N/A"}</span>
               <span>of</span>
-              <span>{allData.raw.entityValue || "N/A"}</span>
+              <span>{allData?.raw?.entityValue || "N/A"}</span>
             </div>
           </div>
 
@@ -86,16 +87,12 @@ export default function ThreatsItem({
             <div
               onClick={(e) => {
                 e.stopPropagation();
-                // handle bookmark toggle if desired
               }}
             >
-              {/* <Bookmark isBookmarked /> */}
               <Bookmark
                 isBookmarked={allData?.raw?.bookmarked ?? false}
-                onToggle={(next) => {
-                  // send to parent
-                  onToggleBookmark?.(id, next);
-                }}
+                disabled={bookmarkDisabled}
+                onToggle={(next) => onToggleBookmark?.(id, next)}
                 size={18}
               />
             </div>
@@ -120,7 +117,7 @@ export default function ThreatsItem({
 
         <p className="flex justify-between">
           <Indicator level={level} />
-          <span className=" text-[#5E5E5E]">{date || "N/A"}</span>
+          <span className="text-[#5E5E5E]">{date || "N/A"}</span>
         </p>
       </div>
     </div>
