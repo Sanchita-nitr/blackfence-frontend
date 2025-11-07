@@ -223,7 +223,7 @@ function GlobalLeakSummary({ onError }) {
           ))}
         </div>
 
-        <div className="flex-1 overflow-y-auto space-y-2 text-sm">
+        {/* <div className="flex-1 overflow-y-auto space-y-2 text-sm">
           {summaryData?.urgentLeaks?.length ? (
             summaryData.urgentLeaks.map((leak, i) => (
               <div key={i} className="flex items-start gap-2">
@@ -237,7 +237,7 @@ function GlobalLeakSummary({ onError }) {
           ) : (
             <div className="text-gray-500">No leaks summary found.</div>
           )}
-        </div>
+        </div> */}
       </CardContent>
     </Card>
   );
