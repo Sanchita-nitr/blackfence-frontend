@@ -92,7 +92,7 @@ export default function LeftPanel({
   onItemsLoaded,
   onItemClick,
   selectedThreatId,
-  onApplyDateRange, // NEW: callback to apply date range
+  onApplyDateRange,
 }) {
   const [items, setItems] = useState([]);
   const [totalItems, setTotalItems] = useState(0);
@@ -111,6 +111,19 @@ export default function LeftPanel({
     filters?.date?.detection_start || ""
   );
   const [dateEnd, setDateEnd] = useState(filters?.date?.detection_end || "");
+
+  // ---- date validation derived state ----
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const bothPicked = Boolean(dateStart) && Boolean(dateEnd);
+  const inFuture =
+    (dateStart && dateStart > todayStr) || (dateEnd && dateEnd > todayStr);
+  const wrongOrder = bothPicked && dateStart > dateEnd;
+  const dateError = inFuture
+    ? "Dates cannot be in the future."
+    : wrongOrder
+    ? "End date must be on or after start date."
+    : "";
+  const canApply = bothPicked && !dateError;
 
   useEffect(() => {
     mountedRef.current = true;
@@ -246,6 +259,7 @@ export default function LeftPanel({
 
   // date popover apply
   function applyDateRange() {
+    if (!canApply) return;
     setShowDatePopover(false);
     if (typeof onApplyDateRange === "function") {
       onApplyDateRange({ start: dateStart, end: dateEnd });
@@ -272,7 +286,11 @@ export default function LeftPanel({
             </span>
           </label>
 
-          <div className="text-sm font-medium">{totalItems} Results</div>
+          <div className="flex items-center gap-3">
+            <div className="px-3 py-1 text-[#797979]">
+              {selectedCount} Selected
+            </div>
+          </div>
           <button
             className="p-1 rounded hover:bg-gray-100"
             title="Export"
@@ -291,14 +309,14 @@ export default function LeftPanel({
               disabled={currentPage === 1}
               className="p-1 rounded hover:bg-gray-100 disabled:opacity-40"
             >
-              <img src={leftMoveIcon} alt="left" className="" />
+              <img src={leftMoveIcon} alt="left" />
             </button>
             <button
               onClick={goNextPage}
               disabled={endItem >= totalItems}
               className="p-1 rounded hover:bg-gray-100 disabled:opacity-40"
             >
-              <img src={rightMoveIcon} alt="right" className="" />
+              <img src={rightMoveIcon} alt="right" />
             </button>
           </div>
         </div>
@@ -320,7 +338,7 @@ export default function LeftPanel({
               className="flex items-center px-3 py-1"
               onClick={() => setShowDatePopover((s) => !s)}
             >
-              <img src={dateFilterIcon} alt="date filter" className="" />
+              <img src={dateFilterIcon} alt="date filter" />
             </button>
 
             {/* Date range popover */}
@@ -332,16 +350,27 @@ export default function LeftPanel({
                   value={dateStart || ""}
                   onChange={(e) => setDateStart(e.target.value)}
                   className="w-full border rounded px-2 py-1 mb-2"
+                  max={todayStr} // disallow future start
                 />
+
                 <label className="block text-xs text-gray-600">End</label>
                 <input
                   type="date"
                   value={dateEnd || ""}
                   onChange={(e) => setDateEnd(e.target.value)}
-                  className="w-full border rounded px-2 py-1 mb-3"
+                  className="w-full border rounded px-2 py-1"
+                  max={todayStr} // disallow future end
+                  min={dateStart || undefined} // UX hint: end >= start
                 />
 
-                <div className="flex justify-end gap-2">
+                {/* validation message */}
+                {dateError && (
+                  <div className="mt-2 text-[11px] text-red-600">
+                    {dateError}
+                  </div>
+                )}
+
+                <div className="mt-3 flex justify-end gap-2">
                   <button
                     className="px-3 py-1 rounded border text-sm"
                     onClick={() => {
@@ -353,8 +382,13 @@ export default function LeftPanel({
                     Cancel
                   </button>
                   <button
-                    className="px-3 py-1 rounded bg-[#65558F] text-white text-sm"
+                    className={`px-3 py-1 rounded text-sm text-white ${
+                      canApply
+                        ? "bg-[#65558F] hover:opacity-95"
+                        : "bg-[#A7A1B9] cursor-not-allowed"
+                    }`}
                     onClick={applyDateRange}
+                    disabled={!canApply}
                   >
                     Apply
                   </button>
@@ -399,12 +433,6 @@ export default function LeftPanel({
                 title="Low"
               />
             </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="px-3 py-1 bg-[#F6F9FF] rounded-full text-sm font-medium">
-            {selectedCount} Selected
           </div>
         </div>
       </div>
@@ -455,7 +483,7 @@ export default function LeftPanel({
                 ))}
               </div>
 
-              {/* sticky floating pagination bottom-right */}
+              {/* If you want bottom pagination back, uncomment this block */}
               {/* <div className="fixed right-6 bottom-6 z-40">
                 <div className="bg-white shadow-md rounded-lg p-2">
                   <Pagination
