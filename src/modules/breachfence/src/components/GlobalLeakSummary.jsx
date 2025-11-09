@@ -171,19 +171,88 @@ function GlobalLeakSummary({ onError }) {
   }
 
   return (
-    <Card className="h-[32vh] flex flex-col rounded-lg shadow p-6 bg-white">
-      <CardHeader className="flex items-center justify-between p-0 mb-4">
-        <div className="flex w-full items-center justify-between">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <CardTitle className="text-md font-semibold">
-                Critical Leak Summary
-              </CardTitle>
-              <InfoTooltip text="Quick view of your organisation's most urgent and critical data leaks." />
-            </div>
-            <div className="text-sm text-gray-500">{getDateRange()}</div>
-          </div>
+    // <Card className="h-[32vh] flex flex-col rounded-lg shadow p-6 bg-white">
+    //   <CardHeader className="flex items-center justify-between p-0 mb-4">
+    //     <div className="flex w-full items-center justify-between">
+    //       <div className="flex flex-col gap-1">
+    //         <div className="flex items-center gap-2">
+    //           <CardTitle className="text-md font-semibold">
+    //             Critical Leak Summary
+    //           </CardTitle>
+    //           <InfoTooltip text="Quick view of your organisation's most urgent and critical data leaks." />
+    //         </div>
+    //         <div className="text-sm text-gray-500">{getDateRange()}</div>
+    //       </div>
 
+    //       <PeriodDropdown
+    //         isOpen={dropdownOpen}
+    //         selectedPeriod={selectedSummarySort}
+    //         onToggle={() => setDropdownOpen((v) => !v)}
+    //         onSelect={handlePeriodSelect}
+    //         onClose={() => setDropdownOpen(false)}
+    //       />
+    //     </div>
+    //   </CardHeader>
+
+    //   <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
+    //     <div className="flex items-baseline justify-between mb-4">
+    //       <div className="text-4xl font-bold">
+    //         {summaryData?.totalLeakedRecords?.toLocaleString() ?? "0"}
+    //       </div>
+    //       <div className="text-sm text-gray-500">Total Leaked Records</div>
+    //     </div>
+
+    //     <div className="flex flex-row mb-4 w-full">
+    //       {["critical", "high", "medium", "low"].map((lvl) => (
+    //         <div key={lvl} className="flex flex-col items-center w-full">
+    //           <span className="text-xs capitalize text-gray-600">{lvl}</span>
+    //           <span
+    //             className="mt-1 px-3 py-1 rounded-full text-sm font-medium flex items-center justify-center transition-all duration-300"
+    //             style={{
+    //               width: `${calculateWidth(
+    //                 summaryData?.severityCounts?.[lvl] ?? 0
+    //               )}%`,
+    //               height: "33px",
+    //               background: getSeverityColor(lvl),
+    //               color: lvl === "critical" ? "white" : "black",
+    //             }}
+    //           >
+    //             {summaryData?.severityCounts?.[lvl] ?? 0}
+    //           </span>
+    //         </div>
+    //       ))}
+    //     </div>
+
+    //     {/* <div className="flex-1 overflow-y-auto space-y-2 text-sm">
+    //       {summaryData?.urgentLeaks?.length ? (
+    //         summaryData.urgentLeaks.map((leak, i) => (
+    //           <div key={i} className="flex items-start gap-2">
+    //             <AlertCircle
+    //               className="w-4 h-4 mt-0.5 flex-shrink-0"
+    //               style={{ color: getSeverityColor(leak.severity) }}
+    //             />
+    //             <span>{leak.message}</span>
+    //           </div>
+    //         ))
+    //       ) : (
+    //         <div className="text-gray-500">No leaks summary found.</div>
+    //       )}
+    //     </div> */}
+    //   </CardContent>
+    // </Card>
+    <Card className="h-auto md:h-[34vh] flex flex-col rounded-lg shadow p-4 md:p-6 bg-white">
+      <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between p-0 mb-4 gap-2">
+        <div className="flex flex-col w-full">
+          <div className="flex items-center gap-2 flex-wrap">
+            <CardTitle className="text-sm md:text-md font-semibold">
+              Critical Leak Summary
+            </CardTitle>
+            <InfoTooltip text="Quick view of your organisation's most urgent and critical data leaks." />
+          </div>
+          <div className="text-xs md:text-sm text-gray-500">{getDateRange()}</div>
+        </div>
+
+        <div className="mt-2 md:mt-0 w-full md:w-auto flex justify-end">
           <PeriodDropdown
             isOpen={dropdownOpen}
             selectedPeriod={selectedSummarySort}
@@ -195,24 +264,25 @@ function GlobalLeakSummary({ onError }) {
       </CardHeader>
 
       <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
-        <div className="flex items-baseline justify-between mb-4">
-          <div className="text-4xl font-bold">
+        <div className="flex flex-col sm:flex-row items-baseline justify-between mb-4">
+          <div className="text-3xl md:text-4xl font-bold">
             {summaryData?.totalLeakedRecords?.toLocaleString() ?? "0"}
           </div>
-          <div className="text-sm text-gray-500">Total Leaked Records</div>
+          <div className="text-xs md:text-sm text-gray-500">
+            Total Leaked Records
+          </div>
         </div>
 
-        <div className="flex flex-row mb-4 w-full">
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-0 mb-4 w-full">
           {["critical", "high", "medium", "low"].map((lvl) => (
             <div key={lvl} className="flex flex-col items-center w-full">
               <span className="text-xs capitalize text-gray-600">{lvl}</span>
               <span
-                className="mt-1 px-3 py-1 rounded-full text-sm font-medium flex items-center justify-center transition-all duration-300"
+                className="mt-1 px-2 md:px-3 py-1 rounded-full text-sm font-medium flex items-center justify-center transition-all duration-300 w-full sm:w-auto"
                 style={{
-                  width: `${calculateWidth(
+                  minWidth: `${calculateWidth(
                     summaryData?.severityCounts?.[lvl] ?? 0
-                  )}%`,
-                  height: "33px",
+                  )}px`,
                   background: getSeverityColor(lvl),
                   color: lvl === "critical" ? "white" : "black",
                 }}
@@ -222,24 +292,9 @@ function GlobalLeakSummary({ onError }) {
             </div>
           ))}
         </div>
-
-        {/* <div className="flex-1 overflow-y-auto space-y-2 text-sm">
-          {summaryData?.urgentLeaks?.length ? (
-            summaryData.urgentLeaks.map((leak, i) => (
-              <div key={i} className="flex items-start gap-2">
-                <AlertCircle
-                  className="w-4 h-4 mt-0.5 flex-shrink-0"
-                  style={{ color: getSeverityColor(leak.severity) }}
-                />
-                <span>{leak.message}</span>
-              </div>
-            ))
-          ) : (
-            <div className="text-gray-500">No leaks summary found.</div>
-          )}
-        </div> */}
       </CardContent>
     </Card>
+
   );
 }
 
