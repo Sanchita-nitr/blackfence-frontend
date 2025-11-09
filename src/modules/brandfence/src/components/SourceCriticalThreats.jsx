@@ -240,12 +240,12 @@ const SourceCriticalThreats = () => {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                             {column.render('Header')}
                             <span style={{ opacity: column.isSorted ? 1 : 0.4 }}>
-                              {column.isSorted
+                              {/* {column.isSorted
                                 ? column.isSortedDesc
                                   ? <ArrowDown size={12} />
                                   : <ArrowUp size={12} />
                                 : <ArrowUpDown size={12} />
-                              }
+                              } */}
                             </span>
                           </div>
                         </th>
