@@ -1,5 +1,5 @@
 import React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import FilterIcon from "../Assests/FilterIcon.svg";
 import SearchIcon from "../Assests/search.svg";
 import ReloadIcon from "../Assests/reloadIcon.svg";
@@ -25,6 +25,10 @@ export function DataLeaksHeader({
   const start = (page - 1) * itemsPerPage + 1;
   const end = Math.min(page * itemsPerPage, total);
 
+  const handleClearSearch = () => {
+    onSearchChange("");
+  };
+
   return (
     <div className="bg-white px-2 py-5">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
@@ -43,6 +47,15 @@ export function DataLeaksHeader({
             placeholder="Search by specific email, username, or employee ID"
             className="w-full text-sm text-[#6B6B6B] bg-transparent outline-none placeholder:text-[#9CA3AF] font-medium"
           />
+          {search && (
+            <button
+              onClick={handleClearSearch}
+              className="ml-2 mr-2 p-1 hover:bg-gray-200 rounded-full transition-colors"
+              title="Clear search"
+            >
+              <X className="w-4 h-4 text-[#6B6B6B]" />
+            </button>
+          )}
         </div>
       </div>
 

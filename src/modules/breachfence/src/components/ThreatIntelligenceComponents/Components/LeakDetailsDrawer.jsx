@@ -120,11 +120,11 @@ export function LeakDetailsDrawer({ leak, onClose }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-end z-50">
-      <div className="relative w-[687px] bg-white h-full overflow-y-auto shadow-2xl p-10 animate-slide-in rounded-l-2xl">
+      <div className="relative w-[45vw] bg-white h-full overflow-y-auto shadow-2xl p-10 animate-slide-in rounded-l-2xl">
         {/* === Left side close arrow === */}
         <button
           onClick={onClose}
-          className="absolute left-[-18px] top-1/2 transform -translate-y-1/2 bg-white border border-gray-200 rounded-full shadow-md p-2 hover:bg-gray-50"
+          className="absolute left-[-2px] top-1/2 transform -translate-y-1/2 bg-white border border-gray-200 rounded-full shadow-md p-2 hover:bg-gray-50"
           title="Close"
         >
           {/* Lighter gray text for the arrow */}

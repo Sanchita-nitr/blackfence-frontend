@@ -8,7 +8,7 @@ const BASE_URL = VITE_REACT_URL;
 
 const CriticalThreatSummary = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [selectedPeriod, setSelectedPeriod] = useState('last_month');
+  const [selectedLabel, setSelectedLabel] = useState('Last Month'); // UI label
   const [summary, setSummary] = useState({
     total_leaks: 0,
     CRITICAL: 0,
@@ -19,73 +19,102 @@ const CriticalThreatSummary = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const periodMap = {
-    'this_month': 'This Month',
-    'last_month': 'Last Month',
-    '7days': 'Last 7 Days',
-    '3months': 'Last 3 Months',
-    '12months': 'Last 12 Months',
+  // -----------------------------------------------------------------
+  // 1. Convert UI label → API key (reverse lookup inside dropdown)
+  // -----------------------------------------------------------------
+  const getPeriodKeyFromLabel = (label) => {
+    // The dropdown exports its internal options – we reuse them here.
+    // If you prefer to keep the list in one place, you can import it.
+    const labelToKey = {
+      'Today': 'today',
+      'This Week': 'this_week',
+      'Last Week': 'last_week',
+      'This Month': 'this_month',
+      'Last Month': 'last_month',
+      'This Year': 'this_year',
+      'Last Year': 'last_year',
+      'Till Date': 'till_date',
+    };
+    return labelToKey[label] || 'last_month';
   };
 
-  const getDateRange = (period) => {
+  // -----------------------------------------------------------------
+  // 2. Human-readable date range (still computed locally)
+  // -----------------------------------------------------------------
+  const getDateRange = (key) => {
     const now = new Date();
-    const options = { month: 'short', day: 'numeric' };
+    const fmt = (d) =>
+      d.toLocaleString('en-US', { month: 'short', day: 'numeric' });
+
     let start, end;
 
-    switch (period) {
-      case '7days':
-        end = new Date(now);
-        start = new Date(now);
-        start.setDate(now.getDate() - 6);
+    switch (key) {
+      case 'today':
+        start = end = now;
         break;
-
+      case 'this_week':
+        start = new Date(now);
+        start.setDate(now.getDate() - now.getDay());
+        end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        break;
+      case 'last_week':
+        end = new Date(now);
+        end.setDate(now.getDate() - now.getDay() - 1);
+        start = new Date(end);
+        start.setDate(end.getDate() - 6);
+        break;
       case 'this_month':
         start = new Date(now.getFullYear(), now.getMonth(), 1);
         end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
         break;
-
       case 'last_month':
         start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
         end = new Date(now.getFullYear(), now.getMonth(), 0);
         break;
-
-      case '3months':
-        end = new Date(now);
-        start = new Date(now);
-        start.setMonth(now.getMonth() - 2);
-        start.setDate(1);
+      case 'this_year':
+        start = new Date(now.getFullYear(), 0, 1);
+        end = new Date(now.getFullYear(), 11, 31);
         break;
-
-      case '12months':
-        end = new Date(now);
-        start = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate() + 1);
+      case 'last_year':
+        start = new Date(now.getFullYear() - 1, 0, 1);
+        end = new Date(now.getFullYear() - 1, 11, 31);
         break;
-
+      case 'till_date':
+        start = new Date(1970, 0, 1);
+        end = now;
+        break;
       default:
-        return 'Selected Period';
+        return selectedLabel;
     }
 
-    const format = (date) => {
-      const month = date.toLocaleString('en-US', { month: 'short' });
-      const day = date.getDate();
+    const format = (d) => {
+      const month = d.toLocaleString('en-US', { month: 'short' });
+      const day = d.getDate();
       return `${month} ${day}`;
     };
-
     return `${format(start)}–${format(end)}`;
   };
 
-  const fetchSummary = async (period) => {
+  // -----------------------------------------------------------------
+  // 3. API call – uses the key derived from the label
+  // -----------------------------------------------------------------
+  const fetchSummary = async (label) => {
+    const periodKey = getPeriodKeyFromLabel(label);
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`${BASE_URL}brandfence/v1/dashboard/get-critical-threats-summary`, {
-        method: 'POST',
-        headers: {
-          'accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ sort: period }),
-      });
+      const response = await fetch(
+        `${BASE_URL}brandfence/v1/dashboard/get-critical-threats-summary`,
+        {
+          method: 'POST',
+          headers: {
+            accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ sort: periodKey }),
+        }
+      );
 
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const result = await response.json();
@@ -103,10 +132,16 @@ const CriticalThreatSummary = () => {
     }
   };
 
+  // -----------------------------------------------------------------
+  // 4. Fetch on label change
+  // -----------------------------------------------------------------
   useEffect(() => {
-    fetchSummary(selectedPeriod);
-  }, [selectedPeriod]);
+    fetchSummary(selectedLabel);
+  }, [selectedLabel]);
 
+  // -----------------------------------------------------------------
+  // 5. UI helpers
+  // -----------------------------------------------------------------
   const threats = [
     { label: 'Critical', count: summary.CRITICAL, color: 'bg-red-400', textColor: 'text-white' },
     { label: 'High', count: summary.HIGH, color: 'bg-orange-400', textColor: 'text-white' },
@@ -115,40 +150,39 @@ const CriticalThreatSummary = () => {
   ];
 
   const total = summary.total_leaks;
-  const dateRange = getDateRange(selectedPeriod);
+  const dateRange = getDateRange(getPeriodKeyFromLabel(selectedLabel));
 
-  const formatCount = (count) => {
-    return count > 0 ? count.toLocaleString() : <span className="text-gray-400">No Data</span>;
-  };
+  const formatCount = (c) => (c > 0 ? c.toLocaleString() : <span className="text-gray-400">No Data</span>);
 
+  // -----------------------------------------------------------------
+  // 6. Render
+  // -----------------------------------------------------------------
   return (
     <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-[400px] mt-10">
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center gap-2">
           <div>
-          <h2 className="text-base font-semibold text-gray-900">Threat Severity Summary
-            <span className='ml-4'><InfoTooltip text="Summary of threats by severity level for the selected period." /></span>
-          </h2>
-           <p className="text-sm text-gray-500">{dateRange}</p>
-
+            <h2 className="text-base font-semibold text-gray-900">
+              Threat Severity Summary
+              <span className="ml-4">
+                <InfoTooltip text="Summary of threats by severity level for the selected period." />
+              </span>
+            </h2>
+            <p className="text-sm text-gray-500">{dateRange}</p>
           </div>
-          {/* <InfoTooltip text="Summary of threats by severity level for the selected period." /> */}
         </div>
-        
 
         <PeriodDropdown
           isOpen={dropdownOpen}
-          selectedPeriod={periodMap[selectedPeriod] || 'This Month'}
-          onToggle={() => setDropdownOpen(prev => !prev)}
-          onSelect={(periodLabel) => {
-            const key = Object.keys(periodMap).find(k => periodMap[k] === periodLabel);
-            if (key) setSelectedPeriod(key);
+          selectedPeriod={selectedLabel}
+          onToggle={() => setDropdownOpen((o) => !o)}
+          onSelect={(label) => {
+            setSelectedLabel(label);
             setDropdownOpen(false);
           }}
           onClose={() => setDropdownOpen(false)}
         />
       </div>
-     
 
       {error && <p className="text-xs text-red-600 mb-3">Error: {error}</p>}
 
@@ -158,30 +192,24 @@ const CriticalThreatSummary = () => {
         </div>
       ) : (
         <>
-          {/* Dynamic Date Range */}
-          {/* <p className="text-sm text-gray-500">{dateRange}</p> */}
-
-          {/* Total Count + Label in One Line */}
           <div className="mb-4">
             <p className="text-4xl font-bold text-gray-900 inline">
               {total > 0 ? total.toLocaleString() : '0'}
             </p>
-            <span className="text-sm text-gray-600 ml-2">
-              Total Threat records
-            </span>
+            <span className="text-sm text-gray-600 ml-2">Total Threat records</span>
           </div>
 
           <div className="flex gap-4 mb-4">
-            {threats.map((threat, index) => (
-              <div key={index} className="flex-1 flex flex-col items-center">
-                <p className="text-xs text-gray-700 font-medium mb-2">{threat.label}</p>
+            {threats.map((t, i) => (
+              <div key={i} className="flex-1 flex flex-col items-center">
+                <p className="text-xs text-gray-700 font-medium mb-2">{t.label}</p>
                 <div
                   className={`w-full rounded-lg px-3 py-1.5 text-center transition-colors ${
-                    threat.count > 0 ? threat.color : 'bg-gray-200'
+                    t.count > 0 ? t.color : 'bg-gray-200'
                   }`}
                 >
-                  <p className={`text-sm font-bold ${threat.count > 0 ? threat.textColor : 'text-gray-500'}`}>
-                    {formatCount(threat.count)}
+                  <p className={`text-sm font-bold ${t.count > 0 ? t.textColor : 'text-gray-500'}`}>
+                    {formatCount(t.count)}
                   </p>
                 </div>
               </div>

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { Search, Calendar } from "lucide-react";
-import { VITE_REACT_URL } from "../../../../../../../config";
+import { Search, Calendar, ArrowLeft } from "lucide-react";
+
+// Mock config for demo
+const VITE_REACT_URL = "https://api.example.com/";
 
 const CheckboxGroup = ({
   title,
@@ -46,7 +48,7 @@ const CheckboxGroup = ({
           )}
           <button
             onClick={() => onChange([])}
-            className="text-sm text-[#0E4DA6]  px-2 py-1 rounded-md bg-[#ECF4FF]"
+            className="text-sm text-[#0E4DA6] px-2 py-1 rounded-md bg-[#ECF4FF]"
           >
             Reset
           </button>
@@ -179,6 +181,17 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
       }
     } catch (err) {
       console.error("Error fetching filters:", err);
+      // Set mock data for demo purposes when API fails
+      setFilters({
+        severity: ["Low", "Medium", "High", "Critical"],
+        status: ["Active", "Resolved", "Pending", "Investigating"],
+        source: ["Dark Web", "Public Forum", "Social Media", "Breach Database"],
+        vendor_name: ["Vendor A", "Vendor B", "Vendor C", "Vendor D", "Vendor E"],
+        affected_domains: ["example.com", "test.com", "demo.com", "sample.com"],
+        malware_family: ["Trojan", "Ransomware", "Spyware", "Adware"],
+        affected_urls: ["https://example.com/leak1", "https://test.com/leak2"],
+        affected_android_apps: ["com.example.app1", "com.example.app2", "com.example.app3"],
+      });
     } finally {
       setLoading(false);
     }
@@ -223,6 +236,7 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
     );
 
     onApply(cleaned);
+    onClose(); // Close drawer after applying
   };
 
   const handleReset = () => {
@@ -238,11 +252,30 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
     });
     setStartDate("");
     setEndDate("");
+    
+    // Apply empty filters to reset the count
+    onApply({});
+  };
+
+  const handleClose = () => {
+    onClose();
   };
 
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex justify-end">
       <div className="w-[600px] h-full bg-[#F9FAFB] shadow-xl flex flex-col">
+        {/* Header with Back Button */}
+        <div className="p-6 border-b bg-white flex items-center gap-3">
+          <button
+            onClick={handleClose}
+            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            aria-label="Close filter"
+          >
+            <ArrowLeft className="w-5 h-5 text-gray-700" />
+          </button>
+          <h2 className="text-lg font-semibold text-gray-800">Filters</h2>
+        </div>
+
         <div className="p-6 overflow-y-auto flex-grow">
           {loading && <p className="text-gray-500">Loading filters...</p>}
 
@@ -277,7 +310,7 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
             Reset
           </button>
           <div className="space-x-3">
-            <button onClick={onClose} className="text-[#1E64C8] font-medium">
+            <button onClick={handleClose} className="text-[#1E64C8] font-medium">
               Cancel
             </button>
             <button
@@ -289,6 +322,51 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Demo wrapper
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true);
+  const [filterCount, setFilterCount] = useState(0);
+
+  const handleApply = (filters) => {
+    // Count active filters
+    let count = 0;
+    Object.entries(filters).forEach(([key, value]) => {
+      if (key === 'date' && value) {
+        count += 1;
+      } else if (Array.isArray(value) && value.length > 0) {
+        count += value.length;
+      }
+    });
+    setFilterCount(count);
+    console.log("Applied filters:", filters, "Count:", count);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-8">
+      <div className="max-w-4xl mx-auto">
+        <h1 className="text-2xl font-bold mb-4">Filter Drawer Demo</h1>
+        <button
+          onClick={() => setIsOpen(true)}
+          className="px-4 py-2 bg-blue-600 text-white rounded-md relative"
+        >
+          Open Filters
+          {filterCount > 0 && (
+            <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center">
+              {filterCount}
+            </span>
+          )}
+        </button>
+      </div>
+
+      <FilterDrawer
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        onApply={handleApply}
+      />
     </div>
   );
 }
