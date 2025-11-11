@@ -95,9 +95,20 @@ export default function ThreatIntelligence() {
     }
   };
 
-  const activeFilterCount = Object.keys(filters).filter(
-    (key) => filters[key] && filters[key].length > 0
-  ).length;
+  // Handle filter reset when switching tabs
+  const handleFilterReset = () => {
+    setFilters({});
+    setPage(1);
+  };
+
+  // Calculate active filter count
+  const activeFilterCount = Object.keys(filters).filter((key) => {
+    const value = filters[key];
+    if (key === "date" && value) {
+      return true;
+    }
+    return Array.isArray(value) && value.length > 0;
+  }).length;
 
   return (
     <div className="min-h-[80vh] bg-gray-50">
@@ -109,7 +120,10 @@ export default function ThreatIntelligence() {
             total={total}
             itemsPerPage={itemsPerPage}
             onPageChange={setPage}
-            onRefresh={() => fetchLeaks(page, search, userType, filters)}
+            onRefresh={() => {
+              setPage(1);
+              fetchLeaks(1, search, userType, filters);
+            }}
             onFilterClick={() => setFilterDrawerOpen(true)}
             search={search}
             onSearchChange={setSearch}
@@ -122,7 +136,11 @@ export default function ThreatIntelligence() {
             activeFilterCount={activeFilterCount}
           />
 
-          <DataLeaksToolbar activeType={userType} onTypeChange={setUserType} />
+          <DataLeaksToolbar
+            activeType={userType}
+            onTypeChange={setUserType}
+            onFilterReset={handleFilterReset}
+          />
 
           <DataLeaksTable
             leaks={leaks}

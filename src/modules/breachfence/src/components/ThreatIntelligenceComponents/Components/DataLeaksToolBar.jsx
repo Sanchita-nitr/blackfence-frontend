@@ -3,7 +3,7 @@ import UserRectangleIcon from "../Assests/UserRectangle.svg";
 import VectorIcon from "../Assests/Vector.svg";
 import Storefront from "../Assests/Storefront.svg";
 
-export function DataLeaksToolbar({ activeType, onTypeChange }) {
+export function DataLeaksToolbar({ activeType, onTypeChange, onFilterReset }) {
   const tabs = [
     { label: "Employees", type: "EMPLOYEE", icon: UserRectangleIcon },
     { label: "Customers", type: "CUSTOMER", icon: VectorIcon },
@@ -21,15 +21,22 @@ export function DataLeaksToolbar({ activeType, onTypeChange }) {
   const grayFilter =
     "invert(46%) sepia(0%) saturate(0%) hue-rotate(153deg) brightness(92%) contrast(88%)"; // #6B6B6B
 
+  const handleTabChange = (type) => {
+    setActive(type);
+    onTypeChange(type);
+    
+    // Reset filters when switching tabs
+    if (onFilterReset) {
+      onFilterReset();
+    }
+  };
+
   return (
     <div className="flex gap-4 mb-4">
       {tabs.map((tab) => (
         <button
           key={tab.label}
-          onClick={() => {
-            setActive(tab.type);
-            onTypeChange(tab.type);
-          }}
+          onClick={() => handleTabChange(tab.type)}
           className={`relative flex items-center gap-2 py-2 px-3 border-b-2 text-sm font-medium transition-all duration-200 ${
             active === tab.type
               ? "border-[#1E64C8] text-[#1E64C8]"
