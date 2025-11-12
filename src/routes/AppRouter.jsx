@@ -4,8 +4,10 @@ import LoadingSpinner from '../core/components/Loader';
 import Login from '../pages/Login/Login';
 import ProtectedRoute from './ProtectedRoute';
 import Navbar from '../core/components/Navbar';
-import Botfence from '../modules/botfence/src/App';
 
+// Import from the root index files (not from src/App.jsx)
+const Botfence = lazy(() => import('../modules/botfence'));
+const Perimeterfence = lazy(() => import('../modules/perimeterfence'));
 const Breachfence = lazy(() => import('../modules/breachfence'));
 const Brandfence = lazy(() => import('../modules/brandfence'));
 
@@ -62,6 +64,14 @@ export default function AppRouter() {
 						element={
 							<ProtectedRoute>
 								<Botfence />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path='/perimeterfence/*'
+						element={
+							<ProtectedRoute>
+								<Perimeterfence />
 							</ProtectedRoute>
 						}
 					/>
