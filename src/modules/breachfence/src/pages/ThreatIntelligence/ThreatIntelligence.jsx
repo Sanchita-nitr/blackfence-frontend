@@ -30,7 +30,7 @@ export default function ThreatIntelligence() {
   ) => {
     setLoading(true);
     try {
-      const response = await fetch(`${BASE_URL}breachfence/api/v1/getleaks`, {
+      const response = await fetch(`${BASE_URL}breachfence/api/v1/data-leaks/getleaks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -65,7 +65,7 @@ export default function ThreatIntelligence() {
   const handleExportSelected = async () => {
     if (selectedIds.length === 0) return;
     try {
-      const response = await fetch(`${BASE_URL}breachfence/api/v1/dashboard/get-export-data`, {
+      const response = await fetch(`${BASE_URL}breachfence/api/v1/data-leaks/get-export-data`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ids: selectedIds }),
