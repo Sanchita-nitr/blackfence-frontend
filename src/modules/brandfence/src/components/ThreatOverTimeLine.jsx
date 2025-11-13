@@ -281,7 +281,7 @@ const ThreatDashboard = () => {
       setErrorAction(null);
       try {
         const payload = getPayload(rightFilter);
-        const response = await fetch(`${BASE_URL}brandfence/v1/dashboard/get-action-status`, {
+        const response = await fetch(`${BASE_URL}brandfence/api/v1/dashboard/get-action-status`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ sort: payload.sort }), // Only send sort field

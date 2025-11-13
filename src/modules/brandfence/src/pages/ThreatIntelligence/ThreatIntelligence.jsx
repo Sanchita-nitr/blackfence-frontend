@@ -144,7 +144,7 @@ export default function ThreatIntelligenceLayout() {
             selectedProfileIndex={selectedProfileIndex}
             // new prop for selected threat id and base url for API
             selectedThreatId={selectedThreatId}
-            selectedThreatApiUrl={`${VITE_REACT_URL}brandfence/api/v1/get-selected-threat`}
+            selectedThreatApiUrl={`${VITE_REACT_URL}brandfence/api/v1/threats-data/get-selected-threat`}
           />
         </div>
       </div>
@@ -152,7 +152,7 @@ export default function ThreatIntelligenceLayout() {
       <FilterModal
         isOpen={isFilterModalOpen}
         onClose={() => setIsFilterModalOpen(false)}
-        apiUrl={`${VITE_REACT_URL}brandfence/api/v1/dashboard/get-threats-filters`}
+        apiUrl={`${VITE_REACT_URL}brandfence/api/v1/threats-data/get-threats-filters`}
         initialSelected={filters}
         onApply={(selectedFilters) => {
           setFilters((prev) => ({ ...prev, ...selectedFilters }));
