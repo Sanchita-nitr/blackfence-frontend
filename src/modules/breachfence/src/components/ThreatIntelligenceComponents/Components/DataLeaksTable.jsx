@@ -21,7 +21,7 @@ export function DataLeaksTable({
 
   const handleDownload = async (id) => {
     try {
-      const response = await fetch(`${BASE_URL}v1/data-leaks/get-export-data`, {
+      const response = await fetch(`${BASE_URL}breachfence/api/v1/get-export-data`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ids: [id] }),

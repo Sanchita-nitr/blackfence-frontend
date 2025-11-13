@@ -4,7 +4,7 @@ import { VITE_REACT_URL } from "../../../../../../config";
 export default function FilterModal({
   isOpen,
   onClose,
-  apiUrl = VITE_REACT_URL + "brandfence/v1/threats-data/get-threats-filters",
+  apiUrl = VITE_REACT_URL + "brandfence/api/v1/threats-data/get-threats-filters",
   initialSelected = {},
   onApply,
 }) {

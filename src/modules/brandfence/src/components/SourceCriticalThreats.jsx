@@ -72,7 +72,7 @@ const SourceCriticalThreats = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`${BASE_URL}brandfence/v1/dashboard/get-recent-threads`, {
+      const response = await fetch(`${BASE_URL}brandfence/api/v1/dashboard/get-recent-threads`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' }
       });

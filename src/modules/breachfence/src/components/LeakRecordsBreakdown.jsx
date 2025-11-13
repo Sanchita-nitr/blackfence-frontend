@@ -36,7 +36,7 @@ function LeakedRecordsBreakdown({ onError }) {
       setLoading(true);
       if (onError) onError(null);
 
-      const res = await fetch(`${BASE_URL}v1/dashboard/get-leaks-breakdown`, {
+      const res = await fetch(`${BASE_URL}breachfence/api/v1/dashboard/get-leaks-breakdown`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sort }),

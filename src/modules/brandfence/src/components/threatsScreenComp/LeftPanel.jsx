@@ -17,8 +17,8 @@ import leftMoveIcon from "../../assets/leftMove.svg";
 import rightMoveIcon from "../../assets/rightMove.svg";
 import ExportModal from "../../components/threatsScreenComp/ExportModal";
 
-const DEFAULT_API_URL = `${VITE_REACT_URL}brandfence/v1/threats-data/getthreats`;
-const UPDATE_BOOKMARK_API = `${VITE_REACT_URL}brandfence/v1/threats-data/update-threats`;
+const DEFAULT_API_URL = `${VITE_REACT_URL}brandfence/api/v1/threats-data/getthreats`;
+const UPDATE_BOOKMARK_API = `${VITE_REACT_URL}brandfence/api/v1/threats-data/update-threats`;
 
 function mapSeverityToLevel(sev) {
   if (!sev) return "low";

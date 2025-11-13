@@ -28,7 +28,7 @@ export default function RightPanel({
   selectedProfileData,
   selectedProfileIndex,
   selectedThreatId,
-  selectedThreatApiUrl = `${VITE_REACT_URL}brandfence/v1/threats-data/get-selected-threat`,
+  selectedThreatApiUrl = `${VITE_REACT_URL}brandfence/api/v1/threats-data/get-selected-threat`,
 }) {
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(false);

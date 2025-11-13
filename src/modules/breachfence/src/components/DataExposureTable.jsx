@@ -19,7 +19,7 @@ function DataExposureTable({ onError }) {
       if (onError) onError(null);
 
       const response = await axios.get(
-        `${BASE_URL}v1/dashboard/get-data-exposure`,
+        `${BASE_URL}breachfence/api/v1/dashboard/get-data-exposure`,
         {}
       );
 
