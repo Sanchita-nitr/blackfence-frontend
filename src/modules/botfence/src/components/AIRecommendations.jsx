@@ -1,4 +1,5 @@
 import { Sparkles } from 'lucide-react';
+import InfoTooltip from '../../../../core/components/InfoTip';
 
 function AIRecommendations() {
 	const recommendations = [
@@ -12,15 +13,16 @@ function AIRecommendations() {
 	];
 
 	return (
-		<div className='p-6 bg-white rounded-lg shadow-sm font-inter '>
-			<div className='flex items-center gap-2 mb-4'>
+		<div className='font-inter '>
+			<div className='flex items-center'>
 				<Sparkles className='w-4 h-4 text-purple-600' />
-				<h2 className='text-sm font-semibold text-purple-600'>
+				<h2 className='text-sm font-semibold text-purple-600 flex items-center gap-2'>
 					AI Recommendations
+					<InfoTooltip text="Top URLs targeted by bot traffic" />
 				</h2>
 			</div>
 
-			<div className='space-y-3 max-h-[25rem] overflow-y-auto'>
+			<div className='space-y-3 max-h-[25rem] overflow-y-auto py-4'>
 				{recommendations.map((rec, index) => (
 					<div
 						key={index}

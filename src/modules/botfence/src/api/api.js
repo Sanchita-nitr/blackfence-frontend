@@ -57,6 +57,7 @@ export const getGeoDistribution = async () => {
   }
 };
 
+
 //Fetch Most Affected Routes
 export const getMostAffectedRoutes = async () =>{
   try{
@@ -70,10 +71,65 @@ export const getMostAffectedRoutes = async () =>{
 // Fetch Bot Activity Trend
 export const getBotActivityTrend = async () => {
   try {
-    const response = await axios.get(`${BASE_URL}/api/v1/dashboard/get_Bot_Activity_trend`);
+    const response = await axios.get(`${BASE_URL}/api/v1/dashboard/activity-trend`);
     return response.data;
   } catch (error) {
     console.error('Error fetching Bot Activity Trend:', error);
+    throw error;
+  }
+};
+
+export const getTopAffectedUrls = async (period = 'this_year') => {
+  try {
+    const response = await axios.get(`${BASE_URL}/api/v1/dashboard/critical-paths/top?period=${period}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching Critical Application Paths:', error);
+    throw error;
+  }
+};
+
+// Export Top Blocked IPs as CSV
+export const exportTopBlockedIps = async (filters = {}) => {
+  try {
+    const params = new URLSearchParams(filters).toString();
+
+    const response = await axios.get(
+      `${BASE_URL}/api/v1/SessionAndBehaviorAnalysis/export-top-blocked-ips?${params}`,
+      {
+        responseType: 'blob', // Important! tells axios to expect binary data
+      }
+    );
+
+    // Create a downloadable link for the CSV
+    const blob = new Blob([response.data], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'top_blocked_ips_export.csv');
+    document.body.appendChild(link);
+    link.click();
+
+    // Clean up
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error('Error exporting Top Blocked IPs:', error);
+    throw error;
+  }
+};
+
+// Search Blocked IPs
+export const searchBlockedIps = async (params = {}) => {
+  try {
+    const queryParams = new URLSearchParams(params).toString();
+    const response = await axios.get(
+      `${BASE_URL}/api/v1/SessionAndBehaviorAnalysis/search-blocked-ip?${queryParams}`
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error searching blocked IPs:', error);
     throw error;
   }
 };

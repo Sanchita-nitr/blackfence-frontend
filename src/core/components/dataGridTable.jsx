@@ -1,10 +1,6 @@
 import React, { useState, useMemo } from 'react';
 
-function IndeterminateCheckbox({
-  indeterminate,
-  className = '',
-  ...rest
-}) {
+function IndeterminateCheckbox({ indeterminate, className = '', ...rest }) {
   const ref = React.useRef(null);
 
   React.useEffect(() => {
@@ -15,9 +11,9 @@ function IndeterminateCheckbox({
 
   return (
     <input
-      type='checkbox'
+      type="checkbox"
       ref={ref}
-      className={`${className} cursor-pointer w-4 h-4 px-2`}
+      className={`${className} cursor-pointer w-4 h-4`}
       {...rest}
     />
   );
@@ -26,189 +22,170 @@ function IndeterminateCheckbox({
 function SortArrow({ direction }) {
   return (
     <svg
-      width='18'
-      height='18'
-      viewBox='0 0 18 18'
-      fill='none'
-      xmlns='http://www.w3.org/2000/svg'
+      width="18"
+      height="18"
+      viewBox="0 0 18 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
       style={{
         verticalAlign: 'middle',
         marginLeft: 4,
       }}
     >
       <path
-        d='M8.27279 11.9775C8.32509 12.0297 8.36658 12.0918 8.39489 12.16C8.4232 12.2283 8.43777 12.3015 8.43777 12.3754C8.43777 12.4494 8.4232 12.5226 8.39489 12.5908C8.36658 12.6591 8.32509 12.7212 8.27279 12.7734L6.02279 15.0234C5.97055 15.0757 5.90851 15.1172 5.84023 15.1455C5.77194 15.1738 5.69875 15.1884 5.62482 15.1884C5.5509 15.1884 5.47771 15.1738 5.40942 15.1455C5.34113 15.1172 5.2791 15.0757 5.22686 15.0234L2.97686 12.7734C2.92459 12.7211 2.88314 12.6591 2.85485 12.5908C2.82657 12.5225 2.81201 12.4494 2.81201 12.3754C2.81201 12.3015 2.82657 12.2283 2.85485 12.1601C2.88314 12.0918 2.92459 12.0297 2.97686 11.9775C3.0824 11.8719 3.22556 11.8126 3.37482 11.8126C3.44873 11.8126 3.52192 11.8272 3.5902 11.8555C3.65849 11.8838 3.72053 11.9252 3.77279 11.9775L5.06232 13.2677V3.37544C5.06232 3.22626 5.12159 3.08318 5.22708 2.9777C5.33257 2.87221 5.47564 2.81294 5.62482 2.81294C5.77401 2.81294 5.91708 2.87221 6.02257 2.9777C6.12806 3.08318 6.18732 3.22626 6.18732 3.37544V13.2677L7.47686 11.9775C7.5291 11.9252 7.59113 11.8837 7.65942 11.8554C7.72771 11.8271 7.8009 11.8125 7.87482 11.8125C7.94875 11.8125 8.02194 11.8271 8.09023 11.8554C8.15851 11.8837 8.22055 11.9252 8.27279 11.9775ZM15.0228 5.22747L12.7728 2.97747C12.7206 2.92517 12.6585 2.88369 12.5902 2.85538C12.5219 2.82707 12.4487 2.8125 12.3748 2.8125C12.3009 2.8125 12.2277 2.82707 12.1594 2.85538C12.0911 2.88369 12.0291 2.92517 11.9769 2.97747L9.72686 5.22747C9.62131 5.33302 9.56201 5.47618 9.56201 5.62544C9.56201 5.77471 9.62131 5.91786 9.72686 6.02341C9.8324 6.12896 9.97556 6.18826 10.1248 6.18826C10.2741 6.18826 10.4172 6.12896 10.5228 6.02341L11.8123 4.73318V14.6254C11.8123 14.7746 11.8716 14.9177 11.9771 15.0232C12.0826 15.1287 12.2256 15.1879 12.3748 15.1879C12.524 15.1879 12.6671 15.1287 12.7726 15.0232C12.8781 14.9177 12.9373 14.7746 12.9373 14.6254V4.73318L14.2269 6.02341C14.3324 6.12896 14.4756 6.18826 14.6248 6.18826C14.7741 6.18826 14.9172 6.12896 15.0228 6.02341C15.1283 5.91786 15.1876 5.77471 15.1876 5.62544C15.1876 5.47618 15.1283 5.33302 15.0228 5.22747Z'
-        fill='#6B6B6B'
+        d="M8.27279 11.9775C8.32509 12.0297 8.36658 12.0918 8.39489 12.16C8.4232 12.2283 8.43777 12.3015 8.43777 12.3754C8.43777 12.4494 8.4232 12.5226 8.39489 12.5908C8.36658 12.6591 8.32509 12.7212 8.27279 12.7734L6.02279 15.0234C5.97055 15.0757 5.90851 15.1172 5.84023 15.1455C5.77194 15.1738 5.69875 15.1884 5.62482 15.1884C5.5509 15.1884 5.47771 15.1738 5.40942 15.1455C5.34113 15.1172 5.2791 15.0757 5.22686 15.0234L2.97686 12.7734C2.92459 12.7211 2.88314 12.6591 2.85485 12.5908C2.82657 12.5225 2.81201 12.4494 2.81201 12.3754C2.81201 12.3015 2.82657 12.2283 2.85485 12.1601C2.88314 12.0918 2.92459 12.0297 2.97686 11.9775C3.0824 11.8719 3.22556 11.8126 3.37482 11.8126C3.44873 11.8126 3.52192 11.8272 3.5902 11.8555C3.65849 11.8838 3.72053 11.9252 3.77279 11.9775L5.06232 13.2677V3.37544C5.06232 3.22626 5.12159 3.08318 5.22708 2.9777C5.33257 2.87221 5.47564 2.81294 5.62482 2.81294C5.77401 2.81294 5.91708 2.87221 6.02257 2.9777C6.12806 3.08318 6.18732 3.22626 6.18732 3.37544V13.2677L7.47686 11.9775C7.5291 11.9252 7.59113 11.8837 7.65942 11.8554C7.72771 11.8271 7.8009 11.8125 7.87482 11.8125C7.94875 11.8125 8.02194 11.8271 8.09023 11.8554C8.15851 11.8837 8.22055 11.9252 8.27279 11.9775ZM15.0228 5.22747L12.7728 2.97747C12.7206 2.92517 12.6585 2.88369 12.5902 2.85538C12.5219 2.82707 12.4487 2.8125 12.3748 2.8125C12.3009 2.8125 12.2277 2.82707 12.1594 2.85538C12.0911 2.88369 12.0291 2.92517 11.9769 2.97747L9.72686 5.22747C9.62131 5.33302 9.56201 5.47618 9.56201 5.62544C9.56201 5.77471 9.62131 5.91786 9.72686 6.02341C9.8324 6.12896 9.97556 6.18826 10.1248 6.18826C10.2741 6.18826 10.4172 6.12896 10.5228 6.02341L11.8123 4.73318V14.6254C11.8123 14.7746 11.8716 14.9177 11.9771 15.0232C12.0826 15.1287 12.2256 15.1879 12.3748 15.1879C12.524 15.1879 12.6671 15.1287 12.7726 15.0232C12.8781 14.9177 12.9373 14.7746 12.9373 14.6254V4.73318L14.2269 6.02341C14.3324 6.12896 14.4756 6.18826 14.6248 6.18826C14.7741 6.18826 14.9172 6.12896 15.0228 6.02341C15.1283 5.91786 15.1876 5.77471 15.1876 5.62544C15.1876 5.47618 15.1283 5.33302 15.0228 5.22747Z"
+        fill={direction === 'asc' ? '#033884' : direction === 'desc' ? '#033884' : '#6B6B6B'}
         opacity={direction ? 1 : 0.5}
-      />
-      <path
-        d='M8.27279 11.9775C8.32509 12.0297 8.36658 12.0918 8.39489 12.16C8.4232 12.2283 8.43777 12.3015 8.43777 12.3754C8.43777 12.4494 8.4232 12.5226 8.39489 12.5908C8.36658 12.6591 8.32509 12.7212 8.27279 12.7734L6.02279 15.0234C5.97055 15.0757 5.90851 15.1172 5.84023 15.1455C5.77194 15.1738 5.69875 15.1884 5.62482 15.1884C5.5509 15.1884 5.47771 15.1738 5.40942 15.1455C5.34113 15.1172 5.2791 15.0757 5.22686 15.0234L2.97686 12.7734C2.92459 12.7211 2.88314 12.6591 2.85485 12.5908C2.82657 12.5225 2.81201 12.4494 2.81201 12.3754C2.81201 12.3015 2.82657 12.2283 2.85485 12.1601C2.88314 12.0918 2.92459 12.0297 2.97686 11.9775C3.0824 11.8719 3.22556 11.8126 3.37482 11.8126C3.44873 11.8126 3.52192 11.8272 3.5902 11.8555C3.65849 11.8838 3.72053 11.9252 3.77279 11.9775L5.06232 13.2677V3.37544C5.06232 3.22626 5.12159 3.08318 5.22708 2.9777C5.33257 2.87221 5.47564 2.81294 5.62482 2.81294C5.77401 2.81294 5.91708 2.87221 6.02257 2.9777C6.12806 3.08318 6.18732 3.22626 6.18732 3.37544V13.2677L7.47686 11.9775C7.5291 11.9252 7.59113 11.8837 7.65942 11.8554C7.72771 11.8271 7.8009 11.8125 7.87482 11.8125C7.94875 11.8125 8.02194 11.8271 8.09023 11.8554C8.15851 11.8837 8.22055 11.9252 8.27279 11.9775Z'
-        fill={direction === 'desc' ? '#033884' : '#6B6B6B'}
-        opacity={direction === 'desc' ? 1 : 0.5}
-      />
-      <path
-        d='M15.0228 5.22747L12.7728 2.97747C12.7206 2.92517 12.6585 2.88369 12.5902 2.85538C12.5219 2.82707 12.4487 2.8125 12.3748 2.8125C12.3009 2.8125 12.2277 2.82707 12.1594 2.85538C12.0911 2.88369 12.0291 2.92517 11.9769 2.97747L9.72686 5.22747C9.62131 5.33302 9.56201 5.47618 9.56201 5.62544C9.56201 5.77471 9.62131 5.91786 9.72686 6.02341C9.8324 6.12896 9.97556 6.18826 10.1248 6.18826C10.2741 6.18826 10.4172 6.12896 10.5228 6.02341L11.8123 4.73318V14.6254C11.8123 14.7746 11.8716 14.9177 11.9771 15.0232C12.0826 15.1287 12.2256 15.1879 12.3748 15.1879C12.524 15.1879 12.6671 15.1287 12.7726 15.0232C12.8781 14.9177 12.9373 14.7746 12.9373 14.6254V4.73318L14.2269 6.02341C14.3324 6.12896 14.4756 6.18826 14.6248 6.18826C14.7741 6.18826 14.9172 6.12896 15.0228 6.02341C15.1283 5.91786 15.1876 5.77471 15.1876 5.62544C15.1876 5.47618 15.1283 5.33302 15.0228 5.22747Z'
-        fill={direction === 'asc' ? '#033884' : '#6B6B6B'}
-        opacity={direction === 'asc' ? 1 : 0.5}
       />
     </svg>
   );
 }
 
-function DataGridTable({ 
-  data, 
-  columns, 
-  onRowClick, 
-  enableRowSelection = false, 
+function DataGridTable({
+  data,
+  columns,
+  onRowClick,
+  enableRowSelection = false,
   enableSorting = false,
-  onGetSelectedRow 
+  onGetSelectedRow,
 }) {
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
   const [selectedRows, setSelectedRows] = useState(new Set());
   const [selectAll, setSelectAll] = useState(false);
 
-  // Handle sorting
   const sortedData = useMemo(() => {
     if (!sortConfig.key || !enableSorting) return data;
-
     const sorted = [...data].sort((a, b) => {
       const aValue = a[sortConfig.key];
       const bValue = b[sortConfig.key];
-
-      if (aValue < bValue) {
-        return sortConfig.direction === 'asc' ? -1 : 1;
-      }
-      if (aValue > bValue) {
-        return sortConfig.direction === 'asc' ? 1 : -1;
-      }
+      if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
+      if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
       return 0;
     });
-
     return sorted;
   }, [data, sortConfig, enableSorting]);
 
-  // Handle sort click
   const handleSort = (key) => {
     if (!enableSorting) return;
-
     let direction = 'asc';
-    if (sortConfig.key === key && sortConfig.direction === 'asc') {
-      direction = 'desc';
-    }
+    if (sortConfig.key === key && sortConfig.direction === 'asc') direction = 'desc';
     setSortConfig({ key, direction });
   };
 
-  // Handle row selection
   const handleRowSelect = (rowIndex, row) => {
     const newSelectedRows = new Set(selectedRows);
-    if (newSelectedRows.has(rowIndex)) {
-      newSelectedRows.delete(rowIndex);
-    } else {
-      newSelectedRows.add(rowIndex);
-    }
+    if (newSelectedRows.has(rowIndex)) newSelectedRows.delete(rowIndex);
+    else newSelectedRows.add(rowIndex);
     setSelectedRows(newSelectedRows);
-    
-    // Notify parent of selected rows
     if (onGetSelectedRow) {
       const selectedData = Array.from(newSelectedRows).map(index => sortedData[index]);
       onGetSelectedRow(selectedData);
     }
   };
 
-  // Handle select all
   const handleSelectAll = () => {
     if (selectAll) {
       setSelectedRows(new Set());
       setSelectAll(false);
       if (onGetSelectedRow) onGetSelectedRow([]);
     } else {
-      const allRowIndices = new Set(sortedData.map((_, index) => index));
+      const allRowIndices = new Set(sortedData.map((_, i) => i));
       setSelectedRows(allRowIndices);
       setSelectAll(true);
       if (onGetSelectedRow) onGetSelectedRow(sortedData);
     }
   };
 
-  // Check if all rows are selected
   const isAllSelected = selectedRows.size === sortedData.length && sortedData.length > 0;
   const isSomeSelected = selectedRows.size > 0 && selectedRows.size < sortedData.length;
 
   return (
-    <table className="w-full border-collapse border border-gray-200">
-      <thead className="bg-gray-50 border-b border-gray-200">
-        <tr>
-          {enableRowSelection && (
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              <IndeterminateCheckbox
-                checked={isAllSelected}
-                indeterminate={isSomeSelected}
-                onChange={handleSelectAll}
-              />
-            </th>
-          )}
-          {columns.map((col) => (
-            <th
-              key={col.accessorKey || col.header}
-              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer select-none"
-              onClick={() => enableSorting && handleSort(col.accessorKey)}
-            >
-              <div className="flex gap-1 items-center">
-                {col.header}
-                {enableSorting && (
-                  <SortArrow
-                    direction={
-                      sortConfig.key === col.accessorKey ? sortConfig.direction : false
-                    }
-                  />
-                )}
-              </div>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody className="bg-white divide-y divide-gray-200">
-        {sortedData.length === 0 ? (
-          <tr>
-            <td
-              colSpan={columns.length + (enableRowSelection ? 1 : 0)}
-              className="px-4 py-12 text-center text-gray-500"
-            >
-              No data available
-            </td>
-          </tr>
-        ) : (
-          sortedData.map((row, rowIndex) => (
-            <tr
-              key={rowIndex}
-              className={`hover:bg-gray-50 cursor-pointer transition-all duration-200 ${
-                selectedRows.has(rowIndex) ? 'bg-[#ECF4FF]' : ''
-              }`}
-              onClick={() => onRowClick?.(row)}
-            >
+    <div className="flex flex-col w-full">
+      <div
+        className="overflow-y-auto border border-gray-200 rounded-xl h-dvh"
+      >
+        <table className="w-full border-collapse">
+          <thead className="bg-gray-50 sticky top-0 z-10 border-b border-gray-200">
+            <tr>
               {enableRowSelection && (
-                <td 
-                  className="px-4 py-4"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRowSelect(rowIndex, row);
-                  }}
-                >
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   <IndeterminateCheckbox
-                    checked={selectedRows.has(rowIndex)}
-                    onChange={() => handleRowSelect(rowIndex, row)}
+                    checked={isAllSelected}
+                    indeterminate={isSomeSelected}
+                    onChange={handleSelectAll}
                   />
-                </td>
+                </th>
               )}
               {columns.map((col) => (
-                <td key={col.accessorKey || col.header} className="px-4 py-4">
-                  {row[col.accessorKey]}
-                </td>
+                <th
+                  key={col.accessorKey || col.header}
+                  className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider cursor-pointer select-none"
+                  onClick={() => enableSorting && handleSort(col.accessorKey)}
+                >
+                  <div className="flex gap-1 items-center">
+                    {col.header}
+                    {enableSorting && (
+                      <SortArrow
+                        direction={
+                          sortConfig.key === col.accessorKey
+                            ? sortConfig.direction
+                            : false
+                        }
+                      />
+                    )}
+                  </div>
+                </th>
               ))}
             </tr>
-          ))
-        )}
-      </tbody>
-    </table>
+          </thead>
+
+          <tbody className="bg-white divide-y divide-gray-200">
+            {sortedData.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={columns.length + (enableRowSelection ? 1 : 0)}
+                  className="px-4 py-12 text-center text-gray-500"
+                >
+                  No data available
+                </td>
+              </tr>
+            ) : (
+              sortedData.map((row, rowIndex) => (
+                <tr
+                  key={rowIndex}
+                  className={`transition-all duration-300 cursor-pointer hover:shadow-md hover:scale-[1.01] ${
+                    selectedRows.has(rowIndex) ? 'bg-[#ECF4FF]' : 'bg-white'
+                  }`}
+                  onClick={() => onRowClick?.(row)}
+                >
+                  {enableRowSelection && (
+                    <td
+                      className="px-4 py-3"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRowSelect(rowIndex, row);
+                      }}
+                    >
+                      <IndeterminateCheckbox
+                        checked={selectedRows.has(rowIndex)}
+                        onChange={() => handleRowSelect(rowIndex, row)}
+                      />
+                    </td>
+                  )}
+                  {columns.map((col) => (
+                    <td key={col.accessorKey || col.header} className="px-4 py-3">
+                      {col.cell
+                        ? col.cell({ getValue: () => row[col.accessorKey], row })
+                        : row[col.accessorKey]}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
 

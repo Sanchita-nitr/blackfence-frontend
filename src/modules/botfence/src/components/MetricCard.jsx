@@ -7,7 +7,7 @@ const MetricCard = ({ title, value, points }) => (
 			<div className="text-base text-[#656565] font-medium whitespace-nowrap">
 				{title}
 			</div>
-			<div className="text-2xl font-semibold whitespace-nowrap">
+			<div className="text-2xl font-semibold whitespace-nowrap py-4">
 				{value}
 			</div>
 		</div>

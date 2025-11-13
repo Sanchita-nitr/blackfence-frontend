@@ -1,86 +1,78 @@
 import { useState, useEffect } from 'react';
-import { getTopBlockedIps } from '../../api/api';
+import { getTopBlockedIps, searchBlockedIps } from '../../api/api';
 import DataGridTable from '../../../../../core/components/dataGridTable';
 import { topBlockedIPsColumns } from '../../utils/TableColumnDef';
 
-function TopBlockedIps() {
+function TopBlockedIps({ searchTerm = '' }) {
   const [data, setData] = useState([]);
+  const [initialData, setInitialData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const transformData = (items) =>
+    items.map((item) => ({
+      clientIP: item.ipAddress,
+      blockingType: item.duration,
+      blockingTime: item.datetime,
+      rulesTriggered: Array.isArray(item.eventDescription) ? item.eventDescription.join(', ') : item.eventDescription,
+      country: item.country,
+      asn: item.asn,
+      totalRequests: item.totalRequests,
+      asnOrganization: item.organization,
+      infratype: item.category,
+    }));
+
+  // Fetch top blocked IPs on mount
   useEffect(() => {
-    fetchData();
+    const fetchTopIPs = async () => {
+      setLoading(true);
+      try {
+        const response = await getTopBlockedIps();
+        if (response.success && response.data) {
+          const transformed = transformData(response.data);
+          setData(transformed);
+          setInitialData(transformed);
+        }
+      } catch (err) {
+        console.error(err);
+        setError('Failed to load top blocked IPs');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchTopIPs();
   }, []);
 
-  const fetchData = async () => {
-    try {
+  // Search functionality
+  useEffect(() => {
+    if (searchTerm.trim().length < 2) {
+      setData(initialData);
+      return;
+    }
+
+    const timeout = setTimeout(async () => {
       setLoading(true);
-      setError(null);
-      const response = await getTopBlockedIps();
-      
-      if (response.success && response.data) {
-        const transformedData = response.data.map(item => ({
-          clientIP: item.ipAddress,
-          blockingType: item.duration,
-          blockingTime: item.datetime,
-          rulesTriggered: parseEventDescription(item.eventDescription),
-          country: item.country,
-          asn: item.asn,
-          totalRequests: item.totalRequests,
-          asnOrganization: item.organization,
-          infratype: item.category,
-        }));
-        
-        setData(transformedData);
+      try {
+        const response = await searchBlockedIps({ query: searchTerm, page: 1, limit: 20 });
+        if (response?.data) setData(transformData(response.data));
+        else setData([]);
+      } catch (err) {
+        console.error(err);
+        setError('Error searching blocked IPs');
+      } finally {
+        setLoading(false);
       }
-        console.log(response);
+    }, 500);
 
-    } catch (err) {
-      console.error('Error fetching top blocked IPs:', err);
-      setError('Failed to load data. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+    return () => clearTimeout(timeout);
+  }, [searchTerm, initialData]);
 
-  const parseEventDescription = (eventDesc) => {
-    if (!eventDesc) return 'N/A';
-    
-    try {
-      const cleaned = eventDesc
-        .replace(/[\[\]']/g, '')
-        .split(',')
-        .map(item => item.trim())
-        .join(', ');
-      return cleaned;
-    } catch (e) {
-      return eventDesc;
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading blocked IPs...</p>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <div className="text-center p-8">Loading blocked IPs...</div>;
+  if (error) return <div className="text-center text-red-500 p-8">{error}</div>;
 
   return (
-    <div className="space-y-4 px-10">
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="overflow-x-auto">
-          <DataGridTable
-            data={data}
-            columns={topBlockedIPsColumns}
-            enableSorting
-            enableRowSelection
-          />
-        </div>
-      </div>
+    <div className="p-4">
+      <DataGridTable data={data} columns={topBlockedIPsColumns} enableSorting enableRowSelection />
     </div>
   );
 }

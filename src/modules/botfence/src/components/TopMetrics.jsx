@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import MetricCard from './MetricCard';
 import { getOverviewStats } from '../api/api'
 
-const TopMetrics = () => {
+const TopMetrics = ({range = 'October 6-10' }) => {
 	const [overview, setOverview] = useState(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
@@ -43,8 +43,8 @@ const TopMetrics = () => {
 	}
 
 	return (
-		<div className="flex flex-col gap-4 p-4 rounded-lg bg-gray-300/30">
-			<h1 className="flex items-center gap-2 text-2xl font-semibold">
+		<div className="flex flex-col gap-4 p-4 rounded-lg bg-white shadow-md">
+			<h1 className="flex items-center gap-2 text-md font-semibold">
 				BotFence Overview{' '}
 				<svg
 					width="18"
@@ -58,9 +58,10 @@ const TopMetrics = () => {
 						fill="#1E64C8"
 					/>
 				</svg>
+				<div className='text-sm text-gray-500'>{range}</div>
 			</h1>
 
-			<div className="grid grid-cols-1 gap-4 shadow-md md:grid-cols-4">
+			<div className="grid grid-cols-1 gap-4 md:grid-cols-4">
 				<MetricCard
 					title="Bot IPs Blocked"
 					value={overview.bot_ips_blocked.toLocaleString()}

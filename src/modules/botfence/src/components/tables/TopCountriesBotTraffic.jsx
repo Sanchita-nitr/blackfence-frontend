@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { getMostAffectedRoutes } from '../../api/api';
+import { getTopCountriesBotTraffic } from '../../api/api';
 import DataGridTable from '../../../../../core/components/dataGridTable';
-import { mostAffectedRoutesColumns } from '../../utils/TableColumnDef';
+import { TopCountriesByBotTrafficColumns } from '../../utils/TableColumnDef';
 
-function MostAffectedRoutes() {
+function TopCountriesByBotTraffic() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -16,7 +16,7 @@ function MostAffectedRoutes() {
     try {
       setLoading(true);
       setError(null);
-      const response = await getMostAffectedRoutes();
+      const response = await getTopCountriesBotTraffic();
       
       if (response.success && response.data) {
         setData(response.data);
@@ -49,7 +49,7 @@ function MostAffectedRoutes() {
         <div className="overflow-x-auto">
           <DataGridTable
             data={data}
-            columns={mostAffectedRoutesColumns}
+            columns={TopCountriesByBotTrafficColumns}
             enableSorting
             enableRowSelection
           />
@@ -59,4 +59,4 @@ function MostAffectedRoutes() {
   );
 }
 
-export default MostAffectedRoutes;
+export default TopCountriesByBotTraffic;
