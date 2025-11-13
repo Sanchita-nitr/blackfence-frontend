@@ -32,7 +32,7 @@ function GlobalLeakSummary({ onError }) {
       if (onError) onError(null);
 
       const { data } = await axios.post(
-        `${BASE_URL}v1/dashboard/get-leaks-summary`,
+        `${BASE_URL}breachfence/api/v1/dashboard/get-leaks-summary`,
         { sort: selectedSummarySort.toLowerCase().replace(" ", "_") }
       );
 

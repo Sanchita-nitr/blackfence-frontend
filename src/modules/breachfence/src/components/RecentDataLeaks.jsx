@@ -11,7 +11,7 @@ import InfoTooltip from "../../../../core/components/InfoTip";
 import { VITE_REACT_URL } from "../../../../../config";
 
 const BASE_URL = VITE_REACT_URL;
-const API_URL = `${BASE_URL}v1/dashboard/get-recent-data-leaks`;
+const API_URL = `${BASE_URL}breachfence/api/v1/dashboard/get-recent-data-leaks`;
 
 const fetchLeaksData = async (searchValue = "") => {
   try {

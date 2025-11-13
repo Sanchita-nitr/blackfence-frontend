@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Search, Calendar, ArrowLeft } from "lucide-react";
+import { VITE_REACT_URL } from '../../../../../../../config';
 
-// Mock config for demo
-const VITE_REACT_URL = "https://api.example.com/";
+// If the above doesn't work, uncomment this fallback:
+// const VITE_REACT_URL = import.meta.env.VITE_REACT_URL || 'http://localhost:3000/';
 
 const CheckboxGroup = ({
   title,
@@ -34,21 +35,21 @@ const CheckboxGroup = ({
   };
 
   return (
-    <div className="mb-6 border border-[#FFFFFF] bg-[#FFFFFF] p-4 rounded-lg">
+    <div className="mb-6 border border-white bg-white p-4 rounded-lg">
       <div className="flex justify-between items-center mb-2">
         <h3 className="text-md font-semibold text-gray-800">{title}</h3>
         <div className="flex items-center gap-3">
           {options.length > 0 && (
             <button
               onClick={handleSelectAll}
-              className="text-sm text-[#0E4DA6] px-2 py-1 rounded-md bg-[#ECF4FF]"
+              className="text-sm text-blue-600 px-2 py-1 rounded-md bg-blue-50"
             >
               {allSelected ? "Deselect All" : "Select All"}
             </button>
           )}
           <button
             onClick={() => onChange([])}
-            className="text-sm text-[#0E4DA6] px-2 py-1 rounded-md bg-[#ECF4FF]"
+            className="text-sm text-blue-600 px-2 py-1 rounded-md bg-blue-50"
           >
             Reset
           </button>
@@ -62,7 +63,7 @@ const CheckboxGroup = ({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search"
-            className="w-full pl-9 pr-3 py-2 rounded-lg text-sm bg-[#F5F5F5]"
+            className="w-full pl-9 pr-3 py-2 rounded-lg text-sm bg-gray-100"
           />
         </div>
       )}
@@ -106,8 +107,8 @@ const DateRangePicker = ({
   onEndChange,
   max: today,
 }) => (
-  <div className="mb-6 border border-[#FFFFFF] bg-[#FFFFFF] p-4 rounded-lg">
-    <h3 className="text-md font-semibold text-[#000000] mb-2">Date</h3>
+  <div className="mb-6 border border-white bg-white p-4 rounded-lg">
+    <h3 className="text-md font-semibold text-black mb-2">Date</h3>
     <div className="flex gap-3">
       <div className="flex items-center border border-gray-200 rounded-lg px-2 py-1.5 w-1/2">
         <Calendar className="w-4 h-4 text-gray-500 mr-2" />
@@ -150,12 +151,10 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
   const [endDate, setEndDate] = useState("");
   const today = new Date().toISOString().split("T")[0];
 
-  const BASE_URL = VITE_REACT_URL;
-
   const fetchFilters = async (selectedFilters = {}) => {
     setLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}v1/data-leaks/get-leak-filters`, {
+      const res = await fetch(`${VITE_REACT_URL}breachfence/api/v1/get-leak-filters`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -236,7 +235,7 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
     );
 
     onApply(cleaned);
-    onClose(); // Close drawer after applying
+    onClose();
   };
 
   const handleReset = () => {
@@ -253,7 +252,6 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
     setStartDate("");
     setEndDate("");
     
-    // Apply empty filters to reset the count
     onApply({});
   };
 
@@ -263,8 +261,7 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex justify-end">
-      <div className="w-[600px] h-full bg-[#F9FAFB] shadow-xl flex flex-col">
-        {/* Header with Back Button */}
+      <div className="w-full max-w-2xl h-full bg-gray-50 shadow-xl flex flex-col">
         <div className="p-6 border-b bg-white flex items-center gap-3">
           <button
             onClick={handleClose}
@@ -305,17 +302,17 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
           )}
         </div>
 
-        <div className="sticky bottom-0 bg-[#F9FAFB] border-t p-4 flex justify-between">
-          <button onClick={handleReset} className="text-[#1E64C8] font-medium">
+        <div className="sticky bottom-0 bg-gray-50 border-t p-4 flex justify-between">
+          <button onClick={handleReset} className="text-blue-600 font-medium">
             Reset
           </button>
           <div className="space-x-3">
-            <button onClick={handleClose} className="text-[#1E64C8] font-medium">
+            <button onClick={handleClose} className="text-blue-600 font-medium">
               Cancel
             </button>
             <button
               onClick={handleApply}
-              className="px-4 py-2 bg-[#1E64C8] text-[#ECF4FF] rounded-md font-medium"
+              className="px-4 py-2 bg-blue-600 text-white rounded-md font-medium hover:bg-blue-700"
             >
               Apply Filters
             </button>
@@ -332,7 +329,6 @@ export default function App() {
   const [filterCount, setFilterCount] = useState(0);
 
   const handleApply = (filters) => {
-    // Count active filters
     let count = 0;
     Object.entries(filters).forEach(([key, value]) => {
       if (key === 'date' && value) {
@@ -351,7 +347,7 @@ export default function App() {
         <h1 className="text-2xl font-bold mb-4">Filter Drawer Demo</h1>
         <button
           onClick={() => setIsOpen(true)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md relative"
+          className="px-4 py-2 bg-blue-600 text-white rounded-md relative hover:bg-blue-700"
         >
           Open Filters
           {filterCount > 0 && (

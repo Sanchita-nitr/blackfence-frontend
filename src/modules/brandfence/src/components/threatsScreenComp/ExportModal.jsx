@@ -12,7 +12,7 @@ export default function ExportModal({
   open,
   onClose,
   selectedIds = [],
-  apiUrl = `${VITE_REACT_URL}brandfence/v1/threats-data/threats-export`,
+  apiUrl = `${VITE_REACT_URL}brandfence/api/v1/threats-data/threats-export`,
 }) {
   const [exportType, setExportType] = useState("excel");
   const [exportName, setExportName] = useState("Threat_Report");

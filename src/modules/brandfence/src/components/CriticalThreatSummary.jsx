@@ -105,7 +105,7 @@ const CriticalThreatSummary = () => {
     setError(null);
     try {
       const response = await fetch(
-        `${BASE_URL}brandfence/v1/dashboard/get-critical-threats-summary`,
+        `${BASE_URL}brandfence/api/v1/dashboard/get-critical-threats-summary`,
         {
           method: 'POST',
           headers: {

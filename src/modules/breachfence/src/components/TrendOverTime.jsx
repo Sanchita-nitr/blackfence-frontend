@@ -109,7 +109,7 @@ const TrendOverTime = ({ onError }) => {
         console.log("Request:", payload);
 
         const { data } = await axios.post(
-          `${BASE_URL}v1/dashboard/get-trend-over-time`,
+          `${BASE_URL}breachfence/api/v1/dashboard/get-trend-over-time`,
           payload
         );
 

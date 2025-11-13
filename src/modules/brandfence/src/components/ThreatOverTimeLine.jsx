@@ -218,7 +218,7 @@ const ThreatDashboard = () => {
       setErrorTrend(null);
       try {
         const payload = getPayload(leftFilter);
-        const response = await fetch(`${BASE_URL}brandfence/v1/dashboard/get-trend-over-time`, {
+        const response = await fetch(`${BASE_URL}brandfence/api/v1/dashboard/get-trend-over-time`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

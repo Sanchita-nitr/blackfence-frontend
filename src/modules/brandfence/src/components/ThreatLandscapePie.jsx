@@ -232,7 +232,7 @@ const ThreatLandscape = () => {
     setError(null);
     try {
       const sortKey = periodLabel.toLowerCase().replace(" ", "_"); // e.g. "last_month"
-      const res = await fetch(`${API_URL}brandfence/v1/dashboard/get-threat-landscape`, {
+      const res = await fetch(`${API_URL}brandfence/api/v1/dashboard/get-threat-landscape`, {
         method: "POST",
         headers: { "Accept": "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({ sort: sortKey }),

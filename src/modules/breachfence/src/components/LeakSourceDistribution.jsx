@@ -42,7 +42,7 @@ function LeakSourceDistribution() {
       setLoading(true);
       setError(null);
       const { data } = await axios.post(
-        `${BASE_URL}v1/dashboard/get-leak-source-distribution`,
+        `${BASE_URL}breachfence/api/v1/dashboard/get-leak-source-distribution`,
         { search: filterValue }
       );
       if (data.success) setDistribution(data.data?.distribution ?? []);
