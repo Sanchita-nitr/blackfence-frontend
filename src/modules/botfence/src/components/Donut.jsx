@@ -4,7 +4,7 @@ import { PieChart, Pie, Cell } from 'recharts';
 const Donut = ({ bot = 1234, human = 32534 }) => {
 	const pieData = useMemo(
 		() => [
-			{ name: 'Human', value: human, color: '#10B981' },
+			{ name: 'Organic', value: human, color: '#10B981' },
 			{ name: 'Bot', value: bot, color: '#F43F5E' },
 		],
 		[bot, human]

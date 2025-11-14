@@ -8,9 +8,9 @@ interface FilterPopupProps {
 
 interface FilterData {
   blockingTypes: {
-    type1: boolean;
-    type2: boolean;
-    type3: boolean;
+    type1: boolean; // 30 Days blocking
+    type2: boolean; // 7 Days blocking
+    type3: boolean; // Permanent blocking
   };
   dateRange: {
     from: string;
@@ -34,25 +34,25 @@ interface FilterData {
 }
 
 const FilterPopup: React.FC<FilterPopupProps> = ({ onClose, onApply }) => {
-   const [blockingTypes, setBlockingTypes] = useState({
-    type1: false,
-    type2: false,
-    type3: false
+  const [blockingTypes, setBlockingTypes] = useState({
+    type1: false, // 30 Days blocking
+    type2: false, // 7 Days blocking
+    type3: false  // Permanent blocking
   });
 
   const [dateRange, setDateRange] = useState({
-    from: '2025-09-23',
-    to: '2025-09-24'
+    from: '',
+    to: ''
   });
 
   const [selectedTime, setSelectedTime] = useState('');
   const [timePeriod, setTimePeriod] = useState('AM');
 
   const [rulesTriggered, setRulesTriggered] = useState({
-    maliciousUserAgent: false,
-    rule2: false,
-    rule3: false,
-    rule4: false
+    maliciousUserAgent: false,  // Malicious user agent
+    rule2: false,               // Multi-Route Login
+    rule3: false,               // Multi-Route Application Access
+    rule4: false                // Suspicious Activity
   });
 
   const [countries, setCountries] = useState({
@@ -64,22 +64,16 @@ const FilterPopup: React.FC<FilterPopupProps> = ({ onClose, onApply }) => {
   });
 
   const handleBlockingTypeChange = (type: keyof typeof blockingTypes) => {
-  setBlockingTypes(prev => ({ ...prev, [type]: !prev[type] }));
-};
+    setBlockingTypes(prev => ({ ...prev, [type]: !prev[type] }));
+  };
 
-const handleRuleChange = (rule: keyof typeof rulesTriggered) => {
-  setRulesTriggered(prev => ({ ...prev, [rule]: !prev[rule] }));
-};
+  const handleRuleChange = (rule: keyof typeof rulesTriggered) => {
+    setRulesTriggered(prev => ({ ...prev, [rule]: !prev[rule] }));
+  };
 
-const handleCountryChange = (country: keyof typeof countries) => {
-  setCountries(prev => ({ ...prev, [country]: !prev[country] }));
-};
-
-const formatDate = (dateString: string): string => {
-  const date = new Date(dateString);
-  const options: Intl.DateTimeFormatOptions = { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' };
-  return date.toLocaleDateString('en-GB', options).replace(',', '');
-};
+  const handleCountryChange = (country: keyof typeof countries) => {
+    setCountries(prev => ({ ...prev, [country]: !prev[country] }));
+  };
 
   const selectAllBlockingTypes = () => {
     const allSelected = Object.values(blockingTypes).every(v => v);
@@ -113,7 +107,7 @@ const formatDate = (dateString: string): string => {
 
   const clearAll = () => {
     setBlockingTypes({ type1: false, type2: false, type3: false });
-    setDateRange({ from: '2025-09-23', to: '2025-09-24' });
+    setDateRange({ from: '', to: '' });
     setSelectedTime('');
     setTimePeriod('AM');
     setRulesTriggered({ maliciousUserAgent: false, rule2: false, rule3: false, rule4: false });
@@ -168,7 +162,7 @@ const formatDate = (dateString: string): string => {
                   onChange={() => handleBlockingTypeChange('type1')}
                   className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
                 />
-                <span className="text-sm text-gray-700">Type 1</span>
+                <span className="text-sm text-gray-700">30 Days Blocking</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -177,7 +171,7 @@ const formatDate = (dateString: string): string => {
                   onChange={() => handleBlockingTypeChange('type2')}
                   className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
                 />
-                <span className="text-sm text-gray-700">Type 2</span>
+                <span className="text-sm text-gray-700">7 Days Blocking</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -186,7 +180,7 @@ const formatDate = (dateString: string): string => {
                   onChange={() => handleBlockingTypeChange('type3')}
                   className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
                 />
-                <span className="text-sm text-gray-700">Type 3</span>
+                <span className="text-sm text-gray-700">Permanent Blocking</span>
               </label>
             </div>
           </div>
@@ -304,7 +298,7 @@ const formatDate = (dateString: string): string => {
                   onChange={() => handleRuleChange('rule2')}
                   className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
                 />
-                <span className="text-sm text-gray-700">Rule 2</span>
+                <span className="text-sm text-gray-700">Multi-Route Login</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -313,7 +307,7 @@ const formatDate = (dateString: string): string => {
                   onChange={() => handleRuleChange('rule3')}
                   className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
                 />
-                <span className="text-sm text-gray-700">Rule 3</span>
+                <span className="text-sm text-gray-700">Multi-Route Application Access</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -322,7 +316,7 @@ const formatDate = (dateString: string): string => {
                   onChange={() => handleRuleChange('rule4')}
                   className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
                 />
-                <span className="text-sm text-gray-700">Rule 4</span>
+                <span className="text-sm text-gray-700">Suspicious Activity</span>
               </label>
             </div>
           </div>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ComposableMap, Geographies, Geography, ZoomableGroup } from 'react-simple-maps';
 import { getGeoDistribution } from '../api/api';
-import InfoTooltip from '../../../../core/components/InfoTip';
+import InfoTooltip from './info/InfoTooltip';
 
 const geoUrl = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
 
@@ -68,7 +68,7 @@ const GeoHeatmap = () => {
 
   return (
     <div className="w-full max-w-8xl p-6 bg-white mx-auto">
-      <h1 className="text-md font-bold mb-4 flex flex-items center gap-2">Top Countries - Blocked Bot Traffic <InfoTooltip text="Top URLs targeted by bot traffic" /></h1>
+      <h1 className="text-md font-bold mb-4 flex flex-items center gap-2">Top Countries - Blocked Bot Traffic <InfoTooltip message="Geographical distribution of bot activity across regions" /></h1>
 
       <div className="flex flex-col lg:flex-row items-start gap-4">
         {/* 🌍 Map Section - Full width with small gap for legend */}

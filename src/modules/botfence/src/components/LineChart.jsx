@@ -11,8 +11,8 @@ import {
 	ComposedChart,
 } from 'recharts';
 import { getBotActivityTrend } from '../api/api';
-import InfoTooltip from '../../../../core/components/InfoTip';
 import PeriodDropdown from '../../../../core/components/PeriodDropdown';
+import InfoTooltip from './info/InfoTooltip';
 
 const LineChart = ({ title = 'Bot Activity Trend', period = 'last_month' }) => {
 	const [data, setData] = useState([]);
@@ -157,7 +157,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 			>
 			{title}
 			</h3>
-			<InfoTooltip />
+			<InfoTooltip message="Daily traffic volume showing how bot and human activity changed over the week"/>
 		</div>
 
 		<PeriodDropdown />

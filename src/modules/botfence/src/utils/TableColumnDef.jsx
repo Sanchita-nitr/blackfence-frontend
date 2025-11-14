@@ -3,12 +3,17 @@ import { getCode, getName } from 'country-list';
 
 const isEmptyValue = (value) => value === null || value === undefined || value === '';
 
-// Capitalize first letter and lowercase the rest
-const formatLabel = (value) => {
+const formatLabel = (value, accessorKey) => {
   if (!value) return value;
-  const str = value.toString();
-  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  return value
+    .toString()
+    .split(" ")
+    .map(word =>
+      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    )
+    .join(" ");
 };
+
 
 // Get color class for blocking status badges
 const getBlockingStatusColor = (status) => {
@@ -189,7 +194,7 @@ export const topBlockedIPsColumns = [
     cell: ({ getValue }) => {
       const value = getValue();
       if (!value) return <span className="text-gray-500">N/A</span>;
-      return formatLabel(value);
+      return (value);
     },
   },
 ];

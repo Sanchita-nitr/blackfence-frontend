@@ -97,8 +97,8 @@ const Navbar = () => {
 					label: 'Session & Behaviour Analysis',
 					path: 'session-and-behaviour-analysis',
 				},
-				{ label: 'Events', path: 'events' },
-				{ label: 'Groups', path: 'groups' },
+				// { label: 'Events', path: 'events' },
+				// { label: 'Groups', path: 'groups' },
 			],
 		}),
 		[]
