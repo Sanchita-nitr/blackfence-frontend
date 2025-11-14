@@ -1,13 +1,6 @@
 import { useEffect, useState } from "react";
 import { VITE_REACT_URL } from "../../../../../../config";
-
-/**
- * Props:
- * - open: boolean
- * - onClose: () => void
- * - selectedIds: string[]  (IDs to export)
- * - apiUrl?: string         (optional override)
- */
+ 
 export default function ExportModal({
   open,
   onClose,
@@ -18,16 +11,16 @@ export default function ExportModal({
   const [exportName, setExportName] = useState("Threat_Report");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-
+ 
   useEffect(() => {
     if (open) {
       setError("");
-      if (!exportName) setExportName("Threat_Report");
+      if (!exportName.trim()) setExportName("Threat_Report");
     }
   }, [open]);
-
+ 
   if (!open) return null;
-
+ 
   const onDownload = async () => {
     setError("");
     if (!selectedIds || selectedIds.length === 0) {
@@ -38,15 +31,13 @@ export default function ExportModal({
       setError("Please enter a file name.");
       return;
     }
-
+ 
     const payload = {
-      // NOTE: keeping the key EXACTLY as you provided: "thread_id"
-      // (even though other APIs use "threat_id")
       thread_id: selectedIds,
       export_name: exportName.trim(),
-      export_type: exportType, // "excel" | "pdf"
+      export_type: exportType,
     };
-
+ 
     setSending(true);
     try {
       const res = await fetch(apiUrl, {
@@ -54,53 +45,59 @@ export default function ExportModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-
-      // Try to detect if server returns a file or JSON
-      const ctype = res.headers.get("content-type") || "";
+ 
       if (!res.ok) {
         const text = await res.text().catch(() => "");
         throw new Error(text || `Export failed (status ${res.status})`);
       }
-
-      if (ctype.includes("application/json")) {
+ 
+      const contentType = res.headers.get("content-type") || "";
+      let blob;
+      let filename = `${exportName.trim().replace(/[^\w\-]+/g, "_")}.${exportType === "pdf" ? "pdf" : "xlsx"}`;
+ 
+      if (contentType.includes("application/json")) {
         const json = await res.json();
-        // if backend returns a direct url to the file
-        const url = json?.data?.url || json?.url;
-        if (url) {
-          window.open(url, "_blank", "noopener,noreferrer");
-        } else {
-          // fallback: show a simple success
-          alert("Export request submitted.");
+        const base64Data = json.file_data || json.data?.file_data;
+        const fileNameFromApi = json.file_name || json.data?.file_name;
+ 
+        if (!base64Data) throw new Error("No file data received from server.");
+        if (fileNameFromApi) filename = fileNameFromApi;
+ 
+        const byteCharacters = atob(base64Data);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
         }
+        const byteArray = new Uint8Array(byteNumbers);
+        const mimeType = exportType === "pdf"
+          ? "application/pdf"
+          : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+ 
+        blob = new Blob([byteArray], { type: mimeType });
       } else {
-        // assume it's a blob file (xlsx/pdf)
-        const blob = await res.blob();
-        const a = document.createElement("a");
-        const url = URL.createObjectURL(blob);
-        a.href = url;
-
-        const ext = exportType === "pdf" ? "pdf" : "xlsx";
-        const safeName = exportName.replace(/[^\w\-]+/g, "_");
-        a.download = `${safeName}.${ext}`;
-
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        blob = await res.blob();
       }
-
-      onClose && onClose();
+ 
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+ 
+      onClose?.();
     } catch (e) {
       setError(e.message || "Failed to export.");
     } finally {
       setSending(false);
     }
   };
-
+ 
   return (
     <div className="fixed inset-0 z-[100] bg-black/40 flex items-center justify-center p-4">
       <div className="bg-white w-full max-w-md rounded-xl shadow-xl">
-        {/* header */}
         <div className="flex items-center justify-between px-5 py-4 border-b">
           <h3 className="text-[15px] font-semibold">Export</h3>
           <button
@@ -108,75 +105,66 @@ export default function ExportModal({
             className="w-8 h-8 grid place-items-center rounded hover:bg-gray-100"
             title="Close"
           >
-            ✕
+            x
           </button>
         </div>
-
+ 
         <div className="p-5 space-y-4">
           <p className="text-sm text-gray-600">
             Select the type you would like to export.
           </p>
-
-          {/* type toggle */}
+ 
           <div className="inline-flex items-center rounded-lg border overflow-hidden">
             <button
               onClick={() => setExportType("excel")}
-              className={`px-4 py-2 text-sm flex items-center gap-2 ${
-                exportType === "excel" ? "bg-[#EAF5FF] text-[#1E73D8]" : ""
+              className={`px-4 py-2 text-sm flex items-center gap-2 transition-colors ${
+                exportType === "excel"
+                  ? "bg-[#EAF5FF] text-[#1E73D8]"
+                  : "text-gray-700 hover:bg-gray-50"
               }`}
             >
-              {/* Excel icon (emoji-like) */}
-              <span className="inline-grid place-items-center w-5 h-5 rounded bg-[#1E8E3E] text-white text-[11px]">
+              <span className="inline-grid place-items-center w-5 h-5 rounded bg-[#1E8E3E] text-white text-[11px] font-bold">
                 X
               </span>
               Excel File
             </button>
             <button
               onClick={() => setExportType("pdf")}
-              className={`px-4 py-2 text-sm flex items-center gap-2 border-l ${
-                exportType === "pdf" ? "bg-[#FFEFF0] text-[#D12E2E]" : ""
+              className={`px-4 py-2 text-sm flex items-center gap-2 border-l transition-colors ${
+                exportType === "pdf"
+                  ? "bg-[#FFEFF0] text-[#D12E2E]"
+                  : "text-gray-700 hover:bg-gray-50"
               }`}
             >
-              <span className="inline-grid place-items-center w-5 h-5 rounded bg-[#D12E2E] text-white text-[11px]">
+              <span className="inline-grid place-items-center w-5 h-5 rounded bg-[#D12E2E] text-white text-[11px] font-bold">
                 PDF
               </span>
               PDF File
             </button>
           </div>
-
-          {/* file name */}
+ 
           <div>
             <input
               type="text"
               placeholder="Name the selected file"
               value={exportName}
-              // onChange={(e) => setExportName(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 text-sm placeholder:text-gray-400"
+              onChange={(e) => setExportName(e.target.value)}
+              className="w-full border rounded-lg px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-
-          {/* optional email checkbox (visual only; omit in payload unless your API supports it) */}
-          {/* <label className="flex items-center gap-2 text-sm text-gray-700 select-none">
-            <input
-              type="checkbox"
-              className="h-4 w-4 rounded border"
-              disabled
-            />
-            Also send via email
-          </label> */}
-
+ 
           {error && (
             <div className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-md px-3 py-2">
               {error}
             </div>
           )}
         </div>
-
+ 
         <div className="px-5 pb-5">
           <button
             onClick={onDownload}
             disabled={sending}
-            className="w-full bg-[#2D67FF] text-white rounded-lg py-2.5 text-sm font-medium hover:opacity-95 disabled:opacity-60"
+            className="w-full bg-[#2D67FF] text-white rounded-lg py-2.5 text-sm font-medium hover:bg-[#1a5bff] disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
           >
             {sending ? "Preparing…" : "Download"}
           </button>
