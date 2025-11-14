@@ -71,7 +71,7 @@ export const getMostAffectedRoutes = async () =>{
 // Fetch Bot Activity Trend
 export const getBotActivityTrend = async () => {
   try {
-    const response = await axios.get(`${BASE_URL}/api/v1/dashboard/activity-trend`);
+    const response = await axios.get(`${BASE_URL}/api/v1/dashboard/get_Bot_Activity_trend`);
     return response.data;
   } catch (error) {
     console.error('Error fetching Bot Activity Trend:', error);
