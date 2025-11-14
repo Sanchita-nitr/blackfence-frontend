@@ -141,11 +141,11 @@ export const topBlockedIPsColumns = [
   },
   {
     accessorKey: 'blockingTime',
-    header: 'Blocking Time',
+    header: 'Blocking Time(IST)',
     cell: ({ getValue }) => {
       const value = getValue();
       if (!value) return <span className="text-gray-500">N/A</span>;
-      return <span className="text-gray-700">{new Date(value).toLocaleString()}</span>;
+      return <span className="text-gray-700">{new Date(value).toLocaleString()} + IST</span>;
     },
   },
   {

@@ -52,12 +52,6 @@ const LineChart = ({ title = 'Bot Activity Trend', period = 'last_month' }) => {
 		return v;
 	};
 
-	const formatBotActivity = (value) => {
-		if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-		if (value >= 1_000) return `${Math.floor(value / 1_000)}k`;
-		return value;
-	};
-
 	const CustomTooltip = ({ active, payload, label }) => {
 		if (!active || !payload?.length) return null;
 
@@ -162,13 +156,13 @@ const LineChart = ({ title = 'Bot Activity Trend', period = 'last_month' }) => {
 			<InfoTooltip message="Daily traffic volume showing how bot and human activity changed over the week"/>
 		</div>
 
-		<PeriodDropdown
+		{/* <PeriodDropdown
 		isOpen={isDropdownOpen}
 		selectedPeriod={selectedPeriod}
 		onToggle={() => setDropdownOpen(!isDropdownOpen)}
 		onClose={() => setDropdownOpen(false)}
 		onSelect={(value) => setSelectedPeriod(value)}
-		/>
+		/> */}
 		</div>
 			<div style={{ position: 'relative' }}>
 				<ResponsiveContainer width="100%" height={400}>

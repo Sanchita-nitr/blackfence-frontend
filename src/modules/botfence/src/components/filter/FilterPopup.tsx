@@ -220,7 +220,7 @@ const FilterPopup: React.FC<FilterPopupProps> = ({ onClose, onApply }) => {
           {/* Rules Triggered */}
           <div className="mb-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold text-gray-900">Rules Triggered</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Bot Actions</h3>
               <button onClick={selectAllRules} className="text-sm text-blue-600 hover:text-blue-700 font-normal">Select all</button>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-3">
