@@ -19,10 +19,14 @@ interface FilterData {
   selectedTime: string;
   timePeriod: string;
   rulesTriggered: {
+    appointmentApplicationChecker: boolean;
+    calendarChecking: boolean;
+    applicantsChecker: boolean;
+    loginChecker: boolean;
+    multiRouteApplicationAccess: boolean;
+    multiRouteSlotAvailabilityChecker: boolean;
+    multiRouteLogin: boolean;
     maliciousUserAgent: boolean;
-    rule2: boolean;
-    rule3: boolean;
-    rule4: boolean;
   };
   countries: {
     india: boolean;
@@ -35,9 +39,9 @@ interface FilterData {
 
 const FilterPopup: React.FC<FilterPopupProps> = ({ onClose, onApply }) => {
   const [blockingTypes, setBlockingTypes] = useState({
-    type1: false, // 30 Days blocking
-    type2: false, // 7 Days blocking
-    type3: false  // Permanent blocking
+    type1: false,
+    type2: false,
+    type3: false
   });
 
   const [dateRange, setDateRange] = useState({
@@ -49,10 +53,14 @@ const FilterPopup: React.FC<FilterPopupProps> = ({ onClose, onApply }) => {
   const [timePeriod, setTimePeriod] = useState('AM');
 
   const [rulesTriggered, setRulesTriggered] = useState({
-    maliciousUserAgent: false,  // Malicious user agent
-    rule2: false,               // Multi-Route Login
-    rule3: false,               // Multi-Route Application Access
-    rule4: false                // Suspicious Activity
+    appointmentApplicationChecker: false,
+    calendarChecking: false,
+    applicantsChecker: false,
+    loginChecker: false,
+    multiRouteApplicationAccess: false,
+    multiRouteSlotAvailabilityChecker: false,
+    multiRouteLogin: false,
+    maliciousUserAgent: false
   });
 
   const [countries, setCountries] = useState({
@@ -63,6 +71,7 @@ const FilterPopup: React.FC<FilterPopupProps> = ({ onClose, onApply }) => {
     unitedKingdom: false
   });
 
+  // Handlers
   const handleBlockingTypeChange = (type: keyof typeof blockingTypes) => {
     setBlockingTypes(prev => ({ ...prev, [type]: !prev[type] }));
   };
@@ -86,12 +95,11 @@ const FilterPopup: React.FC<FilterPopupProps> = ({ onClose, onApply }) => {
 
   const selectAllRules = () => {
     const allSelected = Object.values(rulesTriggered).every(v => v);
-    setRulesTriggered({
-      maliciousUserAgent: !allSelected,
-      rule2: !allSelected,
-      rule3: !allSelected,
-      rule4: !allSelected
-    });
+    const newState = Object.keys(rulesTriggered).reduce((acc, key) => {
+      acc[key as keyof typeof rulesTriggered] = !allSelected;
+      return acc;
+    }, {} as typeof rulesTriggered);
+    setRulesTriggered(newState);
   };
 
   const selectAllCountries = () => {
@@ -110,21 +118,34 @@ const FilterPopup: React.FC<FilterPopupProps> = ({ onClose, onApply }) => {
     setDateRange({ from: '', to: '' });
     setSelectedTime('');
     setTimePeriod('AM');
-    setRulesTriggered({ maliciousUserAgent: false, rule2: false, rule3: false, rule4: false });
-    setCountries({ india: false, unitedStates: false, france: false, china: false, unitedKingdom: false });
+    setRulesTriggered({
+      appointmentApplicationChecker: false,
+      calendarChecking: false,
+      applicantsChecker: false,
+      loginChecker: false,
+      multiRouteApplicationAccess: false,
+      multiRouteSlotAvailabilityChecker: false,
+      multiRouteLogin: false,
+      maliciousUserAgent: false
+    });
+    setCountries({
+      india: false,
+      unitedStates: false,
+      france: false,
+      china: false,
+      unitedKingdom: false
+    });
   };
 
   const handleApply = () => {
-    if (onApply) {
-      onApply({
-        blockingTypes,
-        dateRange,
-        selectedTime,
-        timePeriod,
-        rulesTriggered,
-        countries
-      });
-    }
+    onApply({
+      blockingTypes,
+      dateRange,
+      selectedTime,
+      timePeriod,
+      rulesTriggered,
+      countries
+    });
   };
 
   return (
@@ -133,10 +154,7 @@ const FilterPopup: React.FC<FilterPopupProps> = ({ onClose, onApply }) => {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
           <h2 className="text-base font-semibold text-gray-900">Filters</h2>
-          <button 
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-          >
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -147,63 +165,33 @@ const FilterPopup: React.FC<FilterPopupProps> = ({ onClose, onApply }) => {
           <div className="mb-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-semibold text-gray-900">Blocking Type</h3>
-              <button 
-                onClick={selectAllBlockingTypes}
-                className="text-sm text-blue-600 hover:text-blue-700 font-normal"
-              >
-                Select all
-              </button>
+              <button onClick={selectAllBlockingTypes} className="text-sm text-blue-600 hover:text-blue-700 font-normal">Select all</button>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-3">
               <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={blockingTypes.type1}
-                  onChange={() => handleBlockingTypeChange('type1')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                />
-                <span className="text-sm text-gray-700">30 Days Blocking</span>
+                <input type="checkbox" checked={blockingTypes.type1} onChange={() => handleBlockingTypeChange('type1')} />
+                <span>30 Days Blocking</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={blockingTypes.type2}
-                  onChange={() => handleBlockingTypeChange('type2')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                />
-                <span className="text-sm text-gray-700">7 Days Blocking</span>
+                <input type="checkbox" checked={blockingTypes.type2} onChange={() => handleBlockingTypeChange('type2')} />
+                <span>7 Days Blocking</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={blockingTypes.type3}
-                  onChange={() => handleBlockingTypeChange('type3')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                />
-                <span className="text-sm text-gray-700">Permanent Blocking</span>
+                <input type="checkbox" checked={blockingTypes.type3} onChange={() => handleBlockingTypeChange('type3')} />
+                <span>Permanent Blocking</span>
               </label>
             </div>
           </div>
 
-          {/* Blocking Date and Time */}
+          {/* Date and Time */}
           <div className="mb-6">
             <h3 className="text-sm font-semibold text-gray-900 mb-4">Blocking Date and Time</h3>
-            
-            {/* Date Range */}
             <div className="space-y-3">
               <div className="flex items-center gap-3">
                 <label className="text-sm text-gray-700 w-12 flex-shrink-0">From</label>
                 <div className="flex-1 relative">
                   <Calendar size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none z-10" />
-                  <input
-                    type="date"
-                    value={dateRange.from}
-                    onChange={(e) => setDateRange(prev => ({ ...prev, from: e.target.value }))}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
-                    style={{
-                      colorScheme: 'light'
-                    }}
-                  />
+                  <input type="date" value={dateRange.from} onChange={(e) => setDateRange(prev => ({ ...prev, from: e.target.value }))} className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 cursor-pointer" />
                 </div>
               </div>
 
@@ -211,60 +199,19 @@ const FilterPopup: React.FC<FilterPopupProps> = ({ onClose, onApply }) => {
                 <label className="text-sm text-gray-700 w-12 flex-shrink-0">To</label>
                 <div className="flex-1 relative">
                   <Calendar size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none z-10" />
-                  <input
-                    type="date"
-                    value={dateRange.to}
-                    onChange={(e) => setDateRange(prev => ({ ...prev, to: e.target.value }))}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
-                    style={{
-                      colorScheme: 'light'
-                    }}
-                  />
+                  <input type="date" value={dateRange.to} onChange={(e) => setDateRange(prev => ({ ...prev, to: e.target.value }))} className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 cursor-pointer" />
                 </div>
               </div>
 
-              {/* Time Selection */}
               <div className="flex items-center gap-3">
                 <label className="text-sm text-gray-700 w-12 flex-shrink-0">Time</label>
                 <div className="flex-1 relative">
                   <Clock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none z-10" />
-                  <input
-                    type="time"
-                    value={selectedTime}
-                    onChange={(e) => setSelectedTime(e.target.value)}
-                    placeholder="Select time"
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
-                    style={{
-                      colorScheme: 'light'
-                    }}
-                  />
-                  {!selectedTime && (
-                    <span className="absolute left-10 top-1/2 -translate-y-1/2 text-sm text-gray-400 pointer-events-none">
-                      Select time
-                    </span>
-                  )}
+                  <input type="time" value={selectedTime} onChange={(e) => setSelectedTime(e.target.value)} className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 cursor-pointer" />
                 </div>
                 <div className="flex gap-2">
-                  <button
-                    onClick={() => setTimePeriod('AM')}
-                    className={`px-4 py-2 text-sm font-normal rounded-md transition-colors border ${
-                      timePeriod === 'AM'
-                        ? 'bg-gray-100 text-gray-900 border-gray-300'
-                        : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
-                    }`}
-                  >
-                    AM
-                  </button>
-                  <button
-                    onClick={() => setTimePeriod('PM')}
-                    className={`px-4 py-2 text-sm font-normal rounded-md transition-colors border ${
-                      timePeriod === 'PM'
-                        ? 'bg-gray-100 text-gray-900 border-gray-300'
-                        : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
-                    }`}
-                  >
-                    PM
-                  </button>
+                  <button onClick={() => setTimePeriod('AM')} className={`px-4 py-2 text-sm rounded-md border ${timePeriod === 'AM' ? 'bg-gray-100 text-gray-900 border-gray-300' : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'}`}>AM</button>
+                  <button onClick={() => setTimePeriod('PM')} className={`px-4 py-2 text-sm rounded-md border ${timePeriod === 'PM' ? 'bg-gray-100 text-gray-900 border-gray-300' : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'}`}>PM</button>
                 </div>
               </div>
             </div>
@@ -274,128 +221,39 @@ const FilterPopup: React.FC<FilterPopupProps> = ({ onClose, onApply }) => {
           <div className="mb-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-semibold text-gray-900">Rules Triggered</h3>
-              <button 
-                onClick={selectAllRules}
-                className="text-sm text-blue-600 hover:text-blue-700 font-normal"
-              >
-                Select all
-              </button>
+              <button onClick={selectAllRules} className="text-sm text-blue-600 hover:text-blue-700 font-normal">Select all</button>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-3">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={rulesTriggered.maliciousUserAgent}
-                  onChange={() => handleRuleChange('maliciousUserAgent')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                />
-                <span className="text-sm text-gray-700">Malicious User Agent</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={rulesTriggered.rule2}
-                  onChange={() => handleRuleChange('rule2')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                />
-                <span className="text-sm text-gray-700">Multi-Route Login</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={rulesTriggered.rule3}
-                  onChange={() => handleRuleChange('rule3')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                />
-                <span className="text-sm text-gray-700">Multi-Route Application Access</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={rulesTriggered.rule4}
-                  onChange={() => handleRuleChange('rule4')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                />
-                <span className="text-sm text-gray-700">Suspicious Activity</span>
-              </label>
+              {Object.entries(rulesTriggered).map(([key, value]) => (
+                <label key={key} className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={value} onChange={() => handleRuleChange(key as keyof typeof rulesTriggered)} className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
+                  <span className="text-sm text-gray-700">{key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}</span>
+                </label>
+              ))}
             </div>
           </div>
 
-          {/* Country */}
+          {/* Countries */}
           <div>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-semibold text-gray-900">Country</h3>
-              <button 
-                onClick={selectAllCountries}
-                className="text-sm text-blue-600 hover:text-blue-700 font-normal"
-              >
-                Select all
-              </button>
+              <button onClick={selectAllCountries} className="text-sm text-blue-600 hover:text-blue-700 font-normal">Select all</button>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-3">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={countries.india}
-                  onChange={() => handleCountryChange('india')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                />
-                <span className="text-sm text-gray-700">India</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={countries.unitedStates}
-                  onChange={() => handleCountryChange('unitedStates')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                />
-                <span className="text-sm text-gray-700">United States</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={countries.france}
-                  onChange={() => handleCountryChange('france')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                />
-                <span className="text-sm text-gray-700">France</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={countries.china}
-                  onChange={() => handleCountryChange('china')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                />
-                <span className="text-sm text-gray-700">China</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer w-full">
-                <input
-                  type="checkbox"
-                  checked={countries.unitedKingdom}
-                  onChange={() => handleCountryChange('unitedKingdom')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                />
-                <span className="text-sm text-gray-700">United Kingdom</span>
-              </label>
+              {Object.entries(countries).map(([key, value]) => (
+                <label key={key} className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={value} onChange={() => handleCountryChange(key as keyof typeof countries)} className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
+                  <span className="text-sm text-gray-700">{key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}</span>
+                </label>
+              ))}
             </div>
           </div>
         </div>
 
         {/* Footer */}
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-white">
-          <button
-            onClick={clearAll}
-            className="px-5 py-2 text-sm font-normal text-gray-700 hover:text-gray-900 transition-colors"
-          >
-            Clear All
-          </button>
-          <button
-            onClick={handleApply}
-            className="px-6 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors shadow-sm"
-          >
-            Apply
-          </button>
+          <button onClick={clearAll} className="px-5 py-2 text-sm text-gray-700 hover:text-gray-900">Clear All</button>
+          <button onClick={handleApply} className="px-6 py-2 text-sm text-white bg-blue-600 rounded-md hover:bg-blue-700">Apply</button>
         </div>
       </div>
     </div>

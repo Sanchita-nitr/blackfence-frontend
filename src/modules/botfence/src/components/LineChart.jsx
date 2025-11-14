@@ -18,31 +18,33 @@ const LineChart = ({ title = 'Bot Activity Trend', period = 'last_month' }) => {
 	const [data, setData] = useState([]);
 	const [loading, setLoading] = useState(true);
 	const [totalBotActivity, setTotalBotActivity] = useState(0);
+	const [selectedPeriod, setSelectedPeriod] = useState(period);
+	const [isDropdownOpen, setDropdownOpen] = useState(false);
 
 	useEffect(() => {
-		const fetchData = async () => {
-			try {
-				const res = await getBotActivityTrend(period);
-				if (res?.success && Array.isArray(res.data)) {
-					const formatted = res.data.map((item) => ({
-						date: item.date.split('-').slice(1).join('/'), 
-						TotalTraffic: item.totalTraffic,
-						BotTraffic: item.botTraffic,
-					}));
-					setData(formatted);
-					
-					// Calculate total bot activity
-					const total = res.data.reduce((sum, item) => sum + item.botTraffic, 0);
-					setTotalBotActivity(total);
-				}
-			} catch (err) {
-				console.error('Error loading bot trend:', err);
-			} finally {
-				setLoading(false);
-			}
-		};
-		fetchData();
-	}, [period]);
+	const fetchData = async () => {
+		setLoading(true);
+		try {
+		const res = await getBotActivityTrend(selectedPeriod);
+		if (res?.success && Array.isArray(res.data)) {
+			const formatted = res.data.map((item) => ({
+			date: item.date.split('-').slice(1).join('/'),
+			TotalTraffic: item.totalTraffic,
+			BotTraffic: item.botTraffic,
+			}));
+			setData(formatted);
+
+			const total = res.data.reduce((sum, item) => sum + item.botTraffic, 0);
+			setTotalBotActivity(total);
+		}
+		} catch (err) {
+		console.error('Error loading bot trend:', err);
+		} finally {
+		setLoading(false);
+		}
+	};
+	fetchData();
+	}, [selectedPeriod]);
 
 	const formatY = (v) => {
 		if (v >= 1_000_000) return `${Math.floor(v / 1_000_000)}M`;
@@ -56,13 +58,13 @@ const LineChart = ({ title = 'Bot Activity Trend', period = 'last_month' }) => {
 		return value;
 	};
 
-const CustomTooltip = ({ active, payload, label }) => {
-	if (!active || !payload?.length) return null;
+	const CustomTooltip = ({ active, payload, label }) => {
+		if (!active || !payload?.length) return null;
 
-	const uniquePayload = payload.filter(
-		(p, index, self) =>
-			index === self.findIndex((t) => t.dataKey === p.dataKey)
-	);
+		const uniquePayload = payload.filter(
+			(p, index, self) =>
+				index === self.findIndex((t) => t.dataKey === p.dataKey)
+		);
 
 	return (
 		<div
@@ -160,7 +162,13 @@ const CustomTooltip = ({ active, payload, label }) => {
 			<InfoTooltip message="Daily traffic volume showing how bot and human activity changed over the week"/>
 		</div>
 
-		<PeriodDropdown />
+		<PeriodDropdown
+		isOpen={isDropdownOpen}
+		selectedPeriod={selectedPeriod}
+		onToggle={() => setDropdownOpen(!isDropdownOpen)}
+		onClose={() => setDropdownOpen(false)}
+		onSelect={(value) => setSelectedPeriod(value)}
+		/>
 		</div>
 			<div style={{ position: 'relative' }}>
 				<ResponsiveContainer width="100%" height={400}>
