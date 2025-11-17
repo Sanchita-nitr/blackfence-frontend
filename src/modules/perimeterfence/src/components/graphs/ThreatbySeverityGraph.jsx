@@ -65,8 +65,7 @@ const ThreatbySeverityGraph = () => {
 		);
 	}, [data]);
 
-	const chartRef = useRef<HTMLDivElement>(null);
-
+const chartRef = useRef(null);
 	useEffect(() => {
 		if (!chartRef.current) return;
 

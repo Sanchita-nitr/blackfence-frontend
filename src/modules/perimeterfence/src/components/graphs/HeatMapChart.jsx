@@ -3,8 +3,8 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import * as echarts from 'echarts';
 
 const HeatMapChart = ({ data }) => {
-  const chartRef = useRef<HTMLDivElement>(null);
-  const chartInstance = useRef<echarts.ECharts | null>(null);
+const chartRef = useRef(null);
+const chartInstance = useRef(null);
 
   const severityColors = {
     Critical: '#FF676B',

@@ -18,7 +18,7 @@ const VendorThreatDetailsCard = ({
 	const vulnerability = rowData?.vulnerability || 'e@gmail.com';
 	const ipAddress = rowData?.ipAddress || 'Malware / Credential Exfiltration';
 	const remediation = rowData?.remediation || 'Dark Web Monitoring';
-	const cardRef = React.useRef<HTMLDivElement>(null);
+	const cardRef = React.useRef(null);
 
 	React.useEffect(() => {
 	const handleClickOutside = (event) => {

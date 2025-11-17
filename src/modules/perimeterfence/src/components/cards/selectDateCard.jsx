@@ -48,7 +48,7 @@ const SelectDateCard = ({
 
 	const [error, setError] = React.useState<string | null>(null);
 
-	const cardRef = React.useRef<HTMLDivElement>(null);
+	const cardRef = React.useRef(null);
 
 	const validateDates = (from, to) => {
 		if (from && to && from > to) {

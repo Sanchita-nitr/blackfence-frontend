@@ -8,7 +8,7 @@ import { useSelector } from 'react-redux';
 
 const Navbar = () => {
 	const [showDropdown, setShowDropdown] = useState(false);
-	const dropdownRef = useRef<HTMLDivElement>(null);
+	const dropdownRef = useRef(null);
 	const dispatch = useDispatch();
 	const navigate = useNavigate();
 	const user = useSelector((state) => state.loginData.data);

@@ -7,7 +7,7 @@ const PageWrapper = ({
 }) => {
 	return (
 		<div className='bg-gray-100'>
-			<Navbar />
+			{/* <Navbar /> */}
 			<div className={`min-h-screen w-[90%] mx-auto ${className}`}>
 				{children}
 			</div>

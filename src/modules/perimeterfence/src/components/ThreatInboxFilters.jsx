@@ -23,11 +23,7 @@ const ThreatInboxFilters= ({
 	onClose,
 }) => {
 	const [showDateSelector, setShowDateSelector] = React.useState(false);
-	const [dateRange, setDateRange] = React.useState<{
-		from,
-		to
-	} | null>(null);
-
+	const [dateRange, setDateRange] = React.useState(null);
 	const handleSelectDate = () => setShowDateSelector(true);
 	const handleCloseDateCard = () => setShowDateSelector(false);
 

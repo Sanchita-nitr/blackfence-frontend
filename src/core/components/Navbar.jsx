@@ -81,9 +81,9 @@ const Navbar = () => {
 			],
 			perimeterfence: [
 				{ label: 'Dashboard', path: 'dashboard' },
-				{ label: 'Sensors', path: 'sensors' },
-				{ label: 'Alerts', path: 'alerts' },
-				{ label: 'Rules', path: 'rules' },
+				{ label: 'Vendor Directory', path: 'vendor-directory' },
+				{ label: 'Threat Inbox', path: 'threat-inbox' },
+				{ label: 'Reports', path: 'reports' },
 			],
 			netfence: [
 				{ label: 'Dashboard', path: 'dashboard' },

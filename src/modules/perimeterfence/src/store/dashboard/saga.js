@@ -41,7 +41,7 @@ import {
 	getVendorList,
 	getVendorStats,
 	postLoginDetails,
-} from '@/repositories/dashboard/dashboard';
+} from '../../repositories/dashboard/dashboard';
 
 export const watchVendorStat = latest(
 	fetchVendorStat,
