@@ -1,0 +1,14 @@
+version: "3.8"
+
+services:
+  gui:
+    image: vendor-fence-gui:latest
+    ports:
+      - "3000:3000"
+    networks:
+      - vendorfence
+    restart: always
+
+networks:
+  vendorfence:
+    external: true
