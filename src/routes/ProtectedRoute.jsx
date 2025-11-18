@@ -1,12 +1,12 @@
 // src/routes/ProtectedRoute.jsx
-import { Navigate } from "react-router-dom";
+import { Navigate } from 'react-router-dom';
 
 export default function ProtectedRoute({ children }) {
-  const isAuth = localStorage.getItem("isAuthenticated") === "true";
+	const isAuth = true; //localStorage.getItem("isAuthenticated") === "true";
 
-  if (!isAuth) {
-    return <Navigate to="/" replace />;
-  }
+	if (!isAuth) {
+		return <Navigate to='/' replace />;
+	}
 
-  return children;
+	return children;
 }
