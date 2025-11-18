@@ -154,7 +154,7 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
   const fetchFilters = async (selectedFilters = {}) => {
     setLoading(true);
     try {
-      const res = await fetch(`${VITE_REACT_URL}breachfence/api/v1/get-leak-filters`, {
+      const res = await fetch(`${VITE_REACT_URL}breachfence/api/v1/data-leaks/get-leak-filters`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
