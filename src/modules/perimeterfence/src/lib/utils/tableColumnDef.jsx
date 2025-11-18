@@ -1,3 +1,4 @@
+// tableColumnDef.jsx
 import { Link } from 'react-router-dom';
 import { getColorClass, ThreatTypeColors } from './color';
 import { formatDate } from './date';
@@ -15,22 +16,16 @@ export const vendorDirectoryTableColumns = [
     enableSorting: true,
     cell: ({ getValue }) => {
       const value = getValue();
-      if (isEmptyValue(value)) return <span className='text-gray-500'>N/A</span>;
-
+      if (isEmptyValue(value)) return <span className="text-gray-500">N/A</span>;
       return (
         <Link
-          to={`/vendor-risk-360?id=${encodeURIComponent(value)}`}
-          className='flex items-center gap-3'
+          to={`/vendor/${value}`}
+          className="flex items-center gap-3 hover:opacity-80 transition-opacity"
         >
-          <div className='w-8 h-8 rounded-full bg-pink-100 flex items-center justify-center text-pink-600 font-semibold text-sm'>
+          <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-semibold">
             {value.charAt(0)}
           </div>
-          <span
-            className='font-medium text-gray-900 truncate max-w-[200px]'
-            title={value}
-          >
-            {value}
-          </span>
+          <span className="font-medium text-gray-900">{value}</span>
         </Link>
       );
     },
@@ -43,11 +38,9 @@ export const vendorDirectoryTableColumns = [
     cell: ({ getValue }) => {
       const value = getValue();
       return (
-        <div className='flex gap-2'>
-          <span className={isEmptyValue(value) ? 'text-gray-500' : ''}>
-            {value || 'N/A'}
-          </span>
-        </div>
+        <span className="text-gray-700">
+          {value || 'N/A'}
+        </span>
       );
     },
     footer: (props) => props.column.id,
@@ -59,11 +52,9 @@ export const vendorDirectoryTableColumns = [
     cell: ({ getValue }) => {
       const value = getValue();
       return (
-        <div className='flex gap-2'>
-          <span className={isEmptyValue(value) ? 'text-gray-500' : ''}>
-            {value || 'N/A'}
-          </span>
-        </div>
+        <span className="text-gray-700">
+          {value || 'N/A'}
+        </span>
       );
     },
     footer: (props) => props.column.id,
@@ -74,16 +65,23 @@ export const vendorDirectoryTableColumns = [
     enableSorting: true,
     cell: ({ row }) => {
       const rowData = row.original;
-      const { totalThreats, easmThreats, breachThreats } = rowData;
+      const totalThreats = rowData.totalThreats;
+      const easmThreats = rowData.easmThreats;
+      const breachThreats = rowData.breachThreats;
 
       if (totalThreats === null || totalThreats === undefined) {
-        return <span className='text-gray-500'>N/A</span>;
+        return <span className="text-gray-500">N/A</span>;
       }
 
       return (
-        <div className='flex gap-2 items-center'>
-          <span>{totalThreats} Total Issues</span>
-          <StatBadge easmThreats={easmThreats} breachThreats={breachThreats} />
+        <div className="flex flex-col gap-1">
+          <span className="font-semibold text-gray-900">
+            {totalThreats} Total Issues
+          </span>
+          <div className="flex gap-2 text-sm">
+            <StatBadge label="EASM" value={easmThreats} />
+            <StatBadge label="Breach" value={breachThreats} />
+          </div>
         </div>
       );
     },
@@ -95,13 +93,11 @@ export const vendorDirectoryTableColumns = [
     enableSorting: true,
     cell: ({ getValue }) => {
       const rating = getValue();
-      if (isEmptyValue(rating)) return <span className='text-gray-500'>N/A</span>;
+      if (isEmptyValue(rating)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
       return (
-        <span
-          className={`px-3 py-1 rounded text-xs font-medium ${getColorClass(
-            rating
-          )}`}
-        >
+        <span className={`font-semibold ${getColorClass(rating)}`}>
           {rating}
         </span>
       );
@@ -112,11 +108,13 @@ export const vendorDirectoryTableColumns = [
     accessorKey: 'lastDetected',
     header: 'Last Detected Issue',
     enableSorting: true,
-    cell: ({ getValue }) => {
-      const value = getValue();
-      if (isEmptyValue(value)) return <span className='text-gray-500'>N/A</span>;
+    cell: (info) => {
+      const value = info.getValue();
+      if (isEmptyValue(value)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
       const formatted = formatDate(value, { showTime: true });
-      return <span className='text-gray-700 text-sm'>{formatted}</span>;
+      return <span className="text-gray-700">{formatted}</span>;
     },
     footer: (props) => props.column.id,
   },
@@ -127,21 +125,18 @@ const ThreatEnum = {
   BREACH: 'Credential Leak',
 };
 
-export const vendor360columns = [
+export const vendor360overviewcolumns = [
   {
     accessorKey: 'threattype',
     header: 'Issue Type',
     cell: ({ getValue }) => {
       const value = getValue();
-      if (isEmptyValue(value)) return <span className='text-gray-500'>N/A</span>;
+      if (isEmptyValue(value)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
       const threatType = value.toUpperCase();
       return (
-        <span
-          className={`w-fit h-[33px] p-2 rounded-[10px] text-xs font-medium flex items-center justify-center ${getColorClass(
-            threatType,
-            true
-          )}`}
-        >
+        <span className={ThreatTypeColors[threatType]}>
           {ThreatEnum[threatType] || value}
         </span>
       );
@@ -153,13 +148,11 @@ export const vendor360columns = [
     enableSorting: true,
     cell: ({ getValue }) => {
       const severity = getValue();
-      if (isEmptyValue(severity)) return <span className='text-gray-500'>N/A</span>;
+      if (isEmptyValue(severity)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
       return (
-        <span
-          className={`w-[63px] h-[33px] p-2 rounded-[10px] text-xs font-medium flex items-center justify-center ${getColorClass(
-            severity
-          )}`}
-        >
+        <span className={`font-semibold ${getColorClass(severity)}`}>
           {severity}
         </span>
       );
@@ -167,13 +160,75 @@ export const vendor360columns = [
     footer: (props) => props.column.id,
   },
   {
+    accessorKey: 'date',
+    header: 'Date',
+    enableSorting: true,
+    cell: (info) => {
+      const value = info.getValue();
+      if (isEmptyValue(value)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
+      const formatted = formatDate(value, { showTime: true });
+      return <span className="text-gray-700">{formatted}</span>;
+    },
+  },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    enableSorting: true,
+    cell: ({ getValue }) => {
+      const value = getValue();
+      return (
+        <div className="flex items-center">
+          <span className="text-gray-700">
+            {isEmptyValue(value) ? 'N/A' : value}
+          </span>
+        </div>
+      );
+    },
+  },
+];
+
+export const vulnerabilityColumns = [
+  {
+    accessorKey: 'threattype',
+    header: 'Issue Type',
+    cell: ({ getValue }) => {
+      const value = getValue();
+      if (isEmptyValue(value)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
+      return (
+        <span className={ThreatTypeColors.EASM}>
+          Vulnerability
+        </span>
+      );
+    },
+  },
+  {
+    accessorKey: 'severity',
+    header: 'Severity',
+    enableSorting: true,
+    cell: ({ getValue }) => {
+      const severity = getValue();
+      if (isEmptyValue(severity)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
+      return (
+        <span className={`font-semibold ${getColorClass(severity)}`}>
+          {severity}
+        </span>
+      );
+    },
+  },
+  {
     accessorKey: 'service',
     header: 'Service',
     cell: ({ getValue }) => {
       const value = getValue();
       return (
-        <span className='w-fit h-[33px] p-2 rounded-[10px] text-xs font-medium flex items-center justify-center'>
-          {isEmptyValue(value) ? <span className='text-gray-500'>N/A</span> : value}
+        <span className="text-gray-700">
+          {isEmptyValue(value) ? 'External Service' : value}
         </span>
       );
     },
@@ -184,8 +239,8 @@ export const vendor360columns = [
     cell: ({ getValue }) => {
       const value = getValue();
       return (
-        <span className='w-fit h-[33px] p-2 rounded-[10px] text-xs font-medium flex items-center justify-center'>
-          {isEmptyValue(value) ? <span className='text-gray-500'>N/A</span> : value}
+        <span className="text-gray-700">
+          {isEmptyValue(value) ? 'Security vulnerability detected' : value}
         </span>
       );
     },
@@ -194,11 +249,13 @@ export const vendor360columns = [
     accessorKey: 'date',
     header: 'Date',
     enableSorting: true,
-    cell: ({ getValue }) => {
-      const value = getValue();
-      if (isEmptyValue(value)) return <span className='text-gray-500'>N/A</span>;
+    cell: (info) => {
+      const value = info.getValue();
+      if (isEmptyValue(value)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
       const formatted = formatDate(value, { showTime: true });
-      return <span className='text-gray-700 text-sm'>{formatted}</span>;
+      return <span className="text-gray-700">{formatted}</span>;
     },
   },
   {
@@ -208,13 +265,104 @@ export const vendor360columns = [
     cell: ({ getValue }) => {
       const value = getValue();
       return (
-        <p className='text-[#030213] text-sm font-medium'>
-          {isEmptyValue(value) ? <span className='text-gray-500'>N/A</span> : value}
-        </p>
+        <div className="flex items-center">
+          <span className="text-gray-700">
+            {isEmptyValue(value) ? 'N/A' : value}
+          </span>
+        </div>
       );
     },
   },
 ];
+
+export const credentialLeaksColumns = [
+  {
+    accessorKey: 'threatType',
+    header: 'Issue Type',
+    cell: ({ getValue }) => {
+      // Get the actual threatType from API
+      const value = getValue()?.toUpperCase();
+      if (isEmptyValue(value)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
+      const displayText = value === 'BREACH' ? 'Credential Leak' : value;
+      return (
+        <span className={ThreatTypeColors.BREACH}>
+          {displayText}
+        </span>
+      );
+    },
+  },
+  {
+    accessorKey: 'severity',
+    header: 'Severity',
+    enableSorting: true,
+    cell: ({ getValue }) => {
+      // Get the actual severity from API (if it exists)
+      // For credential leaks, API might not return severity, so we default to CRITICAL
+      const severity = getValue()?.toUpperCase() || 'CRITICAL';
+      return (
+        <span className={`font-semibold ${getColorClass(severity)}`}>
+          {severity}
+        </span>
+      );
+    },
+  },
+  {
+    accessorKey: 'source',
+    header: 'Source',
+    cell: ({ getValue }) => {
+      const value = getValue();
+      return (
+        <span className="text-gray-700">
+          {isEmptyValue(value) ? 'N/A' : value}
+        </span>
+      );
+    },
+  },
+  {
+    accessorKey: 'email',
+    header: 'Email',
+    cell: ({ getValue }) => {
+      const value = getValue();
+      return (
+        <span className="text-gray-700">
+          {isEmptyValue(value) ? 'N/A' : value}
+        </span>
+      );
+    },
+  },
+  {
+    accessorKey: 'date',
+    header: 'Date Detected',
+    enableSorting: true,
+    cell: (info) => {
+      const value = info.getValue();
+      if (isEmptyValue(value)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
+      const formatted = formatDate(value, { showTime: true });
+      return <span className="text-gray-700">{formatted}</span>;
+    },
+  },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    enableSorting: true,
+    cell: ({ getValue }) => {
+      const value = getValue();
+      return (
+        <div className="flex items-center">
+          <span className="text-gray-700">
+            {isEmptyValue(value) ? 'N/A' : value}
+          </span>
+        </div>
+      );
+    },
+  },
+];
+
+export const vendor360columns = vendor360overviewcolumns;
 
 const truncateWords = (text, wordLimit) => {
   if (!text) return 'N/A';
@@ -227,12 +375,14 @@ export const threatInboxColumns = [
   {
     accessorKey: 'vendorName',
     header: 'Vendor Name',
-    cell: ({ getValue }) => {
-      const value = getValue();
-      if (isEmptyValue(value)) return <span className='text-gray-500'>N/A</span>;
+    cell: (info) => {
+      const value = info.getValue();
+      if (isEmptyValue(value)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
       const truncated = truncateWords(value, 2);
       return (
-        <span className='font-medium text-[#030213] text-sm' title={value}>
+        <span className="text-gray-900 font-medium">
           {truncated}
         </span>
       );
@@ -241,12 +391,14 @@ export const threatInboxColumns = [
   {
     accessorKey: 'vulnerability',
     header: 'Issue',
-    cell: ({ getValue }) => {
-      const value = getValue();
-      if (isEmptyValue(value)) return <span className='text-gray-500'>N/A</span>;
+    cell: (info) => {
+      const value = info.getValue();
+      if (isEmptyValue(value)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
       const truncated = truncateWords(value, 2);
       return (
-        <span className='font-medium text-[#030213] text-sm' title={value}>
+        <span className="text-gray-700">
           {truncated}
         </span>
       );
@@ -254,17 +406,14 @@ export const threatInboxColumns = [
   },
   {
     accessorKey: 'threattype',
-    header: 'Issue Type',
+    header: 'Issue Type ',
     cell: ({ getValue }) => {
       const value = getValue();
-      if (isEmptyValue(value)) return <span className='text-gray-500'>N/A</span>;
+      if (isEmptyValue(value)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
       return (
-        <span
-          className={`w-fit h-[33px] p-2 rounded-[10px] text-xs font-medium flex items-center justify-center ${getColorClass(
-            value,
-            true
-          )}`}
-        >
+        <span className={ThreatTypeColors[value]}>
           {ThreatEnum[value] || value}
         </span>
       );
@@ -272,16 +421,14 @@ export const threatInboxColumns = [
   },
   {
     accessorKey: 'severity',
-    header: 'Severity',
+    header: 'Severity ',
     cell: ({ getValue }) => {
       const value = getValue();
-      if (isEmptyValue(value)) return <span className='text-gray-500'>N/A</span>;
+      if (isEmptyValue(value)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
       return (
-        <span
-          className={`w-fit h-[33px] p-2 rounded-[10px] text-xs font-medium flex items-center justify-center ${getColorClass(
-            value
-          )}`}
-        >
+        <span className={`font-semibold ${getColorClass(value)}`}>
           {value}
         </span>
       );
@@ -290,15 +437,14 @@ export const threatInboxColumns = [
   {
     accessorKey: 'details',
     header: 'Issue Description',
-    cell: ({ getValue }) => {
-      const value = getValue();
-      if (isEmptyValue(value)) return <span className='text-gray-500'>N/A</span>;
+    cell: (info) => {
+      const value = info.getValue();
+      if (isEmptyValue(value)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
       const truncated = truncateWords(value, 3);
       return (
-        <span
-          className='font-medium text-[#030213] text-md max-w-xs inline-block'
-          title={value}
-        >
+        <span className="text-gray-700">
           {truncated}
         </span>
       );
@@ -307,11 +453,13 @@ export const threatInboxColumns = [
   {
     accessorKey: 'date',
     header: 'Detected On',
-    cell: ({ getValue }) => {
-      const value = getValue();
-      if (isEmptyValue(value)) return <span className='text-gray-500'>N/A</span>;
+    cell: (info) => {
+      const value = info.getValue();
+      if (isEmptyValue(value)) {
+        return <span className="text-gray-500">N/A</span>;
+      }
       const formatted = formatDate(value, { showTime: true });
-      return <span className='text-gray-700 text-sm'>{formatted}</span>;
+      return <span className="text-gray-700">{formatted}</span>;
     },
   },
 ];

@@ -1,5 +1,5 @@
 export const RiskColors = {
-  Critical: 'bg-[#FDEDED] text-[#D32F2F]',
+  Critical: 'bg-[#FDEDED] text-[#D32F2F] rouded-md',
   High: 'bg-[#FBE8E8] text-[#661E1C]',
   Medium: 'bg-[#FCF395] text-[#774614]',
   Low: 'bg-[#D8FADE] text-[#096F1C]',
