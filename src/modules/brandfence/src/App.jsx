@@ -2,6 +2,8 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import ThreatIntelligence from "./pages/ThreatIntelligence/ThreatIntelligence";
+import Takedown from "./pages/Takedowns/Takedowns";
+import Reports from "./pages/Reports/Reports";
 import Navbar from "../../../core/components/Navbar";
 
 export default function Brandfence() {
@@ -25,6 +27,8 @@ export default function Brandfence() {
           <Route path="/" element={<Login />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="threat-intelligence" element={<ThreatIntelligence />} />
+          <Route path="takedowns" element={<Takedown />} />
+          <Route path="reports" element={<Reports />} />
         </Routes>
       </div>
     </div>

@@ -1,4 +1,4 @@
-/*  TrendOverTime.jsx - Updated to use separate PeriodFilter component  */
+/*  TrendOverTime.jsx - Updated to use separate PeriodFilter component with timeline  */
 import React, { useState, useEffect, useRef } from "react";
 import {
   LineChart,
@@ -33,6 +33,7 @@ const TrendOverTime = ({ onError }) => {
   const [availableSeverities, setAvailableSeverities] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [timelineLabel, setTimelineLabel] = useState("");
 
   /* ---------- Line config: Total = Green Dashed ---------- */
   const lineConfig = {
@@ -70,6 +71,20 @@ const TrendOverTime = ({ onError }) => {
     )}.${ms}Z`;
   };
 
+  /* ---------- Get Timeline Label ---------- */
+  const getTimelineLabel = (start, end) => {
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    
+    if (timeRange === "7 days") {
+      // For 7 days, show date range like "Nov 11 - Nov 18"
+      return `${monthNames[start.getMonth()]} ${start.getDate()} - ${monthNames[end.getMonth()]} ${end.getDate()}`;
+    } else if (timeRange === "3 Months" || timeRange === "12 Months") {
+      // For months, show month range like "Aug - Oct"
+      return `${monthNames[start.getMonth()]} - ${monthNames[end.getMonth()]}`;
+    }
+    return "";
+  };
+
   /* ---------- Payload ---------- */
   const getPayload = () => {
     const selectedSeverities = Object.entries(selected)
@@ -96,6 +111,8 @@ const TrendOverTime = ({ onError }) => {
       period,
       start_date: formatRequestDate(start),
       end_date: formatRequestDate(end),
+      startObj: start,
+      endObj: end,
     };
   };
 
@@ -107,6 +124,9 @@ const TrendOverTime = ({ onError }) => {
       try {
         const payload = getPayload();
         console.log("Request:", payload);
+
+        // Set timeline label
+        setTimelineLabel(getTimelineLabel(payload.startObj, payload.endObj));
 
         const { data } = await axios.post(
           `${BASE_URL}breachfence/api/v1/dashboard/get-trend-over-time`,
@@ -144,8 +164,24 @@ const TrendOverTime = ({ onError }) => {
         }
 
         // Map trend_counts (Week 1, Mon, etc.)
-        const rows = Object.entries(res.trend_counts).map(([label, total]) => {
-          const point = { date: label };
+        const rows = Object.entries(res.trend_counts).map(([label, total], index) => {
+          let displayLabel = label;
+          
+          // For 3 months and 12 months, convert "Week X" to month-based labels
+          if ((timeRange === "3 Months" || timeRange === "12 Months") && label.startsWith("Week")) {
+            const weekNum = parseInt(label.split(" ")[1]) - 1;
+            const startDate = new Date(payload.startObj);
+            startDate.setDate(startDate.getDate() + (weekNum * 7));
+            
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const month = monthNames[startDate.getMonth()];
+            const startDay = startDate.getDate();
+            const endDay = Math.min(startDay + 6, new Date(startDate.getFullYear(), startDate.getMonth() + 1, 0).getDate());
+            
+            displayLabel = `${month} ${startDay}-${endDay}`;
+          }
+          
+          const point = { date: displayLabel, originalLabel: label };
           point.TOTAL = total;
 
           // Add all severity values (0 if empty)
@@ -166,10 +202,10 @@ const TrendOverTime = ({ onError }) => {
         });
 
         // Sort by label
-        if (timeRange === "3 Months") {
+        if (timeRange === "3 Months" || timeRange === "12 Months") {
           rows.sort((a, b) => {
-            const weekA = parseInt(a.date.split(" ")[1]);
-            const weekB = parseInt(b.date.split(" ")[1]);
+            const weekA = parseInt(a.originalLabel.split(" ")[1]);
+            const weekB = parseInt(b.originalLabel.split(" ")[1]);
             return weekA - weekB;
           });
         } else if (timeRange === "7 days") {
@@ -278,11 +314,16 @@ const TrendOverTime = ({ onError }) => {
     <div className="bg-white rounded-lg shadow p-6">
       {/* Header + Legend + Period */}
       <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-1">
-          <h3 className="text-lg font-semibold text-gray-800">
-            Trend Over Time
-          </h3>
-          <InfoTooltip text="Visualise leak surges and declines over time and correlate them with company events" />
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-1">
+            <h3 className="text-lg font-semibold text-gray-800">
+              Trend Over Time
+            </h3>
+            <InfoTooltip text="Visualise leak surges and declines over time and correlate them with company events" />
+          </div>
+          {timelineLabel && (
+            <span className="text-sm text-gray-500">{timelineLabel}</span>
+          )}
         </div>
 
         <div className="flex items-center gap-3">
