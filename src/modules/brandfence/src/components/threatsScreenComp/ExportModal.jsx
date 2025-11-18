@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { VITE_REACT_URL } from "../../../../../../config";
-
+ 
 export default function ExportModal({
   open,
   onClose,
@@ -11,16 +11,16 @@ export default function ExportModal({
   const [exportName, setExportName] = useState("Threat_Report");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-
+ 
   useEffect(() => {
     if (open) {
       setError("");
       if (!exportName.trim()) setExportName("Threat_Report");
     }
   }, [open]);
-
+ 
   if (!open) return null;
-
+ 
   const onDownload = async () => {
     setError("");
     if (!selectedIds || selectedIds.length === 0) {
@@ -31,13 +31,13 @@ export default function ExportModal({
       setError("Please enter a file name.");
       return;
     }
-
+ 
     const payload = {
       thread_id: selectedIds,
       export_name: exportName.trim(),
       export_type: exportType,
     };
-
+ 
     setSending(true);
     try {
       const res = await fetch(apiUrl, {
@@ -45,24 +45,24 @@ export default function ExportModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-
+ 
       if (!res.ok) {
         const text = await res.text().catch(() => "");
         throw new Error(text || `Export failed (status ${res.status})`);
       }
-
+ 
       const contentType = res.headers.get("content-type") || "";
       let blob;
       let filename = `${exportName.trim().replace(/[^\w\-]+/g, "_")}.${exportType === "pdf" ? "pdf" : "xlsx"}`;
-
+ 
       if (contentType.includes("application/json")) {
         const json = await res.json();
         const base64Data = json.file_data || json.data?.file_data;
         const fileNameFromApi = json.file_name || json.data?.file_name;
-
+ 
         if (!base64Data) throw new Error("No file data received from server.");
         if (fileNameFromApi) filename = fileNameFromApi;
-
+ 
         const byteCharacters = atob(base64Data);
         const byteNumbers = new Array(byteCharacters.length);
         for (let i = 0; i < byteCharacters.length; i++) {
@@ -72,12 +72,12 @@ export default function ExportModal({
         const mimeType = exportType === "pdf"
           ? "application/pdf"
           : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-
+ 
         blob = new Blob([byteArray], { type: mimeType });
       } else {
         blob = await res.blob();
       }
-
+ 
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -86,7 +86,7 @@ export default function ExportModal({
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-
+ 
       onClose?.();
     } catch (e) {
       setError(e.message || "Failed to export.");
@@ -94,7 +94,7 @@ export default function ExportModal({
       setSending(false);
     }
   };
-
+ 
   return (
     <div className="fixed inset-0 z-[100] bg-black/40 flex items-center justify-center p-4">
       <div className="bg-white w-full max-w-md rounded-xl shadow-xl">
@@ -108,12 +108,12 @@ export default function ExportModal({
             x
           </button>
         </div>
-
+ 
         <div className="p-5 space-y-4">
           <p className="text-sm text-gray-600">
             Select the type you would like to export.
           </p>
-
+ 
           <div className="inline-flex items-center rounded-lg border overflow-hidden">
             <button
               onClick={() => setExportType("excel")}
@@ -142,7 +142,7 @@ export default function ExportModal({
               PDF File
             </button>
           </div>
-
+ 
           <div>
             <input
               type="text"
@@ -152,14 +152,14 @@ export default function ExportModal({
               className="w-full border rounded-lg px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-
+ 
           {error && (
             <div className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-md px-3 py-2">
               {error}
             </div>
           )}
         </div>
-
+ 
         <div className="px-5 pb-5">
           <button
             onClick={onDownload}
