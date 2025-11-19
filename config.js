@@ -1,1 +1,1 @@
-export const VITE_REACT_URL = "https://blackfence.test.saptanglabs.com/blackfence-api/";
+export const VITE_REACT_URL = "https://blackfence.demo.saptanglabs.com/blackfence-api/";
