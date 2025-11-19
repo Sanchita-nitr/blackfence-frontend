@@ -1,0 +1,3 @@
+window.__APP_CONFIG__ = {
+  VITE_REACT_URL: "$VITE_REACT_URL"
+};

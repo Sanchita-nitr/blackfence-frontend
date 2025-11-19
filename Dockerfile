@@ -1,33 +1,32 @@
 # 1️⃣ Build stage
 FROM node:20 AS build
 
-
 WORKDIR /app
 
-# Copy package files
 COPY package.json pnpm-lock.yaml ./
-
-# Install pnpm globally
 RUN npm install -g pnpm
-
-# Install dependencies
 RUN pnpm install --frozen-lockfile
 
-# Debug: Verify Vite installation
-RUN ls -la /app/node_modules/vite/bin || echo "Vite binary not found"
-
-# Copy the rest of the application code
 COPY . .
-
-# Build the Vite app
 RUN pnpm run build
+
 
 # 2️⃣ Production image
 FROM nginx:alpine
 
+# Copy built assets
 COPY --from=build /app/dist /usr/share/nginx/html
 
+# Copy custom nginx config
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
+# Copy runtime config template (must be inside dist folder)
+COPY public/config.js /usr/share/nginx/html/config.js
+
+# Install envsubst for runtime variable replacement
+RUN apk add --no-cache gettext
+
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+
+# 🧠 Replace environment variables in config.js at container startup
+CMD ["/bin/sh", "-c", "envsubst < /usr/share/nginx/html/config.js > /usr/share/nginx/html/config.js && nginx -g 'daemon off;'"]
