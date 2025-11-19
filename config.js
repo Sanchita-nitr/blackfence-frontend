@@ -1,1 +1,1 @@
-export const VITE_REACT_URL = import.meta.env.VITE_REACT_URL;
+export const VITE_REACT_URL = "https://blackfence.test.saptanglabs.com/blackfence-api/";
