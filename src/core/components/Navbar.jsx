@@ -1,5 +1,5 @@
 // Navbar.jsx
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { Bell, ChevronDown } from 'lucide-react';
 import logo from '../../assets/Logo.svg';
@@ -10,6 +10,8 @@ const Navbar = () => {
 	const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 	const [activeTab, setActiveTab] = useState('BrandFence');
 	const [activeRightTab, setActiveRightTab] = useState('Dashboard');
+	const [openDropdown, setOpenDropdown] = useState(null);
+	const dropdownRef = useRef(null);
 
 	// Hardcoded configuration
 	const config = {
@@ -60,24 +62,28 @@ const Navbar = () => {
 	const rightNavTemplates = useMemo(
 		() => ({
 			brandfence: [
-				{ label: 'Dashboard', path: 'dashboard', hasDropdown: true },
-				{
-					label: 'Threat Intelligence',
-					path: 'threat-intelligence',
+				{ 
+					label: 'Dashboard', 
+					path: 'dashboard', 
 					hasDropdown: true,
+					dropdownItems: [
+						{ label: 'Threat Intelligence', path: 'threat-intelligence' }
+					]
 				},
-				{ label: 'Events', path: 'events' },
-				{ label: 'Groups', path: 'groups' },
+				{ label: 'Takedowns', path: 'takedowns' },
+				{ label: 'Reports', path: 'reports' },
 			],
 			breachfence: [
-				{ label: 'Dashboard', path: 'dashboard', hasDropdown: true },
-				{
-					label: 'Threat Intelligence',
-					path: 'threat-intelligence',
+				{ 
+					label: 'Dashboard', 
+					path: 'dashboard', 
 					hasDropdown: true,
+					dropdownItems: [
+						{ label: 'Threat Intelligence', path: 'threat-intelligence' }
+					]
 				},
-				{ label: 'Events', path: 'events' },
-				{ label: 'Groups', path: 'groups' },
+				{ label: 'Takedowns', path: 'takedowns' },
+				{ label: 'Reports', path: 'reports' },
 			],
 			perimeterfence: [
 				{ label: 'Dashboard', path: 'dashboard' },
@@ -97,12 +103,22 @@ const Navbar = () => {
 					label: 'Session & Behaviour Analysis',
 					path: 'session-and-behaviour-analysis',
 				},
-				// { label: 'Events', path: 'events' },
-				// { label: 'Groups', path: 'groups' },
 			],
 		}),
 		[]
 	);
+
+	// Close dropdown when clicking outside
+	useEffect(() => {
+		const handleClickOutside = (event) => {
+			if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+				setOpenDropdown(null);
+			}
+		};
+
+		document.addEventListener('mousedown', handleClickOutside);
+		return () => document.removeEventListener('mousedown', handleClickOutside);
+	}, []);
 
 	// Get current module key from activeTab
 	const getCurrentModuleKey = () => {
@@ -118,6 +134,10 @@ const Navbar = () => {
 		return template.map((item) => ({
 			...item,
 			route: `/${moduleKey}/${item.path}`,
+			dropdownItems: item.dropdownItems?.map(dropItem => ({
+				...dropItem,
+				route: `/${moduleKey}/${dropItem.path}`
+			}))
 		}));
 	};
 
@@ -142,9 +162,24 @@ const Navbar = () => {
 				const moduleKey = module ? module.toLowerCase() : 'brandfence';
 				const template =
 					rightNavTemplates[moduleKey] || rightNavTemplates.brandfence;
+				
+				// Check main nav items
 				const rightMatch = template.find((item) => item.path === subRoute);
 				if (rightMatch) {
 					setActiveRightTab(rightMatch.label);
+				} else {
+					// Check dropdown items
+					for (const item of template) {
+						if (item.dropdownItems) {
+							const dropdownMatch = item.dropdownItems.find(
+								(dropItem) => dropItem.path === subRoute
+							);
+							if (dropdownMatch) {
+								setActiveRightTab(item.label);
+								break;
+							}
+						}
+					}
 				}
 			} else {
 				setActiveRightTab('Dashboard');
@@ -161,13 +196,26 @@ const Navbar = () => {
 	const handleLeftNavClick = (label, route) => {
 		setActiveTab(label);
 		setActiveRightTab('Dashboard'); // Reset to Dashboard when switching modules
+		setOpenDropdown(null); // Close any open dropdown
 		navigate(route);
 	};
 
 	// Navigation handler for right nav items
-	const handleRightNavClick = (label, route) => {
-		setActiveRightTab(label);
-		navigate(route);
+	const handleRightNavClick = (label, route, hasDropdown) => {
+		if (hasDropdown) {
+			setOpenDropdown(openDropdown === label ? null : label);
+		} else {
+			setActiveRightTab(label);
+			setOpenDropdown(null);
+			navigate(route);
+		}
+	};
+
+	// Handle dropdown item click
+	const handleDropdownItemClick = (parentLabel, itemRoute) => {
+		setActiveRightTab(parentLabel);
+		setOpenDropdown(null);
+		navigate(itemRoute);
 	};
 
 	const rightNavItems = getRightNavItems();
@@ -247,46 +295,70 @@ const Navbar = () => {
 					className={`flex-1 ${config.rightBgColor} flex items-center justify-between px-4 py-3 ml-7`}
 				>
 					{/* Right Nav Items */}
-					<div className='flex items-center space-x-8'>
+					<div className='flex items-center space-x-8' ref={dropdownRef}>
 						{rightNavItems.map((item, index) => (
-							<button
-								key={index}
-								onClick={() => handleRightNavClick(item.label, item.route)}
-								className='relative flex items-center font-medium group'
-								style={{
-									fontSize: config.fontSize,
-									lineHeight: '20px',
-									letterSpacing: '0%',
-									fontWeight: config.fontWeight,
-								}}
-							>
-								<span
-									className={`${
-										activeRightTab === item.label
-											? config.rightNavActiveColor
-											: `${config.rightNavInactiveColor} hover:text-gray-900`
-									}`}
+							<div key={index} className='relative'>
+								<button
+									onClick={() => handleRightNavClick(item.label, item.route, item.hasDropdown)}
+									className='relative flex items-center font-medium group'
+									style={{
+										fontSize: config.fontSize,
+										lineHeight: '20px',
+										letterSpacing: '0%',
+										fontWeight: config.fontWeight,
+									}}
 								>
-									{item.label}
-								</span>
-								{item.hasDropdown && (
-									<ChevronDown
-										className={`w-4 h-4 ml-1 ${
+									<span
+										className={`${
 											activeRightTab === item.label
 												? config.rightNavActiveColor
-												: config.rightNavInactiveColor
+												: `${config.rightNavInactiveColor} hover:text-gray-900`
 										}`}
-									/>
+									>
+										{item.label}
+									</span>
+									{item.hasDropdown && (
+										<ChevronDown
+											className={`w-4 h-4 ml-1 transition-transform ${
+												openDropdown === item.label ? 'rotate-180' : ''
+											} ${
+												activeRightTab === item.label
+													? config.rightNavActiveColor
+													: config.rightNavInactiveColor
+											}`}
+										/>
+									)}
+									{activeRightTab === item.label && (
+										<div
+											className={`absolute -bottom-3 left-0 right-0 h-0.5 ${config.rightNavActiveColor.replace(
+												'text-',
+												'bg-'
+											)}`}
+										></div>
+									)}
+								</button>
+
+								{/* Dropdown Menu */}
+								{item.hasDropdown && openDropdown === item.label && (
+									<div className='absolute top-full left-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1'>
+										{item.dropdownItems?.map((dropItem, dropIndex) => (
+											<button
+												key={dropIndex}
+												onClick={() => handleDropdownItemClick(item.label, dropItem.route)}
+												className='block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors'
+												style={{
+													fontSize: config.fontSize,
+													lineHeight: '20px',
+													letterSpacing: '0%',
+													fontWeight: config.fontWeight,
+												}}
+											>
+												{dropItem.label}
+											</button>
+										))}
+									</div>
 								)}
-								{activeRightTab === item.label && (
-									<div
-										className={`absolute -bottom-3 left-0 right-0 h-0.5 ${config.rightNavActiveColor.replace(
-											'text-',
-											'bg-'
-										)}`}
-									></div>
-								)}
-							</button>
+							</div>
 						))}
 					</div>
 

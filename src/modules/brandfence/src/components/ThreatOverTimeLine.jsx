@@ -178,7 +178,7 @@ const ThreatDashboard = () => {
     });
   };
 
-  /* ---------- Custom Tooltip – Pascal Case ---------- */
+  /* ---------- Custom Tooltip – Pascal Case with Descending Order ---------- */
   const CustomTooltip = ({ active, payload, label }) => {
     if (!active || !payload || payload.length === 0) return null;
 
@@ -195,12 +195,15 @@ const ThreatDashboard = () => {
       return { ...item, value: pl ? pl.value : 0 };
     });
 
+    // Sort values in descending order by value
+    const sortedValues = values.sort((a, b) => b.value - a.value);
+
     const displayLabel = leftFilter === '3months' ? pascalWeekMap[label] || label : label;
 
     return (
       <div className="bg-white p-3 rounded-md border border-gray-200 shadow-sm text-xs">
         <p className="font-medium text-gray-900 mb-1">{displayLabel}</p>
-        {values.map(({ label, value, color }) => (
+        {sortedValues.map(({ label, value, color }) => (
           <div key={label} className="flex items-center gap-2 mt-1">
             <div className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />
             <span className="text-gray-700">{label}:</span>
@@ -483,7 +486,7 @@ const ThreatDashboard = () => {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <h3 className="text-md font-semibold text-gray-900">Action Center</h3>
-              <InfoTooltip text="Takedown request status and history" />
+              <InfoTooltip text="Historical timeline showing how threat volume changed across severity levels within the selected date range." />
             </div>
           </div>
 
