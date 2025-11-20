@@ -340,7 +340,7 @@ const TrendOverTime = ({ onError }) => {
       <div className="relative mb-4" ref={dropdownRef}>
         <button
           onClick={() => setShowDropdown((prev) => !prev)}
-          className="flex items-center justify-between w-[10%] px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="flex items-center justify-between w-[12%] px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <span className="text-gray-700">Severity options</span>
           <ChevronDown

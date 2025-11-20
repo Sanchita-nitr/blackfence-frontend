@@ -22,7 +22,7 @@ export default function Brandfence() {
       )}
 
       {/* ✅ Add top padding so content doesn’t hide behind navbar */}
-      <div className={!hideNavbar ? "pt-16" : ""}>
+      <div className={!hideNavbar ? "pt-2" : ""}>
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="dashboard" element={<Dashboard />} />
