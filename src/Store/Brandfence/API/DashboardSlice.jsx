@@ -1,7 +1,17 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import Axios from "../../../axiosConfig/axiosConfig";
 
-export const criticalThreatsSummary = createAsyncThunk(
+const initialState = {
+  isLoading: false,
+  isError: "",
+  criticalThreatsSummaryData: {},
+  threatLandscapeData: {},
+  trendOverTimeData: {},
+  recentThreadsData: {},
+  actionStatusData: {},
+};
+
+export const criticalThreatsSummaryApi = createAsyncThunk(
   "dashboard/get-critical-threats-summary",
   (dataToPost) => {
     return Axios(
@@ -12,12 +22,53 @@ export const criticalThreatsSummary = createAsyncThunk(
   }
 );
 
+export const threatLandscapeApi = createAsyncThunk(
+  "get-threat-landscape",
+  (dataToPost) => {
+    return Axios(
+      "brandfence/api/v1/dashboard/get-threat-landscape",
+      "post",
+      dataToPost
+    );
+  }
+);
+
+export const trendOverTimeApi = createAsyncThunk(
+  "get-trend-over-time",
+  (dataToPost) => {
+    return Axios(
+      "brandfence/api/v1/dashboard/get-trend-over-time",
+      "post",
+      dataToPost
+    );
+  }
+);
+
+export const actionStatusApi = createAsyncThunk(
+  "get-action-status",
+  (dataToPost) => {
+    return Axios(
+      "brandfence/api/v1/dashboard/get-action-status",
+      "post",
+      dataToPost
+    );
+  }
+);
+
+export const recentThreadsApi = createAsyncThunk(
+  "get-recent-threads",
+  (dataToPost) => {
+    return Axios(
+      "brandfence/api/v1/dashboard/get-recent-threads",
+      "get",
+      dataToPost
+    );
+  }
+);
+
 export const overviewDashboardSlice = createSlice({
   name: "OverviewDashboard",
-  initialState: {
-    isLoading: false,
-    isError: "",
-  },
+  initialState,
   reducers: {
     changeError(state, action) {
       state.isError = action.payload;
@@ -25,14 +76,69 @@ export const overviewDashboardSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(criticalThreatsSummary.pending, (state) => {
+      .addCase(criticalThreatsSummaryApi.pending, (state) => {
         state.isLoading = true;
       })
-      .addCase(criticalThreatsSummary.fulfilled, (state, action) => {
+      .addCase(criticalThreatsSummaryApi.fulfilled, (state, action) => {
+        // console.log("Fulfilled data:", action.payload.data.data);
         state.isLoading = false;
         state.isError = "";
+        state.criticalThreatsSummaryData = action.payload.data.data;
       })
-      .addCase(criticalThreatsSummary.rejected, (state) => {
+
+      .addCase(criticalThreatsSummaryApi.rejected, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(threatLandscapeApi.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(threatLandscapeApi.fulfilled, (state, action) => {
+        // console.log("Fulfilled data:", action.payload.data.data);
+        state.isLoading = false;
+        state.isError = "";
+        state.threatLandscapeData = action.payload.data.data;
+      })
+
+      .addCase(threatLandscapeApi.rejected, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(trendOverTimeApi.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(trendOverTimeApi.fulfilled, (state, action) => {
+        // console.log("Fulfilled data:", action.payload.data.data);
+        state.isLoading = false;
+        state.isError = "";
+        state.trendOverTimeData = action.payload.data.data;
+      })
+
+      .addCase(trendOverTimeApi.rejected, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(actionStatusApi.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(actionStatusApi.fulfilled, (state, action) => {
+        // console.log("Fulfilled data:", action.payload.data.data);
+        state.isLoading = false;
+        state.isError = "";
+        state.actionStatusData = action.payload.data.data;
+      })
+
+      .addCase(actionStatusApi.rejected, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(recentThreadsApi.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(recentThreadsApi.fulfilled, (state, action) => {
+        // console.log("Fulfilled data:", action.payload.data.data);
+        state.isLoading = false;
+        state.isError = "";
+        state.recentThreadsData = action.payload.data.data;
+      })
+
+      .addCase(recentThreadsApi.rejected, (state) => {
         state.isLoading = false;
       });
   },
