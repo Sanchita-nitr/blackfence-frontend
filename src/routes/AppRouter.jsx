@@ -1,11 +1,11 @@
 import { lazy, Suspense, useState, useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import LoadingSpinner from '../core/components/Loader';
 import Login from '../pages/Login/Login';
 import ProtectedRoute from './ProtectedRoute';
 import Navbar from '../core/components/Navbar';
 
-// Import from the root index files (not from src/App.jsx)
+// Import from the root index files
 const Botfence = lazy(() => import('../modules/botfence'));
 const Perimeterfence = lazy(() => import('../modules/perimeterfence'));
 const Breachfence = lazy(() => import('../modules/breachfence'));
@@ -24,6 +24,28 @@ export default function AppRouter() {
 		};
 
 		checkAuth();
+
+		// Listen for storage changes (login/logout from other tabs)
+		const handleStorageChange = (e) => {
+			if (e.key === 'isAuthenticated') {
+				setIsAuth(e.newValue === 'true');
+			}
+		};
+
+		window.addEventListener('storage', handleStorageChange);
+
+		// Listen for custom auth events (login/logout from same tab)
+		const handleAuthChange = () => {
+			const authStatus = localStorage.getItem('isAuthenticated') === 'true';
+			setIsAuth(authStatus);
+		};
+
+		window.addEventListener('authChange', handleAuthChange);
+
+		return () => {
+			window.removeEventListener('storage', handleStorageChange);
+			window.removeEventListener('authChange', handleAuthChange);
+		};
 	}, []);
 
 	// Show loading spinner while checking authentication
@@ -34,47 +56,27 @@ export default function AppRouter() {
 	return (
 		<Suspense fallback={<LoadingSpinner />}>
 			<Routes>
-				{/* Public route — redirect to dashboard if already logged in */}
+				{/* Public route */}
 				<Route
 					path='/'
 					element={
-						isAuth ? <Navigate to='/brandfence/dashboard' replace /> : <Login />
+						isAuth ? <Navigate to='/brandfence/dashboard' replace /> : <Login setIsAuth={setIsAuth} />
 					}
 				/>
-				<Route path='/' element={<Navbar />}>
-					{/* Protected Routes */}
-					<Route
-						path='/breachfence/*'
-						element={
-							<ProtectedRoute>
-								<Breachfence />
-							</ProtectedRoute>
-						}
-					/>
-					<Route
-						path='/brandfence/*'
-						element={
-							<ProtectedRoute>
-								<Brandfence />
-							</ProtectedRoute>
-						}
-					/>
-					<Route
-						path='/botfence/*'
-						element={
-							<ProtectedRoute>
-								<Botfence />
-							</ProtectedRoute>
-						}
-					/>
-					<Route
-						path='/perimeterfence/*'
-						element={
-							<ProtectedRoute>
-								<Perimeterfence />
-							</ProtectedRoute>
-						}
-					/>
+				
+				{/* Protected Routes with Navbar */}
+				<Route
+					path='/'
+					element={
+						<ProtectedRoute>
+							<Navbar />
+						</ProtectedRoute>
+					}
+				>
+					<Route path='breachfence/*' element={<Breachfence />} />
+					<Route path='brandfence/*' element={<Brandfence />} />
+					<Route path='botfence/*' element={<Botfence />} />
+					<Route path='perimeterfence/*' element={<Perimeterfence />} />
 				</Route>
 
 				{/* Catch all route - redirect to home */}
