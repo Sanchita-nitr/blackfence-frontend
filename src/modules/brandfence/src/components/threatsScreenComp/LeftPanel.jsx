@@ -7,7 +7,6 @@ import exportsIcon from "../../assets/dataLeaksIcons/downloadIcon.svg";
 import youtubeIcon from "../../assets/Logo.png";
 import facebookIcon from "../../assets/Logo.png";
 import instagramIcon from "../../assets/Logo.png";
-import { VITE_REACT_URL } from "../../../../../../config";
 import greenTickIcon from "../../assets/greenTick.svg";
 import redTickIcon from "../../assets/redTick.svg";
 import yellowTickIcon from "../../assets/YellowTick.svg";
@@ -16,9 +15,11 @@ import dateFilterIcon from "../../assets/dateFilter.svg";
 import leftMoveIcon from "../../assets/leftMove.svg";
 import rightMoveIcon from "../../assets/rightMove.svg";
 import ExportModal from "../../components/threatsScreenComp/ExportModal";
-
-const DEFAULT_API_URL = `${VITE_REACT_URL}brandfence/api/v1/threats-data/getthreats`;
-const UPDATE_BOOKMARK_API = `${VITE_REACT_URL}brandfence/api/v1/threats-data/update-threats`;
+import {
+  threatsApi,
+  updateThreatsApi,
+} from "../../../../../Store/Brandfence/API/ThreatsSlice";
+import { useDispatch } from "react-redux";
 
 function mapSeverityToLevel(sev) {
   if (!sev) return "low";
@@ -85,7 +86,6 @@ export default function LeftPanel({
   jsonData,
   expandedGroups,
   toggleGroup,
-  apiUrl = DEFAULT_API_URL,
   search = "",
   filters = null,
   icons = [youtubeIcon, facebookIcon, instagramIcon],
@@ -95,6 +95,7 @@ export default function LeftPanel({
   selectedThreatId,
   onApplyDateRange,
 }) {
+  const dispatch = useDispatch();
   const [items, setItems] = useState([]);
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -161,29 +162,18 @@ export default function LeftPanel({
         : { filters: {} }),
     };
 
-    const controller = new AbortController();
+    let cancelled = false;
     setLoading(true);
     setError(null);
 
-    fetch(apiUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          const text = await res.text().catch(() => "");
-          throw new Error(`API error ${res.status}: ${text || res.statusText}`);
-        }
-        return res.json();
-      })
+    // call Redux thunk instead of fetch
+    dispatch(threatsApi(payload))
+      .unwrap()
       .then((resp) => {
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || cancelled) return;
 
-        const dataRoot = resp?.data || {};
+        // assuming API shape is same as before: { data: { results, total, ... } }
+        const dataRoot = resp?.data.data || {};
         const results = Array.isArray(dataRoot.results) ? dataRoot.results : [];
         const total = Number(dataRoot.total || results.length || 0);
 
@@ -206,21 +196,28 @@ export default function LeftPanel({
         }
       })
       .catch((err) => {
-        if (!mountedRef.current) return;
-        if (err.name === "AbortError") return;
-        setError(err.message || "Failed to fetch threat data");
+        if (!mountedRef.current || cancelled) return;
+        setError(err?.message || "Failed to fetch threat data");
         setItems([]);
         setTotalItems(0);
       })
       .finally(() => {
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || cancelled) return;
         setLoading(false);
       });
 
+    // cleanup
     return () => {
-      controller.abort();
+      cancelled = true;
     };
-  }, [apiUrl, currentPage, itemsPerPage, search, JSON.stringify(filters)]);
+  }, [
+    // apiUrl,
+    currentPage,
+    itemsPerPage,
+    search,
+    dispatch,
+    JSON.stringify(filters),
+  ]);
 
   function toggleSelect(id) {
     setSelectedIds((prev) => {
@@ -282,16 +279,13 @@ export default function LeftPanel({
     );
 
     try {
-      const res = await fetch(UPDATE_BOOKMARK_API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ thread_id: [id], bookmark: next }),
-      });
+      await dispatch(
+        updateThreatsApi({
+          thread_id: [id],
+          bookmark: next,
+        })
+      ).unwrap(); // throws if thunk is rejected
 
-      if (!res.ok) {
-        const txt = await res.text().catch(() => "");
-        throw new Error(txt || `HTTP ${res.status}`);
-      }
       // success → nothing else to do
     } catch (e) {
       // revert optimistic change
@@ -301,7 +295,6 @@ export default function LeftPanel({
         )
       );
       console.error("Bookmark update failed:", e);
-      // optional UX; replace with your toast if you have one
       alert("Failed to update bookmark. Please try again.");
     } finally {
       setBookmarkingIds((prev) => {

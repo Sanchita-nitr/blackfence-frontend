@@ -7,7 +7,6 @@ import FilterModal from "../../components/threatsScreenComp/FilterModal";
 import youtubeIcon from "../../assets/Logo.png";
 import facebookIcon from "../../assets/Logo.png";
 import instagramIcon from "../../assets/Logo.png";
-import { VITE_REACT_URL } from "../../../../../../config";
 
 export default function ThreatIntelligenceLayout() {
   // Server-driven state
@@ -126,7 +125,6 @@ export default function ThreatIntelligenceLayout() {
             expandedGroups={expandedGroups}
             toggleGroup={toggleGroup}
             icons={icons}
-            apiUrl={`${VITE_REACT_URL}brandfence/api/v1/threats-data/getthreats`}
             search={debouncedSearch}
             filters={filters}
             onOpenFilters={() => setIsFilterModalOpen(true)}
@@ -144,7 +142,6 @@ export default function ThreatIntelligenceLayout() {
             selectedProfileIndex={selectedProfileIndex}
             // new prop for selected threat id and base url for API
             selectedThreatId={selectedThreatId}
-            selectedThreatApiUrl={`${VITE_REACT_URL}brandfence/api/v1/threats-data/get-selected-threat`}
           />
         </div>
       </div>
@@ -152,7 +149,6 @@ export default function ThreatIntelligenceLayout() {
       <FilterModal
         isOpen={isFilterModalOpen}
         onClose={() => setIsFilterModalOpen(false)}
-        apiUrl={`${VITE_REACT_URL}brandfence/api/v1/threats-data/get-threats-filters`}
         initialSelected={filters}
         onApply={(selectedFilters) => {
           setFilters((prev) => ({ ...prev, ...selectedFilters }));
