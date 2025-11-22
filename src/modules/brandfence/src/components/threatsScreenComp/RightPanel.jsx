@@ -4,8 +4,9 @@ import ThreatMonthHeatMap from "../../components/threatsScreenComp/threatMonthHe
 import StatisticsCard from "../../components/threatsScreenComp/statisticsComp";
 import AssetReuseCard from "../../components/threatsScreenComp/screenShotComp";
 import Tab from "../../components/tab/tab";
-import { VITE_REACT_URL } from "../../../../../../config";
 import ExportModal from "../../components/threatsScreenComp/ExportModal";
+import { selectedThreatsApi } from "../../../../../Store/Brandfence/API/ThreatsSlice";
+import { useDispatch } from "react-redux";
 
 function formatDateShort(iso) {
   if (!iso) return "";
@@ -28,8 +29,8 @@ export default function RightPanel({
   selectedProfileData,
   selectedProfileIndex,
   selectedThreatId,
-  selectedThreatApiUrl = `${VITE_REACT_URL}brandfence/api/v1/threats-data/get-selected-threat`,
 }) {
+  const dispatch = useDispatch();
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -52,40 +53,34 @@ export default function RightPanel({
       return;
     }
 
-    const controller = new AbortController();
+    let cancelled = false;
     setLoading(true);
     setError(null);
 
-    fetch(selectedThreatApiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ threat_id: selectedThreatId }),
-      signal: controller.signal,
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          const text = await res.text().catch(() => "");
-          throw new Error(`API error ${res.status}: ${text || res.statusText}`);
-        }
-        return res.json();
+    dispatch(
+      selectedThreatsApi({
+        threat_id: selectedThreatId,
       })
+    )
+      .unwrap()
       .then((resp) => {
-        if (!mountedRef.current) return;
-        setDetail(resp?.data ?? null);
+        if (!mountedRef.current || cancelled) return;
+        setDetail(resp?.data.data ?? null);
       })
       .catch((err) => {
-        if (!mountedRef.current) return;
-        if (err.name === "AbortError") return;
-        setError(err.message || "Failed to load threat detail");
+        if (!mountedRef.current || cancelled) return;
+        setError(err?.message || "Failed to load threat detail");
         setDetail(null);
       })
       .finally(() => {
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || cancelled) return;
         setLoading(false);
       });
 
-    return () => controller.abort();
-  }, [selectedThreatId, selectedThreatApiUrl]);
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedThreatId, dispatch, mountedRef]);
 
   // convenience getters with safe fallbacks
   const title =

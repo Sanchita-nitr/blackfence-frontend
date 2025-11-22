@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import { VITE_REACT_URL } from "../../../../../../config";
+import { threatsFilterApi } from "../../../../../Store/Brandfence/API/ThreatsSlice";
+import { useDispatch } from "react-redux";
 
 export default function FilterModal({
   isOpen,
   onClose,
-  apiUrl = VITE_REACT_URL + "brandfence/api/v1/threats-data/get-threats-filters",
   initialSelected = {},
   onApply,
 }) {
+  const dispatch = useDispatch();
   const [options, setOptions] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -16,53 +17,44 @@ export default function FilterModal({
   // When modal opens, fetch filter options
   useEffect(() => {
     if (!isOpen) return;
-
-    let mounted = true;
+    let cancelled = false;
     setLoading(true);
     setError(null);
 
-    fetch(apiUrl, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          const text = await res.text().catch(() => "");
-          throw new Error(
-            `Filters API ${res.status}: ${text || res.statusText}`
-          );
-        }
-        return res.json();
-      })
+    dispatch(threatsFilterApi())
+      .unwrap()
       .then((resp) => {
-        if (!mounted) return;
-        const data = resp?.data || {};
+        if (cancelled) return;
+
+        const data = resp?.data.data || {};
+        // console.log("Fetched filter options:", data);
         setOptions(data);
+
         const initial = initialSelected || {};
-        const newSelected = {};
+        const updatedSelected = {};
+
         Object.keys(data).forEach((k) => {
-          newSelected[k] =
+          updatedSelected[k] =
             Array.isArray(initial[k]) && initial[k].length > 0
               ? initial[k]
               : [];
         });
-        setSelected(newSelected);
+
+        setSelected(updatedSelected);
       })
       .catch((err) => {
-        if (!mounted) return;
-        setError(err.message || "Failed to load filters");
+        if (cancelled) return;
+        setError(err?.message || "Failed to load filters");
       })
       .finally(() => {
-        if (!mounted) return;
+        if (cancelled) return;
         setLoading(false);
       });
 
     return () => {
-      mounted = false;
+      cancelled = true;
     };
-  }, [isOpen, apiUrl, JSON.stringify(initialSelected)]);
+  }, [isOpen, dispatch, JSON.stringify(initialSelected)]);
 
   // If initialSelected changes while modal closed & reopened, reflect it
   useEffect(() => {
