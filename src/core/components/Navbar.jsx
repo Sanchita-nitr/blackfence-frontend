@@ -1,16 +1,20 @@
-// Navbar.jsx – FINAL VERSION (Your exact design + correct behavior)
+// Navbar.jsx – With Redux Logout Integration
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { Bell, ChevronDown, Check } from 'lucide-react';
+import { useDispatch } from 'react-redux';
+import { Bell, ChevronDown, Check, LogOut } from 'lucide-react';
 import logo from '../../assets/Logo.svg';
+import { logoutUser } from '../../Store/Login/LoginSlice';
 
 const Navbar = () => {
 	const navigate = useNavigate();
 	const location = useLocation();
+	const dispatch = useDispatch();
 	const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 	const [activeTab, setActiveTab] = useState('BrandFence');
-	const [displayRightTab, setDisplayRightTab] = useState('Dashboard'); // Controls visible label
+	const [displayRightTab, setDisplayRightTab] = useState('Dashboard');
 	const [openDropdown, setOpenDropdown] = useState(null);
+	const [isLoggingOut, setIsLoggingOut] = useState(false);
 	const dropdownRef = useRef(null);
 
 	// ───── YOUR ORIGINAL CONFIG (unchanged) ─────
@@ -154,6 +158,26 @@ const Navbar = () => {
 		navigate(route);
 	};
 
+	// ───── LOGOUT HANDLER WITH REDUX ─────
+	const handleLogout = async () => {
+		try {
+			setIsLoggingOut(true);
+			setIsUserMenuOpen(false);
+			
+			// Dispatch logout action
+			await dispatch(logoutUser()).unwrap();
+			
+			// Navigate to login page
+			navigate('/', { replace: true });
+		} catch (error) {
+			console.error('Logout failed:', error);
+			// Even if API fails, still navigate to login (localStorage is already cleared in the slice)
+			navigate('/', { replace: true });
+		} finally {
+			setIsLoggingOut(false);
+		}
+	};
+
 	const rightNavItems = getRightNavItems();
 
 	return (
@@ -217,7 +241,6 @@ const Navbar = () => {
 												? config.rightNavActiveColor
 												: `${config.rightNavInactiveColor} hover:text-gray-900`
 										}`}>
-											{/* Show selected child label */}
 											{isActive && item.hasDropdown && item.dropdownItems?.some(d => d.label === displayRightTab)
 												? displayRightTab
 												: item.label}
@@ -259,7 +282,7 @@ const Navbar = () => {
 						})}
 					</div>
 
-					{/* User Controls – 100% original */}
+					{/* User Controls – Updated with Redux Logout */}
 					<div className='flex items-center space-x-4'>
 						<button className='relative p-2 transition-colors rounded-lg hover:bg-gray-200'>
 							<Bell className={`w-5 h-5 ${config.notificationIconColor}`} />
@@ -270,6 +293,7 @@ const Navbar = () => {
 								onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
 								className={`${config.avatarSize} ${config.userAvatarBgColor} text-white rounded-full flex items-center justify-center font-medium hover:opacity-90 transition-opacity`}
 								style={{ fontSize: config.fontSize, fontWeight: config.fontWeight }}
+								disabled={isLoggingOut}
 							>
 								AK
 							</button>
@@ -277,11 +301,13 @@ const Navbar = () => {
 							{isUserMenuOpen && (
 								<div className='absolute right-0 z-50 w-48 py-1 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg'>
 									<button
-										onClick={() => { localStorage.setItem('isAuthenticated', 'false'); window.location.href = '/'; }}
-										className='block w-full px-4 py-2 text-left text-gray-700 hover:bg-gray-100'
+										onClick={handleLogout}
+										disabled={isLoggingOut}
+										className='flex items-center w-full px-4 py-2 text-left text-gray-700 hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
 										style={{ fontSize: config.fontSize, fontWeight: config.fontWeight }}
 									>
-										Logout
+										<LogOut className="w-4 h-4 mr-2" />
+										{isLoggingOut ? 'Logging out...' : 'Logout'}
 									</button>
 								</div>
 							)}

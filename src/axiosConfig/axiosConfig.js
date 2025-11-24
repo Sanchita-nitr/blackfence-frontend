@@ -1,7 +1,6 @@
 import axios from "axios";
 import { VITE_REACT_URL } from "../../config";
 
-// const apiEndPoint = import.meta.env.VITE_REACT_URL;
 const apiEndPoint = VITE_REACT_URL;
 
 const Axios = (path, type, payload) => {
@@ -14,11 +13,23 @@ const Axios = (path, type, payload) => {
       return null;
     }
   };
-  const apiKey = getLocalStorage("apiKey");
-  const Header = {
-    "x-access-token": apiKey,
-    "Content-Type": "application/json",
-  };
+
+  const token = getLocalStorage("authToken");
+  
+  // Conditional header based on path
+  let Header;
+  if (path === "auth/login") {
+    // No authorization header for login
+    Header = {
+      // "Content-Type": "application/json",
+    };
+  } else {
+    // Include authorization header for all other requests
+    Header = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
+  }
 
   const axiosInstance = axios.create({
     baseURL: apiEndPoint,
