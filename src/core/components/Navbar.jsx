@@ -40,7 +40,7 @@ const Navbar = () => {
 		{ label: 'BrandFence', route: '/brandfence/dashboard', key: 'brandfence' },
 		{ label: 'BreachFence', route: '/breachfence/dashboard', key: 'breachfence' },
 		{ label: 'PerimeterFence', route: '/perimeterfence/dashboard', key: 'perimeterfence' },
-		{ label: 'NetFence', route: '/netfence/dashboard', key: 'netfence' },
+		// { label: 'NetFence', route: '/netfence/dashboard', key: 'netfence' },
 		{ label: 'BotFence', route: '/botfence/dashboard', key: 'botfence' },
 	], []);
 
