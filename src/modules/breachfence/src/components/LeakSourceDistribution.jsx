@@ -1,9 +1,9 @@
 // LeakSourceDistribution.jsx (Updated)
 import { useEffect, useState, useMemo } from "react";
-import axios from "axios";
 import PeriodDropdown from "../../../../core/components/PeriodDropdown";
 import InfoTooltip from "../../../../core/components/InfoTip";
-import { VITE_REACT_URL } from "../../../../../config.js";
+import { useDispatch } from "react-redux";
+import { leakSourceDistributionApi } from "../../../../Store/Breachfence/BreachDashboardSlice";
 
 function LeakSourceDistribution() {
   const [distribution, setDistribution] = useState([]);
@@ -11,8 +11,7 @@ function LeakSourceDistribution() {
   const [error, setError] = useState(null);
   const [selectedFilter, setSelectedFilter] = useState("Last Month");
   const [dropdownOpen, setDropdownOpen] = useState(false);
-
-  const BASE_URL = VITE_REACT_URL;
+  const dispatch = useDispatch();
 
   const filters = [
     { label: "Today", value: "today" },
@@ -37,29 +36,43 @@ function LeakSourceDistribution() {
           .join(" ")
       : "";
 
-  const fetchDistribution = async (filterValue) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const { data } = await axios.post(
-        `${BASE_URL}breachfence/api/v1/dashboard/get-leak-source-distribution`,
-        { search: filterValue }
-      );
-      if (data.success) setDistribution(data.data?.distribution ?? []);
-      else setError("Failed to fetch data");
-    } catch (e) {
-      console.error(e);
-      setError("Error loading data");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
     const selectedOption = filters.find((opt) => opt.label === selectedFilter);
-    if (selectedOption) {
-      fetchDistribution(selectedOption.value);
-    }
+    if (!selectedOption) return;
+
+    let cancelled = false;
+
+    const fetchDistribution = async (filterValue) => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const res = await dispatch(
+          leakSourceDistributionApi({ search: filterValue })
+        ).unwrap();
+
+        const data = res?.data ?? res;
+
+        if (!data?.success) {
+          throw new Error(data?.message || "Failed to fetch data");
+        }
+
+        if (cancelled) return;
+        setDistribution(data.data?.distribution ?? []);
+      } catch (e) {
+        console.error(e);
+        if (cancelled) return;
+        setError("Error loading data");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    fetchDistribution(selectedOption.value);
+
+    return () => {
+      cancelled = true;
+    };
   }, [selectedFilter]);
 
   const groupedData = useMemo(() => {

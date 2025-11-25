@@ -1,7 +1,8 @@
 import React from "react";
 import TickIcon from "../Assests/TickIcon.svg";
 import DownloadIcon from "../Assests/DownloadIcon.svg";
-import { VITE_REACT_URL } from "../../../../../../../config";
+import { useDispatch } from "react-redux";
+import { threatsExportApi } from "../../../../../../Store/Breachfence/BreachThreatsSlice";
 
 const severityColor = {
   CRITICAL: "bg-[#FF718B] text-[#FFFFFF]",
@@ -17,22 +18,31 @@ export function DataLeaksTable({
   selectedIds = [],
   setSelectedIds,
 }) {
-  const BASE_URL = VITE_REACT_URL;
+  const dispatch = useDispatch();
 
   const handleDownload = async (id) => {
     try {
-      const response = await fetch(`${BASE_URL}breachfence/api/v1/data-leaks/get-export-data`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: [id] }),
+      const res = await dispatch(threatsExportApi({ ids: [id] })).unwrap();
+
+      const payload = res?.data ?? res;
+      const fileString = payload?.data;
+
+      if (!fileString) throw new Error("No file data received");
+
+      // Convert binary string → Uint8Array
+      const byteArray = new Uint8Array(fileString.length);
+      for (let i = 0; i < fileString.length; i++) {
+        byteArray[i] = fileString.charCodeAt(i) & 0xff;
+      }
+
+      const blob = new Blob([byteArray], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
 
-      if (!response.ok) throw new Error("Failed to download file");
-      const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `leak-${id}.xlsx`;
+      a.download = `leak-${id}.xlsx`; // keep filename pattern
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
@@ -98,25 +108,30 @@ export function DataLeaksTable({
 
                   <td className="py-3 px-4">
                     <span
-                      className={`w-fit rounded-[10px] px-2 py-2 flex items-center justify-center text-xs ${severityColor[item.severity] ||
+                      className={`w-fit rounded-[10px] px-2 py-2 flex items-center justify-center text-xs ${
+                        severityColor[item.severity] ||
                         "bg-[#7FE47E] text-[#000000]"
-                        }`}
+                      }`}
                     >
                       {item.severity
-                        ? item.severity.charAt(0).toUpperCase() + item.severity.slice(1).toLowerCase()
+                        ? item.severity.charAt(0).toUpperCase() +
+                          item.severity.slice(1).toLowerCase()
                         : "—"}
                     </span>
                   </td>
 
-                  <td className="py-3 px-4">{item.status
-                        ? item.status.charAt(0).toUpperCase() + item.status.slice(1).toLowerCase()
-                        : "—"}</td>
+                  <td className="py-3 px-4">
+                    {item.status
+                      ? item.status.charAt(0).toUpperCase() +
+                        item.status.slice(1).toLowerCase()
+                      : "—"}
+                  </td>
                   <td className="py-3 px-4 text-[#6B6B6B]">
                     {item.created
                       ? new Date(item.created).toLocaleString("en-IN", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })
                       : "—"}
                   </td>
 

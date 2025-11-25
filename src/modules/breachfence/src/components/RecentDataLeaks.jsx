@@ -8,33 +8,16 @@ import { Search } from "lucide-react";
 import TickIcon from "./ThreatIntelligenceComponents/Assests/TickIcon.svg";
 import DownloadIcon from "./ThreatIntelligenceComponents/Assests/DownloadIcon.svg";
 import InfoTooltip from "../../../../core/components/InfoTip";
-import { VITE_REACT_URL } from "../../../../../config";
-
-const BASE_URL = VITE_REACT_URL;
-const API_URL = `${BASE_URL}breachfence/api/v1/dashboard/get-recent-data-leaks`;
-
-const fetchLeaksData = async (searchValue = "") => {
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ search: searchValue }),
-    });
-
-    if (!response.ok) throw new Error(`Error ${response.status}`);
-    const data = await response.json();
-    return data?.data?.results || [];
-  } catch (error) {
-    console.error("API Error:", error);
-    throw new Error(error.message || "Failed to fetch leaks data.");
-  }
-};
+import { useDispatch } from "react-redux";
+import { recentDataLeakApi } from "../../../../Store/Breachfence/BreachDashboardSlice";
+import { threatsExportApi } from "../../../../Store/Breachfence/BreachThreatsSlice";
 
 function RecentDataLeaks() {
   const [leaksData, setLeaksData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const dispatch = useDispatch();
 
   const debounce = (fn, delay) => {
     let timer;
@@ -44,18 +27,31 @@ function RecentDataLeaks() {
     };
   };
 
-  const getLeaks = useCallback(async (searchValue = "") => {
-    setIsLoading(true);
-    try {
-      const data = await fetchLeaksData(searchValue);
-      setLeaksData(data);
-      setError(null);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const getLeaks = useCallback(
+    async (searchValue = "") => {
+      setIsLoading(true);
+      try {
+        const res = await dispatch(
+          recentDataLeakApi({ search: searchValue })
+        ).unwrap();
+
+        const data = res?.data ?? res;
+
+        if (!data?.success) {
+          throw new Error(data?.message || "Failed to fetch leaks data.");
+        }
+
+        const results = data?.data?.results || data?.data || [];
+        setLeaksData(results);
+        setError(null);
+      } catch (err) {
+        setError(err.message || "Something went wrong");
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [dispatch]
+  );
 
   useEffect(() => {
     getLeaks();
@@ -76,14 +72,23 @@ function RecentDataLeaks() {
 
   const handleDownload = async (id) => {
     try {
-      const response = await fetch(`${BASE_URL}breachfence/api/v1/data-leaks/get-export-data`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: [id] }),
+      const res = await dispatch(threatsExportApi({ ids: [id] })).unwrap();
+
+      const payload = res?.data ?? res;
+      const fileString = payload?.data;
+
+      if (!fileString) throw new Error("No file data received");
+
+      // Convert binary string → Uint8Array
+      const byteArray = new Uint8Array(fileString.length);
+      for (let i = 0; i < fileString.length; i++) {
+        byteArray[i] = fileString.charCodeAt(i) & 0xff;
+      }
+
+      const blob = new Blob([byteArray], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
 
-      if (!response.ok) throw new Error("Failed to download file");
-      const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -289,7 +294,6 @@ function RecentDataLeaks() {
           </table>
         </div>
       </div>
-
     </div>
   );
 }
