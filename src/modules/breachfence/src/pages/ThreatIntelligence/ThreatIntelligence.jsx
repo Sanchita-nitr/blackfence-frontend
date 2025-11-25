@@ -5,7 +5,9 @@ import { DataLeaksTable } from "../../components/ThreatIntelligenceComponents/Co
 import { LeakDetailsDrawer } from "../../components/ThreatIntelligenceComponents/Components/LeakDetailsDrawer";
 import { FilterDrawer } from "../../components/ThreatIntelligenceComponents/Components/FilterDrawer";
 import Navbar from "../../../../../core/components/Navbar";
-import { VITE_REACT_URL } from "../../../../../../config";
+import { useDispatch } from "react-redux";
+import { leaksApi } from "../../../../../Store/Breachfence/BreachThreatsSlice";
+import { threatsExportApi } from "../../../../../Store/Breachfence/BreachThreatsSlice";
 
 export default function ThreatIntelligence() {
   const [leaks, setLeaks] = useState([]);
@@ -18,9 +20,9 @@ export default function ThreatIntelligence() {
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
   const [filters, setFilters] = useState({});
   const [selectedIds, setSelectedIds] = useState([]);
+  const dispatch = useDispatch();
 
   const itemsPerPage = 10;
-  const BASE_URL = VITE_REACT_URL;
 
   const fetchLeaks = async (
     pageNum = 1,
@@ -30,28 +32,27 @@ export default function ThreatIntelligence() {
   ) => {
     setLoading(true);
     try {
-      const response = await fetch(`${BASE_URL}breachfence/api/v1/data-leaks/getleaks`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const res = await dispatch(
+        leaksApi({
           page: pageNum,
           items_per_page: itemsPerPage,
           user_type: selectedType,
           search: searchQuery,
           filters: appliedFilters,
-        }),
-      });
+        })
+      ).unwrap();
 
-      const result = await response.json();
-      if (result.success) {
-        setLeaks(result.data.results || []);
-        setTotal(result.data.total || 0);
-        setPage(result.data.page || 1);
+      const data = res?.data ?? res;
+
+      if (data?.success) {
+        setLeaks(data.data?.results || []);
+        setTotal(data.data?.total || 0);
+        setPage(data.data?.page || 1);
       } else {
         setLeaks([]);
       }
-    } catch (error) {
-      console.error("Failed to fetch leaks:", error);
+    } catch (e) {
+      console.error("Failed to fetch leaks:", e);
       setLeaks([]);
     } finally {
       setLoading(false);
@@ -64,19 +65,36 @@ export default function ThreatIntelligence() {
 
   const handleExportSelected = async () => {
     if (selectedIds.length === 0) return;
+
     try {
-      const response = await fetch(`${BASE_URL}breachfence/api/v1/data-leaks/get-export-data`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: selectedIds }),
+      const res = await dispatch(
+        threatsExportApi({ ids: selectedIds })
+      ).unwrap();
+
+      // Axios response or raw:
+      const payload = res?.data ?? res; // { data: 'PK...', status: 200 }
+
+      const fileString = payload?.data; // <-- this long "PK..." string
+      if (!fileString) {
+        throw new Error("No file data received");
+      }
+
+      // Convert binary string → Uint8Array
+      const byteArray = new Uint8Array(fileString.length);
+      for (let i = 0; i < fileString.length; i++) {
+        byteArray[i] = fileString.charCodeAt(i) & 0xff;
+      }
+
+      const blob = new Blob([byteArray], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
 
-      if (!response.ok) throw new Error("Export failed");
-      const blob = await response.blob();
+      const fileName = "selected-leaks.xlsx";
+
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "selected-leaks.xlsx";
+      a.download = fileName;
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);

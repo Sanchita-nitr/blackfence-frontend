@@ -10,9 +10,7 @@ import DownloadIcon from "./ThreatIntelligenceComponents/Assests/DownloadIcon.sv
 import InfoTooltip from "../../../../core/components/InfoTip";
 import { useDispatch } from "react-redux";
 import { recentDataLeakApi } from "../../../../Store/Breachfence/BreachDashboardSlice";
-import { VITE_REACT_URL } from "../../../../../config";
-
-const BASE_URL = VITE_REACT_URL;
+import { threatsExportApi } from "../../../../Store/Breachfence/BreachThreatsSlice";
 
 function RecentDataLeaks() {
   const [leaksData, setLeaksData] = useState([]);
@@ -74,17 +72,23 @@ function RecentDataLeaks() {
 
   const handleDownload = async (id) => {
     try {
-      const response = await fetch(
-        `${BASE_URL}breachfence/api/v1/data-leaks/get-export-data`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ids: [id] }),
-        }
-      );
+      const res = await dispatch(threatsExportApi({ ids: [id] })).unwrap();
 
-      if (!response.ok) throw new Error("Failed to download file");
-      const blob = await response.blob();
+      const payload = res?.data ?? res;
+      const fileString = payload?.data;
+
+      if (!fileString) throw new Error("No file data received");
+
+      // Convert binary string → Uint8Array
+      const byteArray = new Uint8Array(fileString.length);
+      for (let i = 0; i < fileString.length; i++) {
+        byteArray[i] = fileString.charCodeAt(i) & 0xff;
+      }
+
+      const blob = new Blob([byteArray], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;

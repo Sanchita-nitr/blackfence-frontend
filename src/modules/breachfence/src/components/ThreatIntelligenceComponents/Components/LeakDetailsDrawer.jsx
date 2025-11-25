@@ -4,9 +4,8 @@ import DownloadIcon from "../Assests/DownloadIcon.svg";
 import ListIcon from "../Assests/ListIcon.svg";
 import NotifyIcon from "../Assests/NotifyIcon.svg";
 import TickIcon from "../Assests/TickIcon.svg";
-import { VITE_REACT_URL } from "../../../../../../../config";
-
-const BASE_URL = VITE_REACT_URL;
+import { useDispatch } from "react-redux";
+import { threatsExportApi } from "../../../../../../Store/Breachfence/BreachThreatsSlice";
 
 const formatDate = (dateString) => {
   if (!dateString) return "N/A";
@@ -37,22 +36,30 @@ const severityColor = {
 };
 
 export function LeakDetailsDrawer({ leak, onClose }) {
-  console.log(leak, "leak");
+  // console.log(leak, "leak");
 
   if (!leak) return null;
-  const BASE_URL = VITE_REACT_URL;
-  
+  const dispatch = useDispatch();
 
   const handleDownload = async (id) => {
     try {
-      const response = await fetch(`${BASE_URL}breachfence/api/v1/data-leaks/get-export-data`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: [id] }),
+      const res = await dispatch(threatsExportApi({ ids: [id] })).unwrap();
+
+      const payload = res?.data ?? res;
+      const fileString = payload?.data;
+
+      if (!fileString) throw new Error("No file data received");
+
+      // Convert binary string → Uint8Array
+      const byteArray = new Uint8Array(fileString.length);
+      for (let i = 0; i < fileString.length; i++) {
+        byteArray[i] = fileString.charCodeAt(i) & 0xff;
+      }
+
+      const blob = new Blob([byteArray], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
 
-      if (!response.ok) throw new Error("Failed to download file");
-      const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
