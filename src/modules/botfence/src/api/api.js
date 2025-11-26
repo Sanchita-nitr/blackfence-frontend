@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'http://127.0.0.1:8000';
+const BASE_URL = 'https://rm.prod-rayadgroup.com';
 
 // Fetch Top Blocked IPs
 export const getTopBlockedIps = async () => {
