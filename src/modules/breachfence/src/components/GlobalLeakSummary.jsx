@@ -1,18 +1,16 @@
 import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
-import { AlertCircle } from "lucide-react";
 import { useState, useEffect } from "react";
-import axios from "axios";
 import PeriodDropdown from "../../../../core/components/PeriodDropdown";
 import InfoTooltip from "../../../../core/components/InfoTip";
-import { VITE_REACT_URL } from "../../../../../config.js";
+import { useDispatch } from "react-redux";
+import { leaksSummaryApi } from "../../../../Store/Breachfence/BreachDashboardSlice";
 
 function GlobalLeakSummary({ onError }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedSummarySort, setSelectedSummarySort] = useState("Last Month");
   const [summaryData, setSummaryData] = useState(null);
   const [loading, setLoading] = useState(true);
-
-  const BASE_URL = VITE_REACT_URL;
+  const dispatch = useDispatch();
 
   const calculateWidth = (value) => {
     const minWidth = 34;
@@ -23,67 +21,72 @@ function GlobalLeakSummary({ onError }) {
   };
 
   useEffect(() => {
-    fetchLeaksSummary();
-  }, [selectedSummarySort]);
+    let cancelled = false;
 
-  const fetchLeaksSummary = async () => {
-    try {
-      setLoading(true);
-      if (onError) onError(null);
+    const fetchLeaksSummary = async () => {
+      try {
+        setLoading(true);
+        onError?.(null);
 
-      const { data } = await axios.post(
-        `${BASE_URL}breachfence/api/v1/dashboard/get-leaks-summary`,
-        { sort: selectedSummarySort.toLowerCase().replace(" ", "_") }
-      );
+        const sortKey = selectedSummarySort.toLowerCase().replace(" ", "_");
+        const resp = await dispatch(
+          leaksSummaryApi({ sort: sortKey })
+        ).unwrap();
+        const data = resp?.data ?? resp;
 
-      if (!data.success) throw new Error(data.message ?? "Failed");
+        if (!data?.success) throw new Error(data?.message ?? "Failed");
 
-      const transformed = {
-        totalLeakedRecords: data.data?.total_leaks ?? 0,
-        severityCounts: {
-          critical: data.data?.critical ?? 0,
-          high: data.data?.high ?? 0,
-          medium: data.data?.medium ?? 0,
-          low: data.data?.low ?? 0,
-        },
-        urgentLeaks: data.data?.urgent_leaks ?? [],
-      };
-      setSummaryData(transformed);
-    } catch (err) {
-      console.error(err);
-      if (onError)
-        onError({
+        if (cancelled) return;
+        setSummaryData({
+          totalLeakedRecords: data.data?.total_leaks ?? 0,
+          severityCounts: {
+            critical: data.data?.critical ?? 0,
+            high: data.data?.high ?? 0,
+            medium: data.data?.medium ?? 0,
+            low: data.data?.low ?? 0,
+          },
+          urgentLeaks: data.data?.urgent_leaks ?? [],
+        });
+      } catch (err) {
+        if (cancelled) return;
+
+        onError?.({
           component: "GlobalLeakSummary",
           message: err.message,
           timestamp: new Date().toISOString(),
         });
 
-      // Fallback data
-      setSummaryData({
-        totalLeakedRecords: 34856,
-        severityCounts: { critical: 12, high: 45, medium: 120, low: 89 },
-        urgentLeaks: [
-          {
-            severity: "critical",
-            message:
-              "2 admin accounts exposed in fresh malware log (Redline Stealer)",
-          },
-          {
-            severity: "critical",
-            message:
-              "8,560 corporate emails identified in new dark web credential reset",
-          },
-          {
-            severity: "critical",
-            message:
-              "Immediate password reset required for 2 high-profile accounts",
-          },
-        ],
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
+        setSummaryData({
+          totalLeakedRecords: 34856,
+          severityCounts: { critical: 12, high: 45, medium: 120, low: 89 },
+          urgentLeaks: [
+            {
+              severity: "critical",
+              message:
+                "2 admin accounts exposed in fresh malware log (Redline Stealer)",
+            },
+            {
+              severity: "critical",
+              message:
+                "8,560 corporate emails identified in new dark web credential reset",
+            },
+            {
+              severity: "critical",
+              message:
+                "Immediate password reset required for 2 high-profile accounts",
+            },
+          ],
+        });
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    fetchLeaksSummary();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedSummarySort]);
 
   const getSeverityColor = (s) => {
     const map = {
@@ -249,7 +252,9 @@ function GlobalLeakSummary({ onError }) {
             </CardTitle>
             <InfoTooltip text="Quick view of your organisation's most urgent and critical data leaks." />
           </div>
-          <div className="text-xs md:text-sm text-gray-500">{getDateRange()}</div>
+          <div className="text-xs md:text-sm text-gray-500">
+            {getDateRange()}
+          </div>
         </div>
 
         <div className="mt-2 md:mt-0 w-full md:w-auto flex justify-end">
@@ -294,7 +299,6 @@ function GlobalLeakSummary({ onError }) {
         </div>
       </CardContent>
     </Card>
-
   );
 }
 

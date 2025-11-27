@@ -3,7 +3,8 @@ import { useState, useEffect, useMemo } from "react";
 import { PieChart, Pie, Cell } from "recharts";
 import PeriodDropdown from "../../../../core/components/PeriodDropdown";
 import InfoTooltip from "../../../../core/components/InfoTip";
-import { VITE_REACT_URL } from "../../../../../config.js";
+import { useDispatch } from "react-redux";
+import { leaksBreakdownApi } from "../../../../Store/Breachfence/BreachDashboardSlice";
 
 function LeakedRecordsBreakdown({ onError }) {
   const [pieData, setPieData] = useState([]);
@@ -12,8 +13,7 @@ function LeakedRecordsBreakdown({ onError }) {
   const [selectedBreakdownSort, setSelectedBreakdownSort] =
     useState("Last Month");
   const [dropdownOpen, setDropdownOpen] = useState(false);
-
-  const BASE_URL = VITE_REACT_URL;
+  const dispatch = useDispatch();
 
   const sortOptions = [
     { label: "Today", value: "today" },
@@ -28,51 +28,64 @@ function LeakedRecordsBreakdown({ onError }) {
 
   useEffect(() => {
     const sel = sortOptions.find((o) => o.label === selectedBreakdownSort);
-    if (sel) fetchLeaksBreakdown(sel.value);
-  }, [selectedBreakdownSort]);
+    if (!sel) return;
 
-  const fetchLeaksBreakdown = async (sort) => {
-    try {
-      setLoading(true);
-      if (onError) onError(null);
+    let cancelled = false;
 
-      const res = await fetch(`${BASE_URL}breachfence/api/v1/dashboard/get-leaks-breakdown`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sort }),
-      });
+    const fetchLeaksBreakdown = async (sort) => {
+      try {
+        setLoading(true);
+        onError?.(null);
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (!data.success) throw new Error(data.message ?? "Failed");
+        // use Redux thunk
+        const res = await dispatch(leaksBreakdownApi({ sort })).unwrap();
 
-      const colors = { CUSTOMER: "#3B82F6", EMPLOYEE: "#1E40AF" };
-      const transformed = Object.entries(data.data.user_type).map(([k, v]) => ({
-        name: k,
-        value: Number(v),
-        color: colors[k] || "#60A5FA",
-      }));
+        const data = res?.data ?? res;
 
-      setPieData(transformed);
-      setTotal(data.data.total_leaks);
-    } catch (err) {
-      console.error(err);
-      if (onError)
-        onError({
+        if (!data?.success) {
+          throw new Error(data?.message ?? "Failed");
+        }
+
+        if (cancelled) return;
+
+        const colors = { CUSTOMER: "#3B82F6", EMPLOYEE: "#1E40AF" };
+        const transformed = Object.entries(data.data.user_type).map(
+          ([k, v]) => ({
+            name: k,
+            value: Number(v),
+            color: colors[k] || "#60A5FA",
+          })
+        );
+
+        setPieData(transformed);
+        setTotal(data.data.total_leaks);
+      } catch (err) {
+        if (cancelled) return;
+
+        console.error(err);
+        onError?.({
           component: "LeakedRecordsBreakdown",
           message: err.message,
           timestamp: new Date().toISOString(),
         });
 
-      setPieData([
-        { name: "CUSTOMER", value: 91.59, color: "#3B82F6" },
-        { name: "EMPLOYEE", value: 8.41, color: "#1E40AF" },
-      ]);
-      setTotal(44337);
-    } finally {
-      setLoading(false);
-    }
-  };
+        // fallback data
+        setPieData([
+          { name: "CUSTOMER", value: 91.59, color: "#3B82F6" },
+          { name: "EMPLOYEE", value: 8.41, color: "#1E40AF" },
+        ]);
+        setTotal(44337);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    fetchLeaksBreakdown(sel.value);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedBreakdownSort]);
 
   const handlePeriodSelect = (period) => {
     setSelectedBreakdownSort(period);

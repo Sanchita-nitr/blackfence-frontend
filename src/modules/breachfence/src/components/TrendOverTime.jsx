@@ -11,13 +11,12 @@ import {
 } from "recharts";
 import { ChevronDown } from "lucide-react";
 import InfoTooltip from "../../../../core/components/InfoTip";
-import PeriodFilter from "../../../../core/components/TimelineFilter"; // Import the new component
-import axios from "axios";
-import { VITE_REACT_URL } from "../../../../../config";
+import PeriodFilter from "../../../../core/components/TimelineFilter";
+import { useDispatch } from "react-redux";
+import { trendOverTimeApi } from "../../../../Store/Breachfence/BreachDashboardSlice";
 
 /* ---------- Main Component ---------- */
 const TrendOverTime = ({ onError }) => {
-  const BASE_URL = VITE_REACT_URL;
   const dropdownRef = useRef(null);
 
   const [timeRange, setTimeRange] = useState("3 Months");
@@ -34,6 +33,7 @@ const TrendOverTime = ({ onError }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [timelineLabel, setTimelineLabel] = useState("");
+  const dispatch = useDispatch();
 
   /* ---------- Line config: Total = Green Dashed ---------- */
   const lineConfig = {
@@ -73,11 +73,26 @@ const TrendOverTime = ({ onError }) => {
 
   /* ---------- Get Timeline Label ---------- */
   const getTimelineLabel = (start, end) => {
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    
+    const monthNames = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ];
+
     if (timeRange === "7 days") {
       // For 7 days, show date range like "Nov 11 - Nov 18"
-      return `${monthNames[start.getMonth()]} ${start.getDate()} - ${monthNames[end.getMonth()]} ${end.getDate()}`;
+      return `${monthNames[start.getMonth()]} ${start.getDate()} - ${
+        monthNames[end.getMonth()]
+      } ${end.getDate()}`;
     } else if (timeRange === "3 Months" || timeRange === "12 Months") {
       // For months, show month range like "Aug - Oct"
       return `${monthNames[start.getMonth()]} - ${monthNames[end.getMonth()]}`;
@@ -118,33 +133,33 @@ const TrendOverTime = ({ onError }) => {
 
   /* ---------- API Call & Data Mapping ---------- */
   useEffect(() => {
-    const fetch = async () => {
-      setLoading(true);
-      setError(null);
+    let cancelled = false;
+
+    const fetchTrend = async () => {
       try {
+        setLoading(true);
+        setError(null);
+
         const payload = getPayload();
         console.log("Request:", payload);
 
         // Set timeline label
         setTimelineLabel(getTimelineLabel(payload.startObj, payload.endObj));
 
-        const { data } = await axios.post(
-          `${BASE_URL}breachfence/api/v1/dashboard/get-trend-over-time`,
-          payload
-        );
+        // call thunk
+        const resp = await dispatch(trendOverTimeApi(payload)).unwrap();
 
+        const data = resp?.data ?? resp;
         const res = data?.data;
         if (!res?.trend_counts) throw new Error("Invalid response");
 
         const sevCounts = res.severity_counts || {};
         const totalCount = res.total_count || 0;
 
-        // If severity_counts is empty, initialize with zeros for selected severities
         const isSeverityCountsEmpty = Object.keys(sevCounts).length === 0;
         const proportions = {};
 
         if (isSeverityCountsEmpty) {
-          // Set all severities to 0
           ["CRITICAL", "HIGH", "LOW"].forEach((sev) => {
             proportions[sev] = 0;
           });
@@ -156,35 +171,54 @@ const TrendOverTime = ({ onError }) => {
             sumSev += cnt;
           });
           const scale = sumSev > 0 ? totalCount / sumSev : 1;
-
-          // Scale proportions
           Object.keys(proportions).forEach((key) => {
             proportions[key] = proportions[key] * scale;
           });
         }
 
-        // Map trend_counts (Week 1, Mon, etc.)
-        const rows = Object.entries(res.trend_counts).map(([label, total], index) => {
+        const rows = Object.entries(res.trend_counts).map(([label, total]) => {
           let displayLabel = label;
-          
-          // For 3 months and 12 months, convert "Week X" to month-based labels
-          if ((timeRange === "3 Months" || timeRange === "12 Months") && label.startsWith("Week")) {
+
+          // week → month-range label
+          if (
+            (timeRange === "3 Months" || timeRange === "12 Months") &&
+            label.startsWith("Week")
+          ) {
             const weekNum = parseInt(label.split(" ")[1]) - 1;
             const startDate = new Date(payload.startObj);
-            startDate.setDate(startDate.getDate() + (weekNum * 7));
-            
-            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            startDate.setDate(startDate.getDate() + weekNum * 7);
+
+            const monthNames = [
+              "Jan",
+              "Feb",
+              "Mar",
+              "Apr",
+              "May",
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov",
+              "Dec",
+            ];
             const month = monthNames[startDate.getMonth()];
             const startDay = startDate.getDate();
-            const endDay = Math.min(startDay + 6, new Date(startDate.getFullYear(), startDate.getMonth() + 1, 0).getDate());
-            
+            const endDay = Math.min(
+              startDay + 6,
+              new Date(
+                startDate.getFullYear(),
+                startDate.getMonth() + 1,
+                0
+              ).getDate()
+            );
+
             displayLabel = `${month} ${startDay}-${endDay}`;
           }
-          
+
           const point = { date: displayLabel, originalLabel: label };
           point.TOTAL = total;
 
-          // Add all severity values (0 if empty)
           Object.keys(lineConfig).forEach((key) => {
             if (key !== "TOTAL") {
               if (isSeverityCountsEmpty) {
@@ -201,7 +235,7 @@ const TrendOverTime = ({ onError }) => {
           return point;
         });
 
-        // Sort by label
+        // sort rows
         if (timeRange === "3 Months" || timeRange === "12 Months") {
           rows.sort((a, b) => {
             const weekA = parseInt(a.originalLabel.split(" ")[1]);
@@ -215,27 +249,34 @@ const TrendOverTime = ({ onError }) => {
           );
         }
 
-        // Always include all severities in availableSeverities
-        const apiSev = Object.keys(sevCounts).map((s) => s.toUpperCase());
-        const dropdownSelected = Object.entries(selected)
-          .filter(([k, v]) => v && k !== "total")
-          .map(([k]) => k.toUpperCase());
-
-        // Always show TOTAL, CRITICAL, HIGH, LOW regardless of API response
+        // ensure dropdown options
         setAvailableSeverities(["TOTAL", "CRITICAL", "HIGH", "LOW"]);
 
-        setChartData(rows);
+        if (!cancelled) {
+          setChartData(rows);
+        }
       } catch (e) {
         console.error(e);
-        setError("Failed to load trend data");
-        onError?.({ component: "TrendOverTime", message: "Failed to load" });
+        if (!cancelled) {
+          setError("Failed to load trend data");
+          onError?.({
+            component: "TrendOverTime",
+            message: "Failed to load",
+          });
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
-    fetch();
-  }, [timeRange, selected, onError]);
+    fetchTrend();
+
+    return () => {
+      cancelled = true;
+    };
+    // IMPORTANT: keep deps minimal to avoid infinite requests
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeRange, selected]);
 
   /* ---------- Y-Axis ---------- */
   const formatY = (v) => {
@@ -328,7 +369,7 @@ const TrendOverTime = ({ onError }) => {
 
         <div className="flex items-center gap-3">
           <Legend />
-          <PeriodFilter 
+          <PeriodFilter
             periods={["7 days", "3 Months", "12 Months"]}
             activePeriod={timeRange}
             onPeriodChange={setTimeRange}

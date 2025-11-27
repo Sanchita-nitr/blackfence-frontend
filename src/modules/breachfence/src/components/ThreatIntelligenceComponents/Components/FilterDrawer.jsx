@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Search, Calendar, ArrowLeft } from "lucide-react";
-import { VITE_REACT_URL } from '../../../../../../../config';
-
-// If the above doesn't work, uncomment this fallback:
-// const VITE_REACT_URL = import.meta.env.VITE_REACT_URL || 'http://localhost:3000/';
+import { useDispatch } from "react-redux";
+import { leaksFilterApi } from "../../../../../../Store/Breachfence/BreachThreatsSlice";
 
 const CheckboxGroup = ({
   title,
@@ -150,21 +148,17 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const today = new Date().toISOString().split("T")[0];
+  const dispatch = useDispatch();
 
   const fetchFilters = async (selectedFilters = {}) => {
     setLoading(true);
     try {
-      const res = await fetch(`${VITE_REACT_URL}breachfence/api/v1/data-leaks/get-leak-filters`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          filters: selectedFilters,
-        }),
-      });
+      const res = await dispatch(
+        leaksFilterApi({ filters: selectedFilters })
+      ).unwrap();
 
-      const json = await res.json();
+      const json = res?.data ?? res;
+
       if (json.success && json.data) {
         const d = json.data;
         setFilters({
@@ -180,16 +174,25 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
       }
     } catch (err) {
       console.error("Error fetching filters:", err);
-      // Set mock data for demo purposes when API fails
       setFilters({
         severity: ["Low", "Medium", "High", "Critical"],
         status: ["Active", "Resolved", "Pending", "Investigating"],
         source: ["Dark Web", "Public Forum", "Social Media", "Breach Database"],
-        vendor_name: ["Vendor A", "Vendor B", "Vendor C", "Vendor D", "Vendor E"],
+        vendor_name: [
+          "Vendor A",
+          "Vendor B",
+          "Vendor C",
+          "Vendor D",
+          "Vendor E",
+        ],
         affected_domains: ["example.com", "test.com", "demo.com", "sample.com"],
         malware_family: ["Trojan", "Ransomware", "Spyware", "Adware"],
         affected_urls: ["https://example.com/leak1", "https://test.com/leak2"],
-        affected_android_apps: ["com.example.app1", "com.example.app2", "com.example.app3"],
+        affected_android_apps: [
+          "com.example.app1",
+          "com.example.app2",
+          "com.example.app3",
+        ],
       });
     } finally {
       setLoading(false);
@@ -251,7 +254,7 @@ export function FilterDrawer({ isOpen, onClose, onApply }) {
     });
     setStartDate("");
     setEndDate("");
-    
+
     onApply({});
   };
 
@@ -331,7 +334,7 @@ export default function App() {
   const handleApply = (filters) => {
     let count = 0;
     Object.entries(filters).forEach(([key, value]) => {
-      if (key === 'date' && value) {
+      if (key === "date" && value) {
         count += 1;
       } else if (Array.isArray(value) && value.length > 0) {
         count += value.length;
