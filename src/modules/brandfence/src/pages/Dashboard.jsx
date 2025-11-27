@@ -3,11 +3,10 @@ import React, { useState } from 'react';
 import { Grip, RotateCcw } from 'lucide-react';
 import CriticalThreatSummary from '../components/CriticalThreatSummary';
 import AIPenalInsight from '../components/AIPenalInsights';
-import BrandSentiment from '../components/BrandSentiment';
+import ActionCenterPanel from '../components/ActionCenter';
+import ThreatVolumePanel from '../components/ThreatVolume';
 import ThreatLandscapePie from '../components/ThreatLandscapePie';
-import ThreatOverTimeLine from '../components/ThreatOverTimeLine';
 import SourceCriticalThreats from '../components/SourceCriticalThreats';
-import ReportsEvidence from '../components/ReportsEvidence';
 import Navbar from "../../../../core/components/Navbar";
 
 // Draggable component wrapper
@@ -34,19 +33,23 @@ const Dashboard = () => {
       id: 'row1', 
       type: 'group',
       components: [
-        { id: 'critical', component: CriticalThreatSummary, width: '45%' },
-        { id: 'ai', component: AIPenalInsight, width: '55%' },
-        // { id: 'sentiment', component: BrandSentiment, width: '35%' }
+        { id: 'critical', component: CriticalThreatSummary, width: '33.33%' },
+        { id: 'ai', component: AIPenalInsight, width: '33.33%' },
+        { id: 'action', component: ActionCenterPanel, width: '33.33%' }
       ]
     },
-    { id: 'pie', component: ThreatLandscapePie },
-    { id: 'line', component: ThreatOverTimeLine },
+    { 
+      id: 'row2', 
+      type: 'group',
+      components: [
+        { id: 'threatVolume', component: ThreatVolumePanel, width: '68%' },
+        { id: 'pie', component: ThreatLandscapePie, width: '32%' }
+      ]
+    },
     { id: 'threats', component: SourceCriticalThreats },
-    // { id: 'reports', component: ReportsEvidence },
   ];
 
   const [layout, setLayout] = useState(defaultLayout);
-
   const [draggedItem, setDraggedItem] = useState(null);
 
   const handleDragStart = (e, id) => {
