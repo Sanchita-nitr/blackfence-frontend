@@ -1,12 +1,17 @@
 import { configureStore } from "@reduxjs/toolkit";
 import OverviewDashboardReducer from "./Brandfence/API/DashboardSlice";
 import ThreatsReducer from "./Brandfence/API/ThreatsSlice";
+import LoginReducer from "./Login/LoginSlice";   // ✅ ADD THIS
 
 export const Store = configureStore({
   reducer: {
     OverviewDashboard: OverviewDashboardReducer,
     ThreatsIntelligence: ThreatsReducer,
+    
+    auth: LoginReducer,   // ✅ ADD THIS (this matches your selector: state.auth)
   },
+
+  // If needed, enable this:
   // middleware: (getDefaultMiddleware) =>
   //   getDefaultMiddleware({
   //     serializableCheck: false,

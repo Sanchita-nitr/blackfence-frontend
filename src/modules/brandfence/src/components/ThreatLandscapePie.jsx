@@ -5,14 +5,17 @@ import {
   Cell,
   Tooltip,
   ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
 } from "recharts";
 import PeriodDropdown from "../../../../core/components/PeriodDropdown";
 import InfoTooltip from "../../../../core/components/InfoTip";
 import { threatLandscapeApi } from "../../../../Store/Brandfence/API/DashboardSlice.jsx";
+import { useDispatch } from "react-redux";
+
+import twitterLogo from "../../../../assets/twitter.png";
+import instagramLogo from "../../../../assets/Instagram.png";
+import FbLogo from "../../../../assets/FBS.png";
+import adsLogo from "../../../../assets/ads.png";
+import apkLogo from "../../../../assets/apks.png";
 
 const PIE_COLORS = [
   "#3B82F6",
@@ -24,49 +27,71 @@ const PIE_COLORS = [
   "#F97316",
 ];
 
-/* ---------- PIE CHART ---------- */
+const platformLogoMap = {
+  twitter: twitterLogo,
+  "twitter/x": twitterLogo,
+  instagram: instagramLogo,
+  facebook: FbLogo,
+  advertisements: adsLogo,
+  apk: apkLogo,
+};
+
+const fallbackEmojis = {
+  twitter: "🐦",
+  instagram: "📷",
+  telegram: "✈️",
+  "document leaks": "📄",
+  ads: "📢",
+  android: "🤖",
+  url: "🔗",
+  domain: "🌐",
+  "financial fraud": "💳",
+  scribd: "📝",
+};
+
+/* ---------------- PIE CHART ---------------- */
 const ThreatLandscapePie = ({ data }) => (
-  <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-    <h3 className="text-sm font-semibold text-gray-700 mb-4">
+  <div className="bg-white p-5 rounded-lg shadow-sm border border-gray-200 w-full h-full flex flex-col overflow-hidden">
+    <h3 className="text-sm font-semibold text-gray-700 mb-4 flex-shrink-0">
       Threats by Category
-      <span className="ml-3">
+      <span className="ml-2">
         <InfoTooltip text="Breakdown of critical threats detected across monitored platforms and sources." />
       </span>
     </h3>
-    <div className="flex items-center justify-center gap-8">
-      <ResponsiveContainer width={240} height={300}>
-        <PieChart>
-          <Pie
-            data={data}
-            cx="50%"
-            cy="50%"
-            outerRadius={100}
-            dataKey="count"
-            nameKey="category"
-            strokeWidth={0}
-          >
-            {data.map((_, i) => (
-              <Cell
-                key={`cell-${i}`}
-                fill={PIE_COLORS[i % PIE_COLORS.length]}
-              />
-            ))}
-          </Pie>
-          <Tooltip />
-        </PieChart>
-      </ResponsiveContainer>
 
-      <div className="flex flex-col gap-3">
+    <div className="flex flex-col items-center justify-start flex-1 min-h-0 gap-4">
+      <div className="flex-shrink-0 w-full" style={{ height: '200px' }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={data}
+              cx="50%"
+              cy="50%"
+              outerRadius="85%"
+              dataKey="count"
+              nameKey="category"
+              strokeWidth={0}
+            >
+              {data.map((_, i) => (
+                <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+              ))}
+            </Pie>
+            <Tooltip />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="flex flex-col gap-2 w-full overflow-y-auto px-2">
         {data.map((entry, i) => (
-          <div key={entry.category} className="flex items-center gap-3">
+          <div key={entry.category} className="flex items-center gap-2 flex-shrink-0">
             <div
-              className="w-5 h-3 rounded-md flex-shrink-0"
+              className="w-4 h-3 rounded-md flex-shrink-0"
               style={{ backgroundColor: PIE_COLORS[i % PIE_COLORS.length] }}
             />
-            <span className="text-sm text-gray-700 flex-1">
+            <span className="text-xs text-gray-700 flex-1 truncate">
               {entry.category}
             </span>
-            <span className="text-sm font-semibold text-gray-900">
+            <span className="text-xs font-semibold text-gray-900 flex-shrink-0">
               {entry.count}
             </span>
           </div>
@@ -76,160 +101,93 @@ const ThreatLandscapePie = ({ data }) => (
   </div>
 );
 
-/* ---------- HORIZONTAL STACKED BAR ---------- */
-/* ---------- CARD-BASED SOURCE PLATFORM ---------- */
-// src/components/ThreatSourceBar.jsx
-// import React from 'react';
-// import InfoTooltip from '../../../../core/components/InfoTip';
-
-// Map platform names to logo filenames (case-insensitive)
-
-// src/components/ThreatSourceBar.jsx
-import twitterLogo from "../../../../assets/twitter.png";
-import instagramLogo from "../../../../assets/Instagram.png";
-import FbLogo from "../../../../assets/FBS.png";
-// import documentLogo from '../../../../assets/document.png';
-import adsLogo from "../../../../assets/ads.png";
-import apkLogo from "../../../../assets/apks.png";
-import { useDispatch } from "react-redux";
-// import urlLogo from '../../../../assets/url.png';
-// import domainLogo from '../../../../assets/domain.png';
-// import financialLogo from '../../../../assets/financial.png';
-// import scribdLogo from '../../../../assets/scribd.png';
-
-// Map platform → direct logo path
-const platformLogoMap = {
-  twitter: twitterLogo,
-  "twitter/x": twitterLogo,
-  instagram: instagramLogo,
-  facebook: FbLogo,
-  advertisements: adsLogo,
-  apk: apkLogo,
-  // advertisements: apkLogo,
-  // android: androidLogo,
-  // url: urlLogo,
-  // domain: domainLogo,
-  // 'financial fraud': financialLogo,
-  // scribd: scribdLogo,
-};
-
-// Fallback emojis
-const fallbackEmojis = {
-  twitter: "bird",
-  instagram: "camera",
-  telegram: "airplane",
-  "document leaks": "page",
-  ads: "megaphone",
-  android: "robot",
-  url: "link",
-  domain: "globe",
-  "financial fraud": "credit card",
-  scribd: "note",
-};
-
+/* ---------------- SOURCE PLATFORM GRID ---------------- */
 const ThreatSourceBar = ({ data = [] }) => {
-  const platformCount = data.length; // This is what you want: number of platforms
+  const platformCount = data.length;
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-      <div className="flex items-center justify-between mb-4">
+    <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 w-full h-full flex flex-col overflow-hidden">
+      <div className="flex items-center justify-between mb-3 flex-shrink-0">
         <div className="flex items-center gap-2">
-          <h3 className="text-sm font-semibold text-gray-700">
-            Threats by Source Platform
+          <h3 className="text-xs font-semibold text-gray-700">
+            Threats by Source
           </h3>
           <InfoTooltip text="Breakdown of critical threats detected across monitored platforms and sources." />
         </div>
-        <div className="text-sm text-gray-600">
-          <span className="font-medium">Total Platforms:</span>{" "}
+        <div className="text-xs text-gray-600">
           <span className="font-semibold text-gray-900">{platformCount}</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-5 gap-4">
-        {data.map((platform, i) => {
-          const count =
-            platform.critical + platform.high + platform.medium + platform.low;
-          const platformKey = platform.platform.toLowerCase();
-          const logoSrc = platformLogoMap[platformKey];
-          const fallbackEmoji = fallbackEmojis[platformKey] || "bar chart";
+      <div className="overflow-y-auto flex-1 min-h-0">
+        <div className="grid grid-cols-1 gap-2">
+          {data.map((platform, i) => {
+            const count =
+              platform.critical + platform.high + platform.medium + platform.low;
 
-          return (
-            <div
-              key={i}
-              className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all duration-200 cursor-default"
-            >
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center overflow-hidden border border-gray-200">
-                  {logoSrc ? (
-                    <img
-                      src={logoSrc}
-                      alt={platform.platform}
-                      className="w-8 h-8 object-contain"
-                      onError={(e) => {
-                        e.target.style.display = "none";
-                        e.target.nextSibling.style.display = "flex";
-                      }}
-                    />
-                  ) : null}
-                  <div
-                    className={`text-2xl ${
-                      logoSrc ? "hidden" : "flex"
-                    } items-center justify-center w-full h-full`}
-                  >
-                    {fallbackEmoji}
+            const platformKey = platform.platform.toLowerCase();
+            const logoSrc = platformLogoMap[platformKey];
+            const fallbackEmoji = fallbackEmojis[platformKey] || "📊";
+
+            return (
+              <div
+                key={i}
+                className="bg-white border border-gray-200 rounded-md p-1.5 hover:shadow-md transition cursor-default"
+                title={`${platform.platform}: ${count.toLocaleString()}`}
+              >
+                <div className="flex items-center justify-center">
+                  <div className="w-6 h-6 rounded-full bg-gray-50 flex items-center justify-center overflow-hidden border border-gray-200">
+                    {logoSrc ? (
+                      <img
+                        src={logoSrc}
+                        alt={platform.platform}
+                        className="w-3.5 h-3.5 object-contain"
+                        onError={(e) => {
+                          e.target.style.display = "none";
+                          e.target.nextSibling.style.display = "flex";
+                        }}
+                      />
+                    ) : null}
+
+                    <div
+                      className={`text-sm ${
+                        logoSrc ? "hidden" : "flex"
+                      } items-center justify-center w-full h-full`}
+                    >
+                      {fallbackEmoji}
+                    </div>
                   </div>
                 </div>
-
-                <div className="text-2xl font-bold text-gray-900">
-                  {count.toLocaleString()}
-                </div>
-                <div className="text-xs text-gray-600 text-center font-medium">
-                  {platform.platform}
-                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
 
-      {data.length === 0 && (
-        <p className="text-center text-gray-500 text-sm py-8">
-          No platform data available
-        </p>
-      )}
+        {data.length === 0 && (
+          <p className="text-center text-gray-500 text-xs py-4">
+            No platform data available
+          </p>
+        )}
+      </div>
     </div>
   );
 };
 
-/* ---------- MAIN COMPONENT ---------- */
+/* ---------------- MAIN COMPONENT ---------------- */
 const ThreatLandscape = () => {
   const [pieData, setPieData] = useState([]);
   const [barData, setBarData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [selectedPeriod, setSelectedPeriod] = useState("Last Month"); // matches dropdown labels
+  const [selectedPeriod, setSelectedPeriod] = useState("Last Month");
 
-  // ---------- Helper: format date range (same as GlobalLeakSummary) ----------
+  const dispatch = useDispatch();
+
   const getDateRange = () => {
     const now = new Date();
-    const formatDate = (date) => {
-      const months = [
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
-      ];
-      return `${months[date.getMonth()]} ${date.getDate()}`;
-    };
+    const formatDate = (date) =>
+      `${date.toLocaleString("default", { month: "long" })} ${date.getDate()}`;
 
     switch (selectedPeriod) {
       case "Today":
@@ -257,23 +215,10 @@ const ThreatLandscape = () => {
         const end = new Date(now.getFullYear(), now.getMonth(), 0);
         return `${formatDate(start)} - ${formatDate(end)}`;
       }
-      case "This Year": {
-        const start = new Date(now.getFullYear(), 0, 1);
-        return `${formatDate(start)} - ${formatDate(now)}`;
-      }
-      case "Last Year": {
-        const start = new Date(now.getFullYear() - 1, 0, 1);
-        const end = new Date(now.getFullYear() - 1, 11, 31);
-        return `${formatDate(start)} - ${formatDate(end)}`;
-      }
-      case "Total":
-        return "All Time";
       default:
         return "";
     }
   };
-
-  const dispatch = useDispatch();
 
   useEffect(() => {
     dispatch(
@@ -283,7 +228,7 @@ const ThreatLandscape = () => {
     )
       .then((response) => {
         const data = response.payload.data.data;
-        // Pie data
+
         setPieData(
           data.threats_by_category.map((c) => ({
             category: c.category,
@@ -291,7 +236,6 @@ const ThreatLandscape = () => {
           }))
         );
 
-        // Bar data
         setBarData(
           data.threats_by_source_platform.map((p) => ({
             platform:
@@ -315,26 +259,21 @@ const ThreatLandscape = () => {
       });
   }, [dispatch, selectedPeriod]);
 
-  // ---------- Handlers ----------
   const handlePeriodSelect = (period) => {
     setSelectedPeriod(period);
     setDropdownOpen(false);
-    // fetchThreatData(period);
   };
 
   return (
     <div className="bg-gray-50">
       <div className="mx-auto">
-        <div className="bg-white rounded-lg shadow-sm p-6">
-          {/* ---------- Header (same style as GlobalLeakSummary) ---------- */}
+        <div className="bg-white rounded-lg shadow-sm p-6 w-full">
+
           <div className="flex items-center justify-between mb-6">
             <div className="flex flex-col gap-1">
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-semibold text-gray-900">
-                  Threat Landscape
-                </h2>
-                {/* <InfoTooltip text="Overview of threats across categories and source platforms." /> */}
-              </div>
+              <h2 className="text-lg font-semibold text-gray-900">
+                Threat Landscape
+              </h2>
               <div className="text-sm text-gray-500">{getDateRange()}</div>
             </div>
 
@@ -347,29 +286,34 @@ const ThreatLandscape = () => {
             />
           </div>
 
-          {/* ---------- Loading ---------- */}
           {loading && (
             <div className="flex justify-center items-center h-64">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
             </div>
           )}
 
-          {/* ---------- Error ---------- */}
           {error && (
             <div className="text-red-600 text-center p-4 bg-red-50 rounded-md mb-4">
               Error: {error}
             </div>
           )}
 
-          {/* ---------- Charts ---------- */}
           {!loading && !error && (pieData.length || barData.length) && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {pieData.length && <ThreatLandscapePie data={pieData} />}
-              {barData.length && <ThreatSourceBar data={barData} />}
+            <div className="flex gap-4 w-full h-[375px]">
+
+              {/* PIE CHART - 6 parts (60%) */}
+              <div className="flex-[6]">
+                <ThreatLandscapePie data={pieData} />
+              </div>
+
+              {/* PLATFORM GRID - 4 parts (40%) */}
+              <div className="flex-[4]">
+                <ThreatSourceBar data={barData} />
+              </div>
+
             </div>
           )}
 
-          {/* ---------- Empty ---------- */}
           {!loading && !error && !pieData.length && !barData.length && (
             <div className="text-gray-500 text-center p-8">
               No threat data available.

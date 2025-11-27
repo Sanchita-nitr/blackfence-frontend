@@ -39,44 +39,42 @@ const Login = () => {
     };
   }, [dispatch]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLocalError("");
-    dispatch(clearError());
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+  setLocalError("");
+  dispatch(clearError());
 
-    if (!captchaVerified) {
-      setLocalError("⚠️ Please complete the captcha before logging in.");
-      return;
-    }
+  if (!captchaVerified) {
+    setLocalError("⚠️ Please complete the captcha before logging in.");
+    return;
+  }
 
-    try {
-      // Dispatch login action and wait for it to complete
-      const resultAction = await dispatch(loginUser({ email, password }));
-      
-      if (loginUser.fulfilled.match(resultAction)) {
-        // Success case
-        console.log("Login successful:", resultAction.payload);
-        
-        // Handle remember me
-        if (rememberMe) {
-          dispatch(setRememberMe(true));
-        }
-        
-        // Navigation will happen via useEffect when isAuthenticated changes
-        // But we can also navigate directly here as a backup
-        setTimeout(() => {
-          navigate("/brandfence/dashboard", { replace: true });
-        }, 100);
-      } else {
-        // Rejected case - error is already in Redux state
-        console.error("Login failed:", resultAction.payload);
+  try {
+    const resultAction = await dispatch(loginUser({ email, password }));
+
+    if (loginUser.fulfilled.match(resultAction)) {
+      console.log("Login successful:", resultAction.payload);
+
+      // ⭐ Save authenticated state in localStorage
+      localStorage.setItem("isAuthenticated", "true");
+
+      // Handle Remember Me
+      if (rememberMe) {
+        dispatch(setRememberMe(true));
       }
-    } catch (err) {
-      // Catch any unexpected errors
-      console.error("Login error:", err);
-      setLocalError(err.message || "An unexpected error occurred");
+
+      // Optional extra navigate (useEffect will also work)
+      setTimeout(() => {
+        navigate("/brandfence/dashboard", { replace: true });
+      }, 100);
+    } else {
+      console.error("Login failed:", resultAction.payload);
     }
-  };
+  } catch (err) {
+    console.error("Login error:", err);
+    setLocalError(err.message || "An unexpected error occurred");
+  }
+};
 
   const handleRememberMeChange = (e) => {
     const checked = e.target.checked;
