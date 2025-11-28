@@ -6,7 +6,12 @@ export default {
     "./src/modules/brandfence/src/**/*.{js,jsx,ts,tsx}" // 👈 include modules
   ],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        roboto: ["Roboto", "sans-serif"],
+      },
+    },
   },
   plugins: [],
 };
+

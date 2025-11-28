@@ -1,27 +1,18 @@
 import Indicator from "../../components/indicator/indicator";
 import Bookmark from "../../components/bookmark/bookmark";
+import MoreIcon from "../../assets/threadIntelligence/more.svg";
+import InstagramIcon from "../../assets/threadIntelligence/instagram.svg";
+import YoutubeIcon from "../../assets/threadIntelligence/youtube.svg";
+import FacebookIcon from "../../assets/threadIntelligence/facebook.svg";
+import ApplicationIcon from "../../assets/threadIntelligence/mobile-development.svg";
 
-/**
- * Props:
- * - id? : string
- * - level: "high" | "medium" | "low"
- * - date: string
- * - description: string
- * - icon: string
- * - onClick: (id) => void
- * - isSelected: boolean
- * - isChecked: boolean
- * - onCheckboxChange: (id) => void
- * - onToggleBookmark?: (id, nextBool) => Promise|void   // NEW
- * - bookmarkDisabled?: boolean                           // NEW
- */
 export default function ThreatsItem({
   id,
   level,
   date,
+  threattype,
   description,
   allData,
-  icon,
   onClick,
   isSelected = false,
   isChecked = false,
@@ -29,96 +20,82 @@ export default function ThreatsItem({
   onToggleBookmark,
   bookmarkDisabled = false,
 }) {
-  const getBorderColor = () => {
-    switch (level?.toLowerCase()) {
-      case "high":
-        return "border-l-4 border-red-500";
-      case "medium":
-        return "border-l-4 border-yellow-500";
-      case "low":
-        return "border-l-4 border-green-500";
-      default:
-        return "border-l-4 border-gray-500";
-    }
-  };
+  const source = allData?.raw?.source?.toLowerCase() || "";
+  const entityValue = allData?.raw?.entityValue || "N/A";
+  const isBookmarked = allData?.raw?.bookmarked ?? false;
+
+  const borderColor =
+    {
+      high: "border-l-4 border-[#FCB5C3]",
+      medium: "border-l-4 border-[#F5C710]",
+      low: "border-l-4 border-[#7FE47E]",
+      critical: "border-l-4 border-[#FF718B]",
+    }[level?.toLowerCase()] || "border-l-4 border-gray-500";
+
+  const platformIcon =
+    {
+      instagram: InstagramIcon,
+      youtube: YoutubeIcon,
+      facebook: FacebookIcon,
+    }[source] || ApplicationIcon;
 
   const selectedClass = isSelected
-    ? "bg-[#F8F9FC] ring-1 ring-[#1E64C88F]"
+    ? "bg-[#F8F9FC] shadow-md shadow-[#1E64C88F]"
     : "bg-[#EBEBEB]";
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={() => onClick && onClick(id)}
-      onKeyDown={(e) =>
-        (e.key === "Enter" || e.key === " ") && onClick && onClick(id)
-      }
-      className={`rounded-md hover:shadow-md p-3 flex gap-3 items-start cursor-pointer ${getBorderColor()} ${selectedClass}`}
-    >
-      <label className="flex items-center cursor-pointer relative">
+    <div className="flex items-start gap-6">
+      <div
+        className="flex items-center justify-center w-4 h-4 relative cursor-pointer shrink-0"
+        onClick={(e) => e.stopPropagation()}
+      >
         <input
           type="checkbox"
           checked={!!isChecked}
           onChange={(e) => {
             e.stopPropagation();
-            onCheckboxChange && onCheckboxChange(id);
+            onCheckboxChange?.(id);
           }}
-          onClick={(e) => e.stopPropagation()}
-          className="peer h-5 w-5 cursor-pointer appearance-none rounded border border-[#0E4DA6] checked:bg-[#0E4DA6] checked:border-[#0E4DA6]"
-          aria-label="Select threat"
+          className="peer h-[0.85rem] w-[0.85rem] appearance-none border border-[#282828] rounded-sm 
+               checked:bg-[#0E4DA6] checked:border-none cursor-pointer"
         />
-        <span className="absolute text-white opacity-0 peer-checked:opacity-100 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+        <span
+          className="pointer-events-none absolute text-white text-[12px] 
+               opacity-0 peer-checked:opacity-100"
+        >
           ✓
         </span>
-      </label>
+      </div>
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => onClick?.(id)}
+        onKeyDown={(e) => (["Enter", " "].includes(e.key) && onClick?.(id))}
+        className={`w-full rounded-md hover:shadow-md hover:shadow-[#1E64C88F] text-sm text-[#5E5E5E] 
+                p-4 cursor-pointer ${borderColor} ${selectedClass}`}
+      >
+        <div className="flex justify-between items-start">
+          <span className="text-[16px]">
+            <b>{threattype || "N/A"}</b> of {description || "N/A"} found on {entityValue}
+          </span>
 
-      <div className="w-full flex flex-col gap-2">
-        <div className="flex items-center justify-between w-full">
-          <div className="flex gap-3 items-center">
-            <div className="flex gap-2 items-center">
-              <span className="font-bold">{description || "N/A"}</span>
-              <span>of</span>
-              <span>{allData?.raw?.entityValue || "N/A"}</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div
-              onClick={(e) => {
-                e.stopPropagation();
-              }}
-            >
-              <Bookmark
-                isBookmarked={allData?.raw?.bookmarked ?? false}
-                disabled={bookmarkDisabled}
-                onToggle={(next) => onToggleBookmark?.(id, next)}
-                size={18}
-              />
-            </div>
-
-            <svg
-              className="w-5 h-5 cursor-pointer"
-              onClick={(e) => e.stopPropagation()}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M12 5v.01M12 12v.01M12 19v.01"
-              />
-            </svg>
+          <div className="flex items-center gap-3" onClick={(e) => e.stopPropagation()}>
+            <Bookmark
+              isBookmarked={isBookmarked}
+              disabled={bookmarkDisabled}
+              onToggle={(next) => onToggleBookmark?.(id, next)}
+              className="w-4 h-6"
+              size={10}
+            />
+            <img src={MoreIcon} alt="options" className="h-3 w-3" />
           </div>
         </div>
 
-        <p className="flex justify-between">
+        <div className="flex items-center gap-20 mt-2">
           <Indicator level={level} />
-          <span className="text-[#5E5E5E]">{date || "N/A"}</span>
-        </p>
+          <span>{date || "N/A"}</span>
+          <img src={platformIcon} alt="platform" className="h-6 w-6" />
+        </div>
       </div>
     </div>
   );

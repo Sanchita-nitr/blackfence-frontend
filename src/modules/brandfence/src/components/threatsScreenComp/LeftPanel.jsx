@@ -95,8 +95,10 @@ export default function LeftPanel({
   selectedThreatId,
   onApplyDateRange,
 }) {
+
   const dispatch = useDispatch();
   const [items, setItems] = useState([]);
+
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -186,7 +188,7 @@ export default function LeftPanel({
           const icon = pickIconBySource(r.source);
           return { id, level, date, description, icon, raw: r };
         });
-
+        console.log(normalized);
         setItems(normalized);
         setTotalItems(total);
 
@@ -306,8 +308,7 @@ export default function LeftPanel({
   }
 
   return (
-    <div className="w-2/3 flex flex-col gap-4 pr-4 overflow-y-auto bg-gray-100 rounded-lg p-4 border-r border-gray-200">
-      {/* Header: left global select + results count; right top pagination + export */}
+    <div className="w-full flex flex-col gap-4 pr-4 overflow-y-auto p-4 ">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <label className="flex items-center cursor-pointer relative">
@@ -315,7 +316,7 @@ export default function LeftPanel({
               type="checkbox"
               checked={selectAllChecked}
               onChange={toggleSelectAll}
-              className="peer h-5 w-5 cursor-pointer appearance-none rounded border border-[#0E4DA6] checked:bg-[#0E4DA6] checked:border-[#0E4DA6]"
+              className="peer h-4 w-4 cursor-pointer appearance-none border border-[#282828] checked:bg-[#0E4DA6] checked:border-none"
               aria-label="Select all visible"
             />
             <span className="absolute text-white opacity-0 peer-checked:opacity-100 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
@@ -497,13 +498,14 @@ export default function LeftPanel({
 
           {!loading && !error && items.length > 0 && (
             <>
-              <div className="space-y-3">
+              <div className="space-y-3 max-h-[70vh] overflow-y-scroll">
                 {items.map((th) => (
                   <ThreatsItem
                     key={th.id}
                     id={th.id}
                     level={th.level}
                     date={th.date}
+                    threattype={th.raw.type}
                     icon={th.icon}
                     description={th.description}
                     allData={th}
@@ -521,21 +523,6 @@ export default function LeftPanel({
                   />
                 ))}
               </div>
-
-              {/* If you want bottom pagination back, uncomment this block */}
-              {/* <div className="fixed right-6 bottom-6 z-40">
-                <div className="bg-white shadow-md rounded-lg p-2">
-                  <Pagination
-                    currentPage={currentPage}
-                    totalItems={totalItems}
-                    itemsPerPage={itemsPerPage}
-                    onPageChange={(p) => {
-                      setCurrentPage(p);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                  />
-                </div>
-              </div> */}
             </>
           )}
         </>

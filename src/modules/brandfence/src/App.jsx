@@ -13,7 +13,7 @@ export default function Brandfence() {
   const hideNavbar = location.pathname === "/";
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="bg-gray-50">
       {/* ✅ Fixed Navbar */}
       {!hideNavbar && (
         <div className="fixed top-0 left-0 w-full z-50 bg-white shadow-md">

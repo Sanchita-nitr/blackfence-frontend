@@ -2,18 +2,21 @@ import { useEffect, useMemo, useState } from "react";
 import Searchbox from "../../components/inputs/searchbox/searchbox";
 import jsonData from "../../components/advertiser.json";
 import LeftPanel from "../../components/threatsScreenComp/LeftPanel";
-import RightPanel from "../../components/threatsScreenComp/RightPanel";
+import RightPanel from "../../components/threatsScreenComp/threatRightPanel/RightPanel";
 import FilterModal from "../../components/threatsScreenComp/FilterModal";
+
 import youtubeIcon from "../../assets/Logo.png";
 import facebookIcon from "../../assets/Logo.png";
 import instagramIcon from "../../assets/Logo.png";
 
 export default function ThreatIntelligenceLayout() {
-  // Server-driven state
+  // ------- SERVER-LIKE STATE -------
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [itemsPerPage] = useState(10);
+
   const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState(search);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
   const [filters, setFilters] = useState({
     date: { detection_start: "", detection_end: "" },
     severity: [],
@@ -22,100 +25,90 @@ export default function ThreatIntelligenceLayout() {
     platform: [],
   });
 
-  // UI state
+  // ------- UI STATE -------
   const [showDetails, setShowDetails] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState(new Set());
-  const [selectedProfile, setSelectedProfile] = useState(
-    jsonData.data[0]?.advertiser || ""
-  );
+  const [selectedProfile, setSelectedProfile] = useState(jsonData.data[0]?.advertiser || "");
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
-
-  // New: selected threat id for right panel
   const [selectedThreatId, setSelectedThreatId] = useState(null);
 
-  // icons
+  // icons are constant → memo for reference stability only
   const icons = useMemo(() => [youtubeIcon, facebookIcon, instagramIcon], []);
 
-  // Right-panel helpers
-  const selectedProfileData =
-    jsonData.data.find((g) => g.advertiser === selectedProfile) ||
-    jsonData.data[0];
-  const selectedProfileIndex = jsonData.data.findIndex(
-    (g) => g.advertiser === selectedProfile
-  );
+  const selectedProfileData = useMemo(() => {
+    return (
+      jsonData.data.find((item) => item.advertiser === selectedProfile) ??
+      jsonData.data[0]
+    );
+  }, [selectedProfile]);
 
-  // debounce search input (300ms)
+  const selectedProfileIndex = useMemo(() => {
+    return jsonData.data.findIndex((g) => g.advertiser === selectedProfile);
+  }, [selectedProfile]);
+
+  // ------- DEBOUNCE SEARCH -------
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search), 300);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
   }, [search]);
 
-  const handleGroupThreatClick = () => {
+  // ------- HANDLERS -------
+  const toggleLeftPanel = () => {
     setShowDetails((prev) => !prev);
     setCurrentPage(1);
   };
 
   const toggleGroup = (advertiser) => {
     setExpandedGroups((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(advertiser)) newSet.delete(advertiser);
-      else newSet.add(advertiser);
-      return newSet;
+      const copy = new Set(prev);
+      copy.has(advertiser) ? copy.delete(advertiser) : copy.add(advertiser);
+      return copy;
     });
+
     setSelectedProfile(advertiser);
   };
 
-  // Called by LeftPanel after it gets the list (so default first id is set)
-  function handleItemsLoaded(firstId) {
-    // only set if not already set (so we don't overwrite user's selection)
+  const handleFirstThreatLoad = (firstId) => {
     if (!selectedThreatId && firstId) {
       setSelectedThreatId(firstId);
     }
-  }
+  };
 
-  // Called by LeftPanel when user clicks an item
-  function handleItemClick(id) {
-    setSelectedThreatId(id);
-  }
-
-  // NEW: handle date-range apply from LeftPanel
-  function handleApplyDateRange({ start, end }) {
+  const handleDateApply = ({ start, end }) => {
     setFilters((prev) => ({
       ...prev,
-      date: { detection_start: start || "", detection_end: end || "" },
+      date: {
+        detection_start: start || "",
+        detection_end: end || "",
+      },
     }));
     setCurrentPage(1);
-  }
+  };
+
+  const handleSearchInput = (val) => {
+    setSearch(val);
+    setCurrentPage(1);
+  };
+
+  const handleSearchSubmit = (val) => {
+    setSearch(val);
+    setCurrentPage(1);
+  };
 
   return (
-    <div className="w-full min-h-screen bg-[#F6F9FF] font-work flex flex-col">
-      <div className="flex flex-col gap-3 p-4 mt-2">
-        <div className="flex justify-between h-10">
-          <span className="font-bold">Threats Details</span>
+    <div className="w-full bg-[#F5F5F5] font-inter flex py-4 px-6 fixed">
+      <div className="w-[60%]">
+        <div className="px-4 flex justify-between items-center w-full">
+          <span className="font-bold text-xl">Threats Details</span>
           <Searchbox
             value={search}
-            onChangeValue={(val) => {
-              setSearch(val); // your debounce will handle API call
-              setCurrentPage(1);
-            }}
-            onSubmit={(val) => {
-              // optional: immediate submit on Enter (also aligns types)
-              setSearch(val);
-              setCurrentPage(1);
-            }}
+            onChangeValue={handleSearchInput}
+            onSubmit={handleSearchSubmit}
           />
-          <button
-            className="py-1 px-2 text-base font-semibold"
-            onClick={handleGroupThreatClick}
-          >
-            {/* Group Threat */}
-          </button>
         </div>
 
-        <div
-          className="flex flex-1 gap-4"
-          style={{ height: "calc(100vh - 180px)" }}
-        >
+        {/* Main Layout */}
+        <div className="w-full">
           <LeftPanel
             showDetails={showDetails}
             currentPage={currentPage}
@@ -128,24 +121,21 @@ export default function ThreatIntelligenceLayout() {
             search={debouncedSearch}
             filters={filters}
             onOpenFilters={() => setIsFilterModalOpen(true)}
-            // New callbacks:
-            onItemsLoaded={handleItemsLoaded}
-            onItemClick={handleItemClick}
+            onItemsLoaded={handleFirstThreatLoad}
+            onItemClick={setSelectedThreatId}
             selectedThreatId={selectedThreatId}
-            // NEW: handle date range apply from left panel
-            onApplyDateRange={handleApplyDateRange}
+            onApplyDateRange={handleDateApply}
           />
 
-          <RightPanel
-            showDetails={showDetails}
-            selectedProfileData={selectedProfileData}
-            selectedProfileIndex={selectedProfileIndex}
-            // new prop for selected threat id and base url for API
-            selectedThreatId={selectedThreatId}
-          />
+
         </div>
-      </div>
 
+      </div>
+      <div className="w-[40%]">
+        <RightPanel
+          selectedThreatId={selectedThreatId}
+        />
+      </div>
       <FilterModal
         isOpen={isFilterModalOpen}
         onClose={() => setIsFilterModalOpen(false)}
@@ -155,6 +145,12 @@ export default function ThreatIntelligenceLayout() {
           setCurrentPage(1);
         }}
       />
+
+
+
     </div>
+
+
   );
 }
+

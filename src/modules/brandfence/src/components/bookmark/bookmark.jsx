@@ -1,11 +1,10 @@
-import React from "react";
-import bookMarkIcon from "../../assets/bookmark.svg?url";
-import bookMarkSolidIcon from "../../assets/bookmarkSolid.svg?url";
+import bookMarkIcon from "../../assets/threadIntelligence/bookmark.svg";
+import bookMarkSolidIcon from "../../assets/threadIntelligence/bookmarked.svg";
 
 export default function Bookmark({
   isBookmarked,
   onToggle,
-  size = 18,
+  size,
   className = "",
   label,
   disabled = false,
@@ -27,7 +26,6 @@ export default function Bookmark({
       <img
         src={isBookmarked ? bookMarkSolidIcon : bookMarkIcon}
         alt=""
-        // style={{ height: size, width: "auto" }}
       />
     </button>
   );
