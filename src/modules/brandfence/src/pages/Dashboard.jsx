@@ -42,8 +42,8 @@ const Dashboard = () => {
       id: 'row2', 
       type: 'group',
       components: [
-        { id: 'threatVolume', component: ThreatVolumePanel, width: '68%' },
-        { id: 'pie', component: ThreatLandscapePie, width: '32%' }
+        { id: 'threatVolume', component: ThreatVolumePanel, width: '67vw' },
+        { id: 'pie', component: ThreatLandscapePie, width: '33vw' }
       ]
     },
     { id: 'threats', component: SourceCriticalThreats },

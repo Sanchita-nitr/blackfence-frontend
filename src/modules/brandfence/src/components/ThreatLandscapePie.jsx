@@ -102,33 +102,27 @@ const ThreatLandscapePie = ({ data }) => (
 );
 
 /* ---------------- SOURCE PLATFORM GRID ---------------- */
+/* ---------------- SOURCE PLATFORM GRID ---------------- */
+/* ---------------- SOURCE PLATFORM GRID ---------------- */
 const ThreatSourceBar = ({ data = [] }) => {
   const platformCount = data.length;
 
   return (
     <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 w-full h-full flex flex-col overflow-hidden">
       <div className="flex items-center justify-between mb-3 flex-shrink-0">
-        <div className="flex items-center gap-2">
-          <h3 className="text-xs font-semibold text-gray-700">
-            Threats by Source
-          </h3>
-          {/* <InfoTooltip text="Breakdown of critical threats detected across monitored platforms and sources." /> */}
-        </div>
-        {/* <div className="text-xs text-gray-600">
-           <h3 className="text-xs font-semibold text-gray-700">
-            Total Platform  <span className="font-semibold text-gray-900">{platformCount}</span>
-          </h3>
-         
-        </div> */}
+        <h3 className="text-xs font-semibold text-gray-700">
+          Threats by Source
+        </h3>
       </div>
- <div className="text-xs text-gray-600 mt-1">
-           <h3 className="text-xs font-semibold text-gray-700">
-            Total Platform <span className="font-semibold text-green-500">{platformCount}</span>
-          </h3>
-         
-        </div>
-      <div className="overflow-y-auto flex-1 min-h-0 mt-4">
-        <div className="grid grid-cols-1 gap-2">
+      
+      <div className="text-xs text-gray-600 mb-3">
+        <h3 className="text-xs font-semibold text-gray-700">
+          Total Platform <span className="font-semibold text-green-500">{platformCount}</span>
+        </h3>
+      </div>
+      
+      <div className="overflow-y-auto flex-1 min-h-0">
+        <div className="flex flex-col gap-2">
           {data.map((platform, i) => {
             const count =
               platform.critical + platform.high + platform.medium + platform.low;
@@ -140,16 +134,16 @@ const ThreatSourceBar = ({ data = [] }) => {
             return (
               <div
                 key={i}
-                className="bg-white border border-gray-200 rounded-md p-1.5 hover:shadow-md transition cursor-default"
-                title={`${platform.platform}: ${count.toLocaleString()}`}
+                className="bg-white border border-gray-200 rounded-md p-3 hover:shadow-md transition cursor-default"
               >
-                <div className="flex items-center justify-center">
-                  <div className="w-6 h-6 rounded-full bg-gray-50 flex items-center justify-center overflow-hidden border border-gray-200">
+                <div className="flex flex-col items-center text-center gap-1">
+                  {/* Logo */}
+                  <div className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center overflow-hidden border border-gray-200 flex-shrink-0">
                     {logoSrc ? (
                       <img
                         src={logoSrc}
                         alt={platform.platform}
-                        className="w-3.5 h-3.5 object-contain"
+                        className="w-6 h-6 object-contain"
                         onError={(e) => {
                           e.target.style.display = "none";
                           e.target.nextSibling.style.display = "flex";
@@ -158,13 +152,23 @@ const ThreatSourceBar = ({ data = [] }) => {
                     ) : null}
 
                     <div
-                      className={`text-sm ${
+                      className={`text-lg ${
                         logoSrc ? "hidden" : "flex"
                       } items-center justify-center w-full h-full`}
                     >
                       {fallbackEmoji}
                     </div>
                   </div>
+
+                  {/* Count */}
+                  <span className="text-lg font-bold text-gray-900">
+                    {count.toLocaleString()}
+                  </span>
+
+                  {/* Platform Name */}
+                  <span className="text-xs text-gray-600">
+                    {platform.platform}
+                  </span>
                 </div>
               </div>
             );
@@ -180,7 +184,6 @@ const ThreatSourceBar = ({ data = [] }) => {
     </div>
   );
 };
-
 /* ---------------- MAIN COMPONENT ---------------- */
 const ThreatLandscape = () => {
   const [pieData, setPieData] = useState([]);
