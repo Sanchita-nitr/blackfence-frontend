@@ -112,14 +112,22 @@ const ThreatSourceBar = ({ data = [] }) => {
           <h3 className="text-xs font-semibold text-gray-700">
             Threats by Source
           </h3>
-          <InfoTooltip text="Breakdown of critical threats detected across monitored platforms and sources." />
+          {/* <InfoTooltip text="Breakdown of critical threats detected across monitored platforms and sources." /> */}
         </div>
-        <div className="text-xs text-gray-600">
-          <span className="font-semibold text-gray-900">{platformCount}</span>
-        </div>
+        {/* <div className="text-xs text-gray-600">
+           <h3 className="text-xs font-semibold text-gray-700">
+            Total Platform  <span className="font-semibold text-gray-900">{platformCount}</span>
+          </h3>
+         
+        </div> */}
       </div>
-
-      <div className="overflow-y-auto flex-1 min-h-0">
+ <div className="text-xs text-gray-600 mt-1">
+           <h3 className="text-xs font-semibold text-gray-700">
+            Total Platform <span className="font-semibold text-green-500">{platformCount}</span>
+          </h3>
+         
+        </div>
+      <div className="overflow-y-auto flex-1 min-h-0 mt-4">
         <div className="grid grid-cols-1 gap-2">
           {data.map((platform, i) => {
             const count =
@@ -265,7 +273,7 @@ const ThreatLandscape = () => {
   };
 
   return (
-    <div className="bg-gray-50">
+    <div className="bg-gray-50 overflow-y-auto">
       <div className="mx-auto">
         <div className="bg-white rounded-lg shadow-sm p-6 w-full">
 
