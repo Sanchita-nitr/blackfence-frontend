@@ -40,6 +40,7 @@ const ActionCenterPanel = () => {
       fb: FbLogo,
       url: urlLogo,
       ads: adsLogo,
+      advertisements: adsLogo,
     };
     return iconMap[normalized];
   };
@@ -138,7 +139,7 @@ const ActionCenterPanel = () => {
   ];
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm h-[400px] mt-10 overflow-y-auto">
+    <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm h-[400px] mt-10 flex flex-col">
       <style jsx>{`
         @keyframes spin {
           to {
@@ -174,7 +175,7 @@ const ActionCenterPanel = () => {
           <button
             onClick={() => setActiveTab("takedown")}
             className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              activeTab === "takedown"
+              activeTab !== "summary"
                 ? "bg-blue-600 text-white"
                 : "text-gray-600 hover:bg-gray-100"
             }`}
@@ -253,7 +254,7 @@ const ActionCenterPanel = () => {
             <h4 className="text-sm font-semibold text-gray-900 mb-3">
               Takedown Success Rate
             </h4>
-            <ResponsiveContainer width="100%" height={225}>
+            <ResponsiveContainer width="100%" height={100}>
               <AreaChart data={successRateData}>
                 <defs>
                   <linearGradient id="colorRate" x1="0" y1="0" x2="0" y2="1">
@@ -290,8 +291,8 @@ const ActionCenterPanel = () => {
         </div>
       ) : (
         /* Takedown Request Tab – List with Dynamic Icons */
-        <div className="space-y-3 max-h-96 overflow-y-auto">
-          <div className="flex border-b border-gray-200 text-xs font-medium">
+        <div className="space-y-3 flex flex-col flex-1 overflow-hidden">
+          <div className="flex border-b border-gray-200 text-xs font-medium flex-shrink-0">
             <button
               onClick={() => setActiveTab("takedown")}
               className={`flex-1 py-2 ${
@@ -324,44 +325,48 @@ const ActionCenterPanel = () => {
             </button>
           </div>
 
-          {(() => {
-            const { list, emptyMsg } = getTabData();
-            return list.length > 0 ? (
-              list.map((item, i) => {
-                const logoSrc = getPlatformIcon(item.threatSource);
-                return (
-                  <div
-                    key={i}
-                    className="flex items-center gap-3 py-2 border-b border-gray-100"
-                  >
-                    <img
-                      src={logoSrc}
-                      alt={item.threatSource}
-                      className="w-5 h-5 object-contain"
-                      onError={(e) => {
-                        e.target.style.display = "none";
-                      }}
-                    />
-                    <div className="flex-1">
-                      <div className="text-sm font-medium text-gray-900">
-                        {item.companyName || "Unknown"}
+          <div className="overflow-y-auto flex-1">
+            {(() => {
+              const { list, emptyMsg } = getTabData();
+              return list.length > 0 ? (
+                <div className="space-y-3">
+                  {list.map((item, i) => {
+                    const logoSrc = getPlatformIcon(item.threatSource);
+                    return (
+                      <div
+                        key={i}
+                        className="flex items-center gap-3 py-2 border-b border-gray-100"
+                      >
+                        <img
+                          src={logoSrc}
+                          alt={item.threatSource}
+                          className="w-5 h-5 object-contain"
+                          onError={(e) => {
+                            e.target.style.display = "none";
+                          }}
+                        />
+                        <div className="flex-1">
+                          <div className="text-sm font-medium text-gray-900">
+                            {item.companyName || "Unknown"}
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            Malicious URL
+                          </div>
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          {formatListDate(item.requestedOn)}
+                        </div>
                       </div>
-                      <div className="text-xs text-gray-500">
-                        Malicious URL
-                      </div>
-                    </div>
-                    <div className="text-xs text-gray-500">
-                      {formatListDate(item.createdAt)}
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="text-center text-gray-500 text-sm py-4">
-                {emptyMsg}
-              </div>
-            );
-          })()}
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center text-gray-500 text-sm py-4">
+                  {emptyMsg}
+                </div>
+              );
+            })()}
+          </div>
         </div>
       )}
     </div>

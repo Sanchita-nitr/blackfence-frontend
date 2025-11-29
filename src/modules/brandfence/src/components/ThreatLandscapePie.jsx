@@ -50,6 +50,7 @@ const fallbackEmojis = {
 };
 
 /* ---------------- PIE CHART ---------------- */
+/* ---------------- PIE CHART ---------------- */
 const ThreatLandscapePie = ({ data }) => (
   <div className="bg-white p-5 rounded-lg shadow-sm border border-gray-200 w-full h-full flex flex-col overflow-hidden">
     <h3 className="text-sm font-semibold text-gray-700 mb-4 flex-shrink-0">
@@ -59,70 +60,76 @@ const ThreatLandscapePie = ({ data }) => (
       </span>
     </h3>
 
-    <div className="flex flex-col items-center justify-start flex-1 min-h-0 gap-4">
-      <div className="flex-shrink-0 w-full" style={{ height: '200px' }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={data}
-              cx="50%"
-              cy="50%"
-              outerRadius="85%"
-              dataKey="count"
-              nameKey="category"
-              strokeWidth={0}
-            >
-              {data.map((_, i) => (
-                <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
-              ))}
-            </Pie>
-            <Tooltip />
-          </PieChart>
-        </ResponsiveContainer>
+    {data.length === 0 ? (
+      <div className="flex-1 flex items-center justify-center">
+        <p className="text-center text-gray-500 text-sm">
+          No data available
+        </p>
       </div>
+    ) : (
+      <div className="flex flex-col items-center justify-start flex-1 min-h-0 gap-4">
+        <div className="flex-shrink-0 w-full" style={{ height: '200px' }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={data}
+                cx="50%"
+                cy="50%"
+                outerRadius="85%"
+                dataKey="count"
+                nameKey="category"
+                strokeWidth={0}
+              >
+                {data.map((_, i) => (
+                  <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
 
-      <div className="flex flex-col gap-2 w-full overflow-y-auto px-2">
-        {data.map((entry, i) => (
-          <div key={entry.category} className="flex items-center gap-2 flex-shrink-0">
-            <div
-              className="w-4 h-3 rounded-md flex-shrink-0"
-              style={{ backgroundColor: PIE_COLORS[i % PIE_COLORS.length] }}
-            />
-            <span className="text-xs text-gray-700 flex-1 truncate">
-              {entry.category}
-            </span>
-            <span className="text-xs font-semibold text-gray-900 flex-shrink-0">
-              {entry.count}
-            </span>
-          </div>
-        ))}
+        <div className="flex flex-col gap-2 w-full overflow-y-auto px-2">
+          {data.map((entry, i) => (
+            <div key={entry.category} className="flex items-center gap-2 flex-shrink-0">
+              <div
+                className="w-4 h-3 rounded-md flex-shrink-0"
+                style={{ backgroundColor: PIE_COLORS[i % PIE_COLORS.length] }}
+              />
+              <span className="text-xs text-gray-700 flex-1 truncate">
+                {entry.category}
+              </span>
+              <span className="text-xs font-semibold text-gray-900 flex-shrink-0">
+                {entry.count}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
+    )}
   </div>
 );
 
-/* ---------------- SOURCE PLATFORM GRID ---------------- */
-/* ---------------- SOURCE PLATFORM GRID ---------------- */
 /* ---------------- SOURCE PLATFORM GRID ---------------- */
 const ThreatSourceBar = ({ data = [] }) => {
   const platformCount = data.length;
 
   return (
-    <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 w-full h-full flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between mb-3 flex-shrink-0">
-        <h3 className="text-xs font-semibold text-gray-700">
+    <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200 w-full h-full flex flex-col overflow-hidden">
+      <div className="flex items-center justify-between mb-2 flex-shrink-0">
+        <h3 className="text-xs font-semibold text-gray-700 truncate">
           Threats by Source
         </h3>
       </div>
       
-      <div className="text-xs text-gray-600 mb-3">
-        <h3 className="text-xs font-semibold text-gray-700">
-          Total Platform <span className="font-semibold text-green-500">{platformCount}</span>
+      <div className="text-xs text-gray-600 mb-2 flex-shrink-0">
+        <h3 className="text-xs font-semibold text-gray-700 truncate">
+          Total Platform :<span className="font-semibold text-green-500">{platformCount}</span>
         </h3>
       </div>
       
-      <div className="overflow-y-auto flex-1 min-h-0">
-        <div className="flex flex-col gap-2">
+      <div className="overflow-y-auto overflow-x-hidden flex-1 min-h-0">
+        <div className="flex flex-col gap-1.5">
           {data.map((platform, i) => {
             const count =
               platform.critical + platform.high + platform.medium + platform.low;
@@ -134,16 +141,16 @@ const ThreatSourceBar = ({ data = [] }) => {
             return (
               <div
                 key={i}
-                className="bg-white border border-gray-200 rounded-md p-3 hover:shadow-md transition cursor-default"
+                className="bg-white border border-gray-200 rounded-md p-1.5 hover:shadow-md transition cursor-default min-w-0"
               >
-                <div className="flex flex-col items-center text-center gap-1">
+                <div className="flex flex-col items-center text-center gap-0.5 min-w-0 w-full">
                   {/* Logo */}
-                  <div className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center overflow-hidden border border-gray-200 flex-shrink-0">
+                  <div className="w-7 h-7 rounded-full bg-gray-50 flex items-center justify-center overflow-hidden border border-gray-200 flex-shrink-0">
                     {logoSrc ? (
                       <img
                         src={logoSrc}
                         alt={platform.platform}
-                        className="w-6 h-6 object-contain"
+                        className="w-4 h-4 object-contain"
                         onError={(e) => {
                           e.target.style.display = "none";
                           e.target.nextSibling.style.display = "flex";
@@ -152,7 +159,7 @@ const ThreatSourceBar = ({ data = [] }) => {
                     ) : null}
 
                     <div
-                      className={`text-lg ${
+                      className={`text-sm ${
                         logoSrc ? "hidden" : "flex"
                       } items-center justify-center w-full h-full`}
                     >
@@ -161,12 +168,12 @@ const ThreatSourceBar = ({ data = [] }) => {
                   </div>
 
                   {/* Count */}
-                  <span className="text-lg font-bold text-gray-900">
+                  <span className="text-sm font-bold text-gray-900 leading-tight">
                     {count.toLocaleString()}
                   </span>
 
                   {/* Platform Name */}
-                  <span className="text-xs text-gray-600">
+                  <span className="text-[10px] text-gray-600 truncate w-full px-0.5 leading-tight">
                     {platform.platform}
                   </span>
                 </div>
@@ -184,6 +191,7 @@ const ThreatSourceBar = ({ data = [] }) => {
     </div>
   );
 };
+
 /* ---------------- MAIN COMPONENT ---------------- */
 const ThreatLandscape = () => {
   const [pieData, setPieData] = useState([]);
@@ -191,7 +199,7 @@ const ThreatLandscape = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [selectedPeriod, setSelectedPeriod] = useState("Last Month");
+  const [selectedPeriod, setSelectedPeriod] = useState("This Week");
 
   const dispatch = useDispatch();
 
@@ -248,18 +256,24 @@ const ThreatLandscape = () => {
         );
 
         setBarData(
-          data.threats_by_source_platform.map((p) => ({
-            platform:
-              p.platform === "FB"
-                ? "Facebook"
-                : p.platform === "Twitter"
-                ? "Twitter/X"
-                : p.platform,
-            critical: p.critical,
-            high: p.high,
-            medium: p.medium,
-            low: p.low,
-          }))
+          data.threats_by_source_platform
+            .map((p) => ({
+              platform:
+                p.platform === "FB"
+                  ? "Facebook"
+                  : p.platform === "Twitter"
+                  ? "Twitter/X"
+                  : p.platform,
+              critical: p.critical,
+              high: p.high,
+              medium: p.medium,
+              low: p.low,
+            }))
+            .sort((a, b) => {
+              const countA = a.critical + a.high + a.medium + a.low;
+              const countB = b.critical + b.high + b.medium + b.low;
+              return countB - countA;
+            })
         );
 
         setLoading(false);
@@ -313,12 +327,12 @@ const ThreatLandscape = () => {
             <div className="flex gap-4 w-full h-[375px]">
 
               {/* PIE CHART - 6 parts (60%) */}
-              <div className="flex-[6]">
+              <div className="flex-[5]">
                 <ThreatLandscapePie data={pieData} />
               </div>
 
               {/* PLATFORM GRID - 4 parts (40%) */}
-              <div className="flex-[4]">
+              <div className="flex-[3]">
                 <ThreatSourceBar data={barData} />
               </div>
 

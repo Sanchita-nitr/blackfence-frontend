@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import {
   Facebook,
-  Twitter,
   Globe,
   Link,
   Send,
@@ -15,7 +14,33 @@ import InfoTooltip from "../../../../core/components/InfoTip";
 import { recentThreadsApi } from "../../../../Store/Brandfence/API/DashboardSlice.jsx";
 import { useDispatch } from "react-redux";
 
-// Safe value formatter — handles null, undefined, missing field
+// ────────────────────── Custom X (Twitter) & YouTube Icons ──────────────────────
+const XIcon = ({ size = 18 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
+
+const YouTubeIcon = ({ size = 18 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    xmlns="http://www.w3.org/2000/svg"
+    style={{ color: "#FF0000" }}
+  >
+    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.75 15.02l0-6.04 5.5 3.02-5.5 3.02z" />
+  </svg>
+);
+
+// ────────────────────── Safe Value Formatter ──────────────────────
 const formatValue = (value) => {
   if (value === null || value === undefined || value === "") {
     return <span style={{ color: "#9ca3af" }}>No Data</span>;
@@ -23,31 +48,37 @@ const formatValue = (value) => {
   return value;
 };
 
+// ────────────────────── Updated Source Icon Logic ──────────────────────
 const getSourceIcon = (source) => {
-  const iconProps = { size: 18 };
-  const sourceLower = (source || "").toString().toLowerCase();
+  const size = 18;
+  const sourceLower = (source || "").toString().toLowerCase().trim();
+
+  if (sourceLower.includes("youtube") || sourceLower === "yt") {
+    return <YouTubeIcon size={size} />;
+  }
+  if (sourceLower.includes("x") || sourceLower.includes("twitter")) {
+    return <XIcon size={size} />;
+  }
 
   switch (sourceLower) {
     case "facebook":
     case "fb":
-      return <Facebook {...iconProps} style={{ color: "#1877f2" }} />;
-    case "twitter":
-    case "x":
-      return <Twitter {...iconProps} style={{ color: "#1da1f2" }} />;
+      return <Facebook size={size} style={{ color: "#1877f2" }} />;
     case "web":
     case "website":
     case "globe":
-      return <Globe {...iconProps} style={{ color: "#10b981" }} />;
+      return <Globe size={size} style={{ color: "#10b981" }} />;
     case "link":
     case "url":
-      return <Link {...iconProps} style={{ color: "#6366f1" }} />;
+      return <Link size={size} style={{ color: "#6366f1" }} />;
     case "telegram":
-      return <Send {...iconProps} style={{ color: "#0088cc" }} />;
+      return <Send size={size} style={{ color: "#0088cc" }} />;
     default:
-      return <Globe {...iconProps} style={{ color: "#6b7280" }} />;
+      return <Globe size={size} style={{ color: "#6b7280" }} />;
   }
 };
 
+// ────────────────────── Severity & Status Styles ──────────────────────
 const getSeverityStyle = (severity) => {
   const s = (severity || "").toString().toLowerCase();
   switch (s) {
@@ -78,6 +109,7 @@ const getStatusStyle = (status) => {
   }
 };
 
+// ────────────────────── Main Component ──────────────────────
 const SourceCriticalThreats = () => {
   const [threats, setThreats] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -88,10 +120,9 @@ const SourceCriticalThreats = () => {
     setLoading(true);
     setError(null);
     try {
-      // no payload since original was a simple GET
       const result = await dispatch(recentThreadsApi()).unwrap();
 
-      if (result.data.data) {
+      if (result.data?.data) {
         setThreats(result.data.data);
       } else {
         throw new Error(result.message || "Failed to fetch threats");
@@ -193,17 +224,22 @@ const SourceCriticalThreats = () => {
 
   const data = useMemo(() => threats, [threats]);
 
-  const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
-    useTable(
-      {
-        columns,
-        data,
-        initialState: { sortBy: [{ id: "dateAdded", desc: true }] },
-      },
-      useFilters,
-      useGlobalFilter,
-      useSortBy
-    );
+  const {
+    getTableProps,
+    getTableBodyProps,
+    headerGroups,
+    rows,
+    prepareRow,
+  } = useTable(
+    {
+      columns,
+      data,
+      initialState: { sortBy: [{ id: "dateAdded", desc: true }] },
+    },
+    useFilters,
+    useGlobalFilter,
+    useSortBy
+  );
 
   return (
     <div
@@ -323,16 +359,17 @@ const SourceCriticalThreats = () => {
                             }}
                           >
                             {column.render("Header")}
-                            <span
-                              style={{ opacity: column.isSorted ? 1 : 0.4 }}
-                            >
-                              {/* {column.isSorted
-                                ? column.isSortedDesc
-                                  ? <ArrowDown size={12} />
-                                  : <ArrowUp size={12} />
-                                : <ArrowUpDown size={12} />
-                              } */}
-                            </span>
+                            {/* <span style={{ opacity: column.isSorted ? 1 : 0.4 }}>
+                              {column.isSorted ? (
+                                column.isSortedDesc ? (
+                                  <ArrowDown size={12} />
+                                ) : (
+                                  <ArrowUp size={12} />
+                                )
+                              ) : (
+                                <ArrowUpDown size={12} />
+                              )}
+                            </span> */}
                           </div>
                         </th>
                       ))}
@@ -382,7 +419,7 @@ const SourceCriticalThreats = () => {
             </div>
           )}
         </div>
-      </div>
+    </div>
 
       <style jsx>{`
         @keyframes spin {
