@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 const CriticalThreatSummary = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [selectedLabel, setSelectedLabel] = useState("Last Month");
+  const [selectedLabel, setSelectedLabel] = useState("This Week");
   const [summary, setSummary] = useState({
     total_leaks: 0,
     CRITICAL: 0,
