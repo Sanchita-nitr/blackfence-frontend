@@ -31,12 +31,13 @@ export const loginUser = createAsyncThunk(
       }
 
       // Return only serializable data (not the entire axios response)
-      return {
-        token: data.token,
-        user: data.user,
-        message: data.message,
-        apiKey: data.apiKey,
-      };
+     // In loginUser thunk
+return {
+  access_token: data.access_token,
+  refresh_token: data.refresh_token,
+  role: data.role,
+  // user: data.user, // if you have user object
+};
     } catch (error) {
       const errorMessage = error.response?.data?.message || error.message || "Login failed";
       return rejectWithValue(errorMessage);
@@ -126,13 +127,21 @@ const loginSlice = createSlice({
         state.isLoading = true;
         state.error = null;
       })
-      .addCase(loginUser.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.isAuthenticated = true;
-        state.user = action.payload.user || null;
-        state.token = action.payload.token || null;
-        state.error = null;
-      })
+      // In your loginSlice.js
+.addCase(loginUser.fulfilled, (state, action) => {
+  state.isLoading = false;
+  state.isAuthenticated = true;           // ← THIS MUST BE TRUE
+  state.token = action.payload.access_token;  // or action.payload.token
+  state.user = action.payload.user || { role: action.payload.role };
+  state.error = null;
+
+  // Also update localStorage (optional, but safe)
+  localStorage.setItem("authToken", action.payload.access_token);
+  localStorage.setItem("isAuthenticated", "true");
+  if (action.payload.refresh_token) {
+    localStorage.setItem("refreshToken", action.payload.refresh_token);
+  }
+})
       .addCase(loginUser.rejected, (state, action) => {
         state.isLoading = false;
         state.isAuthenticated = false;

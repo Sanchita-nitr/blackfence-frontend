@@ -160,23 +160,24 @@ const Navbar = () => {
 
 	// ───── LOGOUT HANDLER WITH REDUX ─────
 	const handleLogout = async () => {
-		try {
-			setIsLoggingOut(true);
-			setIsUserMenuOpen(false);
-			
-			// Dispatch logout action
-			await dispatch(logoutUser()).unwrap();
-			
-			// Navigate to login page
-			navigate('/', { replace: true });
-		} catch (error) {
-			console.error('Logout failed:', error);
-			// Even if API fails, still navigate to login (localStorage is already cleared in the slice)
-			navigate('/', { replace: true });
-		} finally {
-			setIsLoggingOut(false);
-		}
-	};
+  try {
+    setIsLoggingOut(true);
+    setIsUserMenuOpen(false);
+    
+    // Dispatch logout action
+    await dispatch(logoutUser()).unwrap();
+    
+    // Navigate to login page
+    navigate('/', { replace: true });
+  } catch (error) {
+    console.error('Logout failed:', error);
+    // Fallback: use clearAuth if API fails
+    dispatch(clearAuth());
+    navigate('/', { replace: true });
+  } finally {
+    setIsLoggingOut(false);
+  }
+};
 
 	const rightNavItems = getRightNavItems();
 

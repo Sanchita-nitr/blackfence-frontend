@@ -1,6 +1,6 @@
 import React from 'react';
 import { Sparkles } from 'lucide-react';
-import InfoTooltip from '../../../../core/components/InfoTip';
+import InfoTooltip from '../../../../../core/components/InfoTip';
 
 const AIInsightsPanel = () => {
   return (

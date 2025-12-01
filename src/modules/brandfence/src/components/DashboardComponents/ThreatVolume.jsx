@@ -1,4 +1,4 @@
-// src/components/ThreatVolumePanel.jsx  (or ThreatVolume.jsx – same file)
+// src/components/ThreatVolumePanel.jsx
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   LineChart,
@@ -9,10 +9,10 @@ import {
   CartesianGrid,
   ResponsiveContainer,
 } from "recharts";
-import PeriodFilter from "../../../../core/components/TimelineFilter";
-import InfoTooltip from "../../../../core/components/InfoTip";
+import PeriodFilter from "../../../../../core/components/TimelineFilter";
+import InfoTooltip from "../../../../../core/components/InfoTip";
 import { ChevronDown } from "lucide-react";
-import { trendOverTimeApi } from "../../../../Store/Brandfence/API/DashboardSlice.jsx";
+import { trendOverTimeApi } from "../../../../../Store/Brandfence/API/DashboardSlice.jsx";
 import { useDispatch } from "react-redux";
 
 const ThreatVolumePanel = () => {
@@ -29,6 +29,7 @@ const ThreatVolumePanel = () => {
     medium: true,
     low: true,
   });
+
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef(null);
   const dispatch = useDispatch();
@@ -46,22 +47,19 @@ const ThreatVolumePanel = () => {
       start.setDate(1);
     } else if (filter === "12months") {
       start.setFullYear(end.getFullYear() - 1);
-      start.setMonth(end.getMonth());
     }
     return `${formatDate(start)}–${formatDate(end)}`;
   };
 
   const formatRequestDate = (date) => {
     const pad = (n) => n.toString().padStart(2, "0");
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
-      date.getHours()
-    )}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.000Z`;
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T00:00:00.000Z`;
   };
 
   const getPayload = (filter) => {
     const end = new Date();
     const start = new Date();
-    if (filter === "7days") start.setDate(end.getDate() - 7);
+    if (filter === "7days") start.setDate(end.getDate() - 6);
     else if (filter === "3months") start.setMonth(end.getMonth() - 3);
     else if (filter === "12months") start.setFullYear(end.getFullYear() - 1);
 
@@ -76,68 +74,52 @@ const ThreatVolumePanel = () => {
   const getDisplayText = (filter) =>
     ({ "7days": "7 days", "3months": "3 Months", "12months": "12 Months" }[filter] || "3 Months");
 
-  /* ---------- 3 Months: Real Week Labels ---------- */
+  /* ---------- 3 Months: Beautiful Week Labels ---------- */
   const weekLabelsMap = useMemo(() => {
     if (leftFilter !== "3months" || !apiStartDate) return {};
+
+    const map = {};
+    const baseDate = new Date(apiStartDate);
+    baseDate.setHours(0, 0, 0, 0);
 
     const today = new Date();
     today.setHours(23, 59, 59, 999);
 
-    const map = {};
-    let current = new Date(apiStartDate);
-    current.setHours(0, 0, 0, 0);
-    let weekNum = 1;
+    for (let week = 1; week <= 13; week++) {
+      const weekStart = new Date(baseDate);
+      weekStart.setDate(baseDate.getDate() + (week - 1) * 7);
 
-    while (current <= today && weekNum <= 13) {
-      const weekStart = new Date(current);
-      const weekEnd = new Date(current);
+      if (weekStart > today) break;
+
+      const weekEnd = new Date(weekStart);
       weekEnd.setDate(weekStart.getDate() + 6);
       if (weekEnd > today) weekEnd.setTime(today.getTime());
 
-      const sMonth = weekStart.toLocaleDateString("en-US", { month: "short" });
-      const eMonth = weekEnd.toLocaleDateString("en-US", { month: "short" });
+      const startMonth = weekStart.toLocaleDateString("en-US", { month: "short" });
+      const endMonth = weekEnd.toLocaleDateString("en-US", { month: "short" });
+
       const label =
-        sMonth === eMonth
-          ? `${sMonth} ${weekStart.getDate()}–${weekEnd.getDate()}`
-          : `${sMonth} ${weekStart.getDate()}–${eMonth} ${weekEnd.getDate()}`;
+        startMonth === endMonth
+          ? `${startMonth} ${weekStart.getDate()}–${weekEnd.getDate()}`
+          : `${startMonth} ${weekStart.getDate()}–${endMonth} ${weekEnd.getDate()}`;
 
-      map[`Week ${weekNum}`] = label;
-
-      current.setDate(current.getDate() + 7);
-      weekNum++;
+      map[`Week ${week}`] = label;
     }
+
     return map;
   }, [leftFilter, apiStartDate]);
 
-  /* ---------- 7 Days: Last Label = "Today" ---------- */
-  const dayLabelsMap = useMemo(() => {
-    if (leftFilter !== "7days" || trendData.length === 0) return {};
-
-    const today = new Date();
-    const todayWeekday = today.toLocaleDateString("en-US", { weekday: "short" });
-    const map = {};
-
-    trendData.forEach((item) => {
-      const dayKey = item.month;
-      map[dayKey] = dayKey === todayWeekday ? "Today" : dayKey;
-    });
-
-    return map;
-  }, [leftFilter, trendData]);
-
-  /* ---------- 12 Months: Fixed Order Dec → Nov ---------- */
+  /* ---------- 12 Months: Fixed Order Dec → Nov */
   const twelveMonthOrder = [
     "Dec", "Jan", "Feb", "Mar", "Apr", "May",
     "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"
   ];
 
-  /* ---------- X-Axis Formatter ---------- */
-  const xAxisTickFormatter = useMemo(() => {
-    if (leftFilter === "7days") return (label) => dayLabelsMap[label] || label;
-    if (leftFilter === "3months") return (label) => weekLabelsMap[label] || label;
-    if (leftFilter === "12months") return (label) => label;
-    return (v) => v;
-  }, [leftFilter, weekLabelsMap, dayLabelsMap]);
+  /* X-Axis Formatter (7days already has "Today" built-in) */
+  const xAxisTickFormatter = (label) => {
+    if (leftFilter === "3months") return weekLabelsMap[label] || label;
+    return label; // 7days and 12months already perfect
+  };
 
   const formatYAxis = (value) =>
     value >= 1_000_000
@@ -146,7 +128,7 @@ const ThreatVolumePanel = () => {
       ? `${Math.round(value / 1_000)}k`
       : value;
 
-  /* ---------- Custom Tooltip ---------- */
+  /* Custom Tooltip */
   const CustomTooltip = ({ active, payload, label }) => {
     if (!active || !payload || payload.length === 0) return null;
 
@@ -165,16 +147,9 @@ const ThreatVolumePanel = () => {
       }))
       .sort((a, b) => b.value - a.value);
 
-    const displayLabel =
-      leftFilter === "7days"
-        ? dayLabelsMap[label] || label
-        : leftFilter === "3months"
-        ? weekLabelsMap[label] || label
-        : label;
-
     return (
       <div className="bg-white p-3 rounded-md border border-gray-200 shadow-sm text-xs">
-        <p className="font-medium text-gray-900 mb-1">{displayLabel}</p>
+        <p className="font-medium text-gray-900 mb-1">{label}</p>
         {values.map(({ label, value, color }) => (
           <div key={label} className="flex items-center gap-2 mt-1">
             <div className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />
@@ -186,7 +161,7 @@ const ThreatVolumePanel = () => {
     );
   };
 
-  /* ---------- Fetch Data ---------- */
+  /* ---------- Fetch & Normalize Data ---------- */
   useEffect(() => {
     const fetchTrendData = async () => {
       setLoadingTrend(true);
@@ -208,6 +183,7 @@ const ThreatVolumePanel = () => {
         const sevCounts = data.severity_counts || {};
         const isEmpty = Object.keys(sevCounts).length === 0;
 
+        // Proportional severity distribution
         const proportions = {};
         if (!isEmpty && totalCount > 0) {
           let sum = 0;
@@ -221,7 +197,38 @@ const ThreatVolumePanel = () => {
 
         let chartData = [];
 
-        if (leftFilter === "12months") {
+        // 7 DAYS: Real last 7 days, ending with "Today"
+        if (leftFilter === "7days") {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const days = [];
+
+          for (let i = 6; i >= 0; i--) {
+            const date = new Date(today);
+            date.setDate(today.getDate() - i);
+            const weekdayShort = date.toLocaleDateString("en-US", { weekday: "short" });
+            const label = i === 0 ? "Today" : weekdayShort;
+            days.push({ key: weekdayShort, label });
+          }
+
+          chartData = days.map(({ key, label }) => {
+            const total = rawTrend[key] || 0;
+            const point = { month: label, total };
+
+            if (isEmpty || totalCount === 0) {
+              point.critical = point.high = point.medium = point.low = 0;
+            } else {
+              const ratio = total > 0 ? total / totalCount : 0;
+              point.critical = Math.round((proportions.CRITICAL || 0) * ratio);
+              point.high = Math.round((proportions.HIGH || 0) * ratio);
+              point.medium = Math.round((proportions.MEDIUM || 0) * ratio);
+              point.low = Math.round((proportions.LOW || 0) * ratio);
+            }
+            return point;
+          });
+        }
+        // 12 MONTHS
+        else if (leftFilter === "12months") {
           chartData = twelveMonthOrder.map((month) => {
             const total = rawTrend[month] || 0;
             const point = { month, total };
@@ -236,7 +243,9 @@ const ThreatVolumePanel = () => {
             }
             return point;
           });
-        } else {
+        }
+        // 3 MONTHS
+        else {
           chartData = Object.entries(rawTrend).map(([label, total]) => {
             const point = { month: label, total };
             if (isEmpty || totalCount === 0) {
@@ -251,16 +260,11 @@ const ThreatVolumePanel = () => {
             return point;
           });
 
-          if (leftFilter === "7days") {
-            const order = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-            chartData.sort((a, b) => order.indexOf(a.month) - order.indexOf(b.month));
-          } else if (leftFilter === "3months") {
-            chartData.sort((a, b) => {
-              const aNum = parseInt(a.month.match(/Week (\d+)/)?.[1] || "0");
-              const bNum = parseInt(b.month.match(/Week (\d+)/)?.[1] || "0");
-              return aNum - bNum;
-            });
-          }
+          chartData.sort((a, b) => {
+            const aNum = parseInt(a.month.match(/Week (\d+)/)?.[1] || "0");
+            const bNum = parseInt(b.month.match(/Week (\d+)/)?.[1] || "0");
+            return aNum - bNum;
+          });
         }
 
         setTrendData(chartData);
@@ -275,7 +279,6 @@ const ThreatVolumePanel = () => {
     fetchTrendData();
   }, [leftFilter, dispatch]);
 
-  /* ---------- Legend ---------- */
   const renderLegend = () => {
     const items = [
       { key: "total", label: "Total", color: "#60a5fa" },
@@ -387,56 +390,20 @@ const ThreatVolumePanel = () => {
             />
             <Tooltip content={<CustomTooltip />} />
 
-            {/* ALL LINES ARE DASHED */}
             {selected.total && (
-              <Line
-                type="monotone"
-                dataKey="total"
-                stroke="#60a5fa"
-                strokeWidth={2}
-                dot={false}
-                strokeDasharray="8 4"
-              />
+              <Line type="monotone" dataKey="total" stroke="#60a5fa" strokeWidth={2} dot={false} strokeDasharray="8 4" />
             )}
             {selected.critical && (
-              <Line
-                type="monotone"
-                dataKey="critical"
-                stroke="#f87171"
-                strokeWidth={2}
-                dot={false}
-                strokeDasharray="8 4"
-              />
+              <Line type="monotone" dataKey="critical" stroke="#f87171" strokeWidth={2} dot={false} strokeDasharray="8 4" />
             )}
             {selected.high && (
-              <Line
-                type="monotone"
-                dataKey="high"
-                stroke="#fbbf24"
-                strokeWidth={2}
-                dot={false}
-                strokeDasharray="8 4"
-              />
+              <Line type="monotone" dataKey="high" stroke="#fbbf24" strokeWidth={2} dot={false} strokeDasharray="8 4" />
             )}
             {selected.medium && (
-              <Line
-                type="monotone"
-                dataKey="medium"
-                stroke="#a3e635"
-                strokeWidth={2}
-                dot={false}
-                strokeDasharray="8 4"
-              />
+              <Line type="monotone" dataKey="medium" stroke="#a3e635" strokeWidth={2} dot={false} strokeDasharray="8 4" />
             )}
             {selected.low && (
-              <Line
-                type="monotone"
-                dataKey="low"
-                stroke="#34d399"
-                strokeWidth={2}
-                dot={false}
-                strokeDasharray="8 4"
-              />
+              <Line type="monotone" dataKey="low" stroke="#34d399" strokeWidth={2} dot={false} strokeDasharray="8 4" />
             )}
           </LineChart>
         </ResponsiveContainer>

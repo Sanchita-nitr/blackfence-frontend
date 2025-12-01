@@ -1,8 +1,8 @@
 // src/components/CriticalThreatSummary.jsx
 import React, { useState, useEffect } from "react";
-import PeriodDropdown from "../../../../core/components/PeriodDropdown";
-import InfoTooltip from "../../../../core/components/InfoTip";
-import { criticalThreatsSummaryApi } from "../../../../Store/Brandfence/API/DashboardSlice";
+import PeriodDropdown from "../../../../../core/components/PeriodDropdown";
+import InfoTooltip from "../../../../../core/components/InfoTip";
+import { criticalThreatsSummaryApi } from "../../../../../Store/Brandfence/API/DashboardSlice";
 import { useDispatch, useSelector } from "react-redux";
 
 const CriticalThreatSummary = () => {
