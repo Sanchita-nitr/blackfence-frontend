@@ -9,17 +9,17 @@ import {
   CartesianGrid,
   ResponsiveContainer,
 } from "recharts";
-import InfoTooltip from "../../../../core/components/InfoTip";
-import { actionStatusApi } from "../../../../Store/Brandfence/API/DashboardSlice.jsx";
+import InfoTooltip from "../../../../../core/components/InfoTip";
+import { actionStatusApi } from "../../../../../Store/Brandfence/API/DashboardSlice.jsx";
 import { useDispatch } from "react-redux";
 
 // Icon imports
-import twitterLogo from "../../../../assets/twitter.png";
-import instagramLogo from "../../../../assets/Instagram.png";
-import FbLogo from "../../../../assets/FBS.png";
-import adsLogo from "../../../../assets/ads.png";
-import apkLogo from "../../../../assets/apks.png";
-import urlLogo from "../../../../assets/url.png";
+import twitterLogo from "../../../../../assets/twitter.png";
+import instagramLogo from "../../../../../assets/Instagram.png";
+import FbLogo from "../../../../../assets/FBS.png";
+import adsLogo from "../../../../../assets/ads.png";
+import apkLogo from "../../../../../assets/apks.png";
+import urlLogo from "../../../../../assets/url.png";
 
 const ActionCenterPanel = () => {
   const [activeTab, setActiveTab] = useState("summary");

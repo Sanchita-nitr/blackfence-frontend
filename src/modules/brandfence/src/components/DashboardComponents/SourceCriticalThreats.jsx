@@ -10,8 +10,8 @@ import {
   ArrowDown,
 } from "lucide-react";
 import { useTable, useSortBy, useGlobalFilter, useFilters } from "react-table";
-import InfoTooltip from "../../../../core/components/InfoTip";
-import { recentThreadsApi } from "../../../../Store/Brandfence/API/DashboardSlice.jsx";
+import InfoTooltip from "../../../../../core/components/InfoTip";
+import { recentThreadsApi } from "../../../../../Store/Brandfence/API/DashboardSlice.jsx";
 import { useDispatch } from "react-redux";
 
 // ────────────────────── Custom X (Twitter) & YouTube Icons ──────────────────────

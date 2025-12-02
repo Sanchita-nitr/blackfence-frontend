@@ -1,12 +1,12 @@
 // src/pages/Dashboard.jsx
 import React, { useState } from 'react';
 import { Grip, RotateCcw } from 'lucide-react';
-import CriticalThreatSummary from '../components/CriticalThreatSummary';
-import AIPenalInsight from '../components/AIPenalInsights';
-import ActionCenterPanel from '../components/ActionCenter';
-import ThreatVolumePanel from '../components/ThreatVolume';
-import ThreatLandscapePie from '../components/ThreatLandscapePie';
-import SourceCriticalThreats from '../components/SourceCriticalThreats';
+import CriticalThreatSummary from '../components/DashboardComponents/CriticalThreatSummary'
+import AIPenalInsight from '../components/DashboardComponents/AIPenalInsights';
+import ActionCenterPanel from '../components/DashboardComponents/ActionCenter';
+import ThreatVolumePanel from '../components/DashboardComponents/ThreatVolume';
+import ThreatLandscapePie from '../components/DashboardComponents/ThreatLandscape';
+import SourceCriticalThreats from '../components/DashboardComponents/SourceCriticalThreats';
 import Navbar from "../../../../core/components/Navbar";
 
 // Draggable component wrapper

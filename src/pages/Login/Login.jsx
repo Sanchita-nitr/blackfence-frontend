@@ -4,16 +4,15 @@ import { useDispatch, useSelector } from "react-redux";
 import loginImage from "../../assets/Login.jpg";
 import logo from "../../assets/Logo.png";
 import CaptchaBox from "./CaptchaBox";
-import { loginUser, clearError, setRememberMe } from "../../Store/Login/LoginSlice";
+import { loginUser, clearError } from "../../Store/Login/LoginSlice";
 
 const Login = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  
-  // Redux state with fallback
-  const authState = useSelector((state) => state.auth) || {};
-  const { isLoading = false, error: authError = null, isAuthenticated = false } = authState;
-  
+
+  // Redux state
+  const { isLoading, error: authError, isAuthenticated } = useSelector((state) => state.auth || {});
+
   // Local state
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,67 +21,44 @@ const Login = () => {
   const [captchaVerified, setCaptchaVerified] = useState(false);
   const [localError, setLocalError] = useState("");
 
-  // Redirect if already authenticated
+  // Sync Redux error → localError so it shows instantly
+  useEffect(() => {
+    if (authError) {
+      setLocalError(authError);
+    }
+  }, [authError]);
+
+  // Redirect if authenticated
   useEffect(() => {
     if (isAuthenticated) {
-      console.log("User authenticated, navigating to dashboard...");
       navigate("/brandfence/dashboard", { replace: true });
     }
   }, [isAuthenticated, navigate]);
 
-  // Clear errors when component mounts/unmounts
+  // Clear error on mount
   useEffect(() => {
     dispatch(clearError());
-    
-    return () => {
-      dispatch(clearError());
-    };
   }, [dispatch]);
 
- const handleSubmit = async (e) => {
-  e.preventDefault();
-  setLocalError("");
-  dispatch(clearError());
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLocalError(""); // Clear previous
 
-  if (!captchaVerified) {
-    setLocalError("⚠️ Please complete the captcha before logging in.");
-    return;
-  }
-
-  try {
-    const resultAction = await dispatch(loginUser({ email, password }));
-
-    if (loginUser.fulfilled.match(resultAction)) {
-      console.log("Login successful:", resultAction.payload);
-
-      // ⭐ Save authenticated state in localStorage
-      localStorage.setItem("isAuthenticated", "true");
-
-      // Handle Remember Me
-      if (rememberMe) {
-        dispatch(setRememberMe(true));
-      }
-
-      // Optional extra navigate (useEffect will also work)
-      setTimeout(() => {
-        navigate("/brandfence/dashboard", { replace: true });
-      }, 100);
-    } else {
-      console.error("Login failed:", resultAction.payload);
+    if (!captchaVerified) {
+      setLocalError("Please complete the CAPTCHA verification.");
+      return;
     }
-  } catch (err) {
-    console.error("Login error:", err);
-    setLocalError(err.message || "An unexpected error occurred");
-  }
-};
 
-  const handleRememberMeChange = (e) => {
-    const checked = e.target.checked;
-    setRememberMeLocal(checked);
+    await dispatch(loginUser({ email: email.trim(), password }));
+    // No need to handle result — error comes via authError → useEffect shows it
   };
 
-  // Display error (priority: local error > auth error)
-  const displayError = localError || authError;
+  const handleRememberMeChange = (e) => {
+    setRememberMeLocal(e.target.checked);
+  };
+
+  // Final error to show
+  const displayError = localError;
 
   return (
     <div className="h-screen bg-gray-900 flex justify-center items-center">
@@ -95,8 +71,10 @@ const Login = () => {
               <img src={logo} alt="Logo" className="h-10 mb-6" />
             </div>
 
-            {/* Entire form including captcha and button */}
+            {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-5 flex flex-col items-center">
+
+              {/* ERROR — NOW SHOWS PERFECTLY */}
               {displayError && (
                 <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm w-full">
                   {displayError}
@@ -105,10 +83,7 @@ const Login = () => {
 
               {/* Email */}
               <div className="w-full">
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium text-gray-700 mb-2"
-                >
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
                   Email
                 </label>
                 <input
@@ -125,10 +100,7 @@ const Login = () => {
 
               {/* Password */}
               <div className="w-full">
-                <label
-                  htmlFor="password"
-                  className="block text-sm font-medium text-gray-700 mb-2"
-                >
+                <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
                   Password
                 </label>
                 <div className="relative">
@@ -164,17 +136,11 @@ const Login = () => {
                     className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded cursor-pointer"
                     disabled={isLoading}
                   />
-                  <label
-                    htmlFor="remember"
-                    className="ml-2 text-sm text-gray-700 cursor-pointer"
-                  >
+                  <label htmlFor="remember" className="ml-2 text-sm text-gray-700 cursor-pointer">
                     Remember me
                   </label>
                 </div>
-                <a
-                  href="#"
-                  className="text-sm text-blue-600 hover:text-blue-700 font-medium"
-                >
+                <a href="#" className="text-sm text-blue-600 hover:text-blue-700 font-medium">
                   Forgot Password?
                 </a>
               </div>
