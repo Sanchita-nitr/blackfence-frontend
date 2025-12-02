@@ -6,7 +6,7 @@ export default function ProtectedRoute() {
   const { isAuthenticated, token } = useSelector((state) => state.auth);
 
   // This is the ONLY thing that should decide auth
-  if (!isAuthenticated || !token) {
+  if (!isAuthenticated) {
     return <Navigate to="/" replace />;
   }
 

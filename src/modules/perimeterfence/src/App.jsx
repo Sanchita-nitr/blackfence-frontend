@@ -1,7 +1,7 @@
 // App.jsx - Simplified
 import { Route, Routes } from 'react-router-dom';
 import PageWrapper from './components/Layout/PageWrapper';
-import HomePage from './pages/HomePage';
+import HomePage from './pages/Dashboard';
 import VendorDirectoryPage from './pages/VendorDirectoryPage';
 import VendorRisk360Page from './pages/VendorRisk360Page';
 import ThreatInboxPage from './pages/ThreatInboxPage';
