@@ -1,6 +1,15 @@
 import React from "react";
 
 const TopCountriesPage = ({ countries }) => {
+  const getFlagEmoji = (countryCode = "") => {
+    const code = countryCode.toUpperCase();
+    if (code.length !== 2) return "🏳️";
+
+    const OFFSET = 127397; // Unicode offset for regional indicator symbols
+    return String.fromCodePoint(
+      ...code.split("").map((char) => char.charCodeAt(0) + OFFSET)
+    );
+  };
   return (
     <div className="page w-[794px] bg-white mx-auto shadow-md flex flex-col">
       <div className="flex-1 p-8 space-y-5">
@@ -13,31 +22,40 @@ const TopCountriesPage = ({ countries }) => {
           World Map Illustration
         </div>
 
-        <div className="grid grid-cols-2 gap-4 text-xs">
-          {countries.map((c) => (
-            <div key={c.rank} className="border rounded-lg p-3 space-y-3">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px]">
-                  {/* {c.rank} */}
+        <div className="grid grid-cols-3 gap-4 text-xs">
+          {countries.map((c, i) => (
+            <div key={`${c.country_code}-${i}`} className=" p-3 space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 bg-[#205CB3] rounded-sm"></span>
+                <span className="font-semibold text-[#0D0D0D] flex items-center gap-1">
+                  {i + 1}.<span>{getFlagEmoji(c.country_code)}</span>
                 </span>
-                <span className="font-semibold text-[#0D0D0D]">
+
+                <span className="font-medium text-[#0D0D0D]">
                   {c.country_name}
                 </span>
               </div>
-              <p className="text-[#6B6B6B]">
-                Total Requests:{" "}
-                <span className="text-[#282828]">
-                  {c.total_blocked_requests}
-                </span>
-              </p>
-              <p className="text-[#6B6B6B]">
-                Unique Blocked IPs:{" "}
-                <span className="text-[#282828]">{c.unique_blocked_ips}</span>
-              </p>
-              <p className="text-[#6B6B6B]">
-                Average Requests:{" "}
-                <span className="text-[#282828]">{c.avg_requests_per_ip}</span>
-              </p>
+
+              <div className="space-y-1">
+                <p className="text-[#6B6B6B]">
+                  Total Requests:{" "}
+                  <span className="text-[#282828] font-medium">
+                    {c.total_blocked_requests}
+                  </span>
+                </p>
+                <p className="text-[#6B6B6B]">
+                  Unique Blocked IPs:{" "}
+                  <span className="text-[#282828] font-medium">
+                    {c.unique_blocked_ips}
+                  </span>
+                </p>
+                <p className="text-[#6B6B6B]">
+                  Average Requests:{" "}
+                  <span className="text-[#282828] font-medium">
+                    {c.avg_requests_per_ip}
+                  </span>
+                </p>
+              </div>
             </div>
           ))}
         </div>

@@ -1,10 +1,10 @@
 import React from "react";
 
 const severityClasses = {
-  Critical: "bg-[#FF718B] text-white",
-  High: "bg-[#FFD3DB] text-white",
-  Medium: "bg-[#F5C710] text-white",
-  Low: "bg-[#7FE47E] text-white",
+  Critical: "bg-[#FF718B] text-[#FFFFFF]",
+  High: "bg-[#FFD3DB] text-[#000000]",
+  Medium: "bg-[#F5C710] text-[#000000]",
+  Low: "bg-[#7FE47E] text-[#000000]",
 };
 
 const AffectedRoutesPage = ({ rows = [] }) => {
@@ -41,25 +41,25 @@ const AffectedRoutesPage = ({ rows = [] }) => {
                   className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}
                 >
                   <td className="px-3 py-2 border-b border-gray-100">
-                    {row.vfs_route}
+                    {row.route}
                   </td>
                   <td className="px-3 py-2 border-b border-gray-100">
                     {row.total_requests}
                   </td>
                   <td className="px-3 py-2 border-b border-gray-100">
-                    {row.uniqueBlockedIps}
+                    {row.unique_blocked_ips}
                   </td>
                   <td className="px-3 py-2 border-b border-gray-100">
-                    {row.avgReqPerIp}
+                    {row.average_requests_per_ip}
                   </td>
                   <td className="px-3 py-2 border-b border-gray-100">
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-semibold inline-block ${
-                        severityClasses[row.threatLevel] ||
+                      className={`px-3 py-1 rounded-lg text-xs font-medium inline-block ${
+                        severityClasses[row.threat_level] ||
                         "bg-gray-300 text-gray-800"
                       }`}
                     >
-                      {row.threatLevel}
+                      {row.threat_level}
                     </span>
                   </td>
                 </tr>

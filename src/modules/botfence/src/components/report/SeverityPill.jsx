@@ -1,13 +1,12 @@
 import React from "react";
 
 const SeverityPill = ({ label }) => {
-  const base =
-    "px-3 py-1 rounded-full text-xs font-semibold inline-block text-white";
+  const base = "px-3 py-1 rounded-lg text-xs font-medium inline-block";
   const colorMap = {
-    Critical: "bg-[#FF718B] text-white",
-    High: "bg-[#FFD3DB] text-white",
-    Medium: "bg-[#F5C710] text-white",
-    Low: "bg-[#7FE47E] text-white",
+    CRITICAL: "bg-[#FF718B] text-[#FFFFFF]",
+    HIGH: "bg-[#FFD3DB] text-[#000000]",
+    MEDIUM: "bg-[#F5C710] text-[#000000]",
+    LOW: "bg-[#7FE47E] text-[#000000]",
   };
 
   return (
