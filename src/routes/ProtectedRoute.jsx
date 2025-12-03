@@ -1,9 +1,14 @@
-import { Navigate } from "react-router-dom";
+// ProtectedRoute.jsx
+import { Navigate, Outlet } from "react-router-dom";
+import { useSelector } from "react-redux";
 
-export default function ProtectedRoute({ children }) {
-	const isAuth = localStorage.getItem("isAuthenticated") === "true";
+export default function ProtectedRoute() {
+  const { isAuthenticated, token } = useSelector((state) => state.auth);
 
-	if (!isAuth) return <Navigate to="/" replace />;
+  // This is the ONLY thing that should decide auth
+  if (!isAuthenticated || !token) {
+    return <Navigate to="/" replace />;
+  }
 
-	return children;
+  return <Outlet />;
 }
