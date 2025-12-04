@@ -54,7 +54,7 @@ const OverviewPage = ({
               </div>
 
               {/* 2x2 stats card (white with inner dividers) */}
-              <div className="rounded-md overflow-hidden border bg-white shadow-sm">
+              <div className="rounded-md overflow-hidden bg-white shadow-sm">
                 <div className="grid grid-cols-2 text-sm">
                   {/* CARD 1 */}
                   <div className="p-4 border-gray-100">
@@ -74,7 +74,7 @@ const OverviewPage = ({
                   </div>
 
                   {/* CARD 2 */}
-                  <div className="p-4 border-l border-gray-100">
+                  <div className="p-4 border-l border-[#EDF1F9]">
                     <div className="flex items-start justify-between">
                       <p className="text-xl font-semibold">
                         {formatNumber(stats.malicious_requests_blocked)}
@@ -91,7 +91,7 @@ const OverviewPage = ({
                   </div>
 
                   {/* CARD 3 */}
-                  <div className="p-4 border-t border-gray-100">
+                  <div className="p-4 border-t border-[#EDF1F9]">
                     <div className="flex items-start justify-between">
                       <p className="text-xl font-semibold">
                         {formatNumber(stats.total_traffic_processed)}
@@ -132,7 +132,7 @@ const OverviewPage = ({
               <DonutChart
                 botRequests={botTrafficData.bot_requests}
                 humanRequests={botTrafficData.organic_requests}
-                size={200}
+                size={235}
                 strokeWidth={32}
               />
             </div>

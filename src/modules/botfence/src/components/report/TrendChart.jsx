@@ -5,11 +5,13 @@ import React from "react";
  * Props:
  *  - activeTrendData: [{ time: string, total_requests: number }]
  *  - width: optional (default 760)
- *  - height: optional (default 160)
+ *  - height: optional (default 400)
  *
- * Usage:
- * <TrendChart activeTrendData={activeTrendData} />
+ * This version clamps tooltips so they never overflow the left/right edges,
+ * and prevents the tooltip from going above the chart top.
  */
+
+const clamp = (num, min, max) => Math.min(Math.max(num, min), max);
 
 const formatShort = (n) => {
   if (n == null) return "0";
@@ -26,9 +28,9 @@ const formatDate = (value) => {
 
   const d = new Date(value);
 
-  // If backend sends dd/mm or dd-mm without year → we fallback safely.
+  // If backend sends dd/mm or dd-mm without year → fallback safely.
   if (isNaN(d.getTime())) {
-    // Try manual parsing
+    // Try manual parsing like "dd-mm-yy" or "dd/mm"
     const parts = value.replace(/\//g, "-").split("-");
     if (parts.length >= 3) {
       const [dd, mm, yy] = parts;
@@ -64,17 +66,21 @@ export default function TrendChart({
     return { x, y, value: v, time: d.time };
   });
 
-  // path strings
-  const polylinePoints = points.map((p) => `${p.x},${p.y}`).join(" ");
+  // polyline & area path strings (handle zero/one points safely)
+  const polylinePoints = points.length
+    ? points.map((p) => `${p.x},${p.y}`).join(" ")
+    : "";
   const areaPath =
-    "M " +
-    points.map((p) => `${p.x} ${p.y}`).join(" L ") +
-    ` L ${pad.left + innerW} ${pad.top + innerH} L ${pad.left} ${
-      pad.top + innerH
-    } Z`;
+    points.length > 1
+      ? "M " +
+        points.map((p) => `${p.x} ${p.y}`).join(" L ") +
+        ` L ${pad.left + innerW} ${pad.top + innerH} L ${pad.left} ${
+          pad.top + innerH
+        } Z`
+      : "";
 
   const labelFor = (v) => formatShort(v);
-  const labelWidth = (text) => Math.max(34, text.length * 7 + 14); // rough calc for tooltip width
+  const labelWidth = (text) => Math.max(34, text.length * 7 + 14); // rough tooltip width estimate
 
   return (
     <div className="p-3">
@@ -121,25 +127,43 @@ export default function TrendChart({
         })}
 
         {/* area fill */}
-        <path d={areaPath} fill="url(#areaGradient)" stroke="none" />
+        {areaPath ? (
+          <path d={areaPath} fill="url(#areaGradient)" stroke="none" />
+        ) : null}
 
         {/* dashed polyline */}
-        <polyline
-          points={polylinePoints}
-          fill="none"
-          stroke="#3B82F6"
-          strokeWidth={2.6}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeDasharray="8 6"
-        />
+        {polylinePoints ? (
+          <polyline
+            points={polylinePoints}
+            fill="none"
+            stroke="#3B82F6"
+            strokeWidth={2.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeDasharray="8 6"
+          />
+        ) : null}
 
         {/* circles + tooltips */}
         {points.map((p, idx) => {
           const label = labelFor(p.value);
           const w = labelWidth(label);
-          const rectX = p.x - w / 2;
-          const rectY = p.y - 34; // tooltip above point
+
+          // Horizontal safe bounds for tooltip rectangle
+          const minRectX = pad.left + 4;
+          const maxRectX = pad.left + innerW - w - 4;
+
+          // Default tooltip ideally centered above the point
+          let rectX = p.x - w / 2;
+          rectX = clamp(rectX, minRectX, maxRectX);
+
+          // Vertical clamp so tooltip doesn't go above the top padding
+          const desiredRectY = p.y - 34; // above the point
+          const minRectY = pad.top + 4;
+          // also avoid placing tooltip below the chart bottom if point is near bottom
+          const maxRectY = pad.top + innerH - 22 - 4;
+          const rectY = clamp(desiredRectY, minRectY, maxRectY);
+
           const textY = rectY + 15;
 
           return (
@@ -159,7 +183,7 @@ export default function TrendChart({
 
               {/* tooltip text */}
               <text
-                x={p.x}
+                x={rectX + w / 2}
                 y={textY + 1}
                 textAnchor="middle"
                 fontSize="11"
@@ -180,7 +204,6 @@ export default function TrendChart({
                 strokeWidth="2"
               />
               {/* inner dot */}
-              <circle cx={p.x} cy={p.y} r={2.2} fill="#3B82F6" />
             </g>
           );
         })}
@@ -195,7 +218,6 @@ export default function TrendChart({
             fontSize="12"
             fill="#5E5E5E"
           >
-            {/* {p.time} */}
             {formatDate(p.time)}
           </text>
         ))}
