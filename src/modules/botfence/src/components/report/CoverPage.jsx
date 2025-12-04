@@ -3,7 +3,7 @@ import SaptangLogo from "../../assets/saptagLogo.svg";
 
 const CoverPage = ({ meta }) => {
   return (
-    <div className="page w-[794px] h-[1123px] bg-[#FBFBFB] mx-auto shadow-md relative flex flex-col mb-10">
+    <div className="page w-[794px] h-[1123px] bg-[#FBFBFB] mx-auto shadow-md relative flex flex-col mb-10 border">
       <div className="ml-8 absolute">
         <span className="w-8 h-8 inline-block bg-[#C3DCFF] rounded-sm" />
       </div>

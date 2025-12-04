@@ -22,7 +22,7 @@ const OverviewPage = ({
   return (
     <div className="flex items-start justify-center py-8">
       {/* page card */}
-      <div className="page w-[794px] bg-white rounded-lg shadow-md flex flex-col mb-10 overflow-hidden">
+      <div className="page w-[794px] bg-white rounded-lg border shadow-md flex flex-col mb-10 overflow-hidden">
         {/* small blue square top-left like reference */}
 
         <div className="ml-8">

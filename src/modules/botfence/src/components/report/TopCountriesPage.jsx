@@ -12,7 +12,7 @@ const TopCountriesPage = ({ countries }) => {
     );
   };
   return (
-    <div className="page w-[794px] bg-white mx-auto shadow-md flex flex-col">
+    <div className="page w-[794px] bg-white mx-auto border shadow-md flex flex-col">
       <div className="ml-8">
         <span className="w-8 h-8 inline-block bg-[#456CA5] rounded-sm" />
       </div>
