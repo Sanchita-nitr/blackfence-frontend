@@ -4,6 +4,9 @@ import SaptangLogo from "../../assets/saptagLogo.svg";
 const CoverPage = ({ meta }) => {
   return (
     <div className="page w-[794px] h-[1123px] bg-[#FBFBFB] mx-auto shadow-md relative flex flex-col mb-10">
+      <div className="ml-8 absolute">
+        <span className="w-8 h-8 inline-block bg-[#C3DCFF] rounded-sm" />
+      </div>
       <div className="flex-1 flex">
         {/* Left main */}
         <div className="flex-1 flex flex-col justify-between">
@@ -43,8 +46,10 @@ const CoverPage = ({ meta }) => {
           <div className="-rotate-90 text-3xl text-[#5E5E5E] whitespace-nowrap font-bold">
             {`Year of Report ${meta.yearOfReport}`}
           </div>
-          {/* <div className="absolute top-20 right-5 w-[42px] h-[58px] bg-black" />
-          <div className="absolute top-24 right-0 w-[42px] h-[58px] bg-[#1E64C8]" /> */}
+          <div className="">
+            <div className="absolute top-20 right-24 w-[35px] h-[40px] bg-black" />
+            <div className="absolute top-24 right-20 w-[35px] h-[40px] bg-[#1E64C8]" />
+          </div>
         </div>
       </div>
     </div>

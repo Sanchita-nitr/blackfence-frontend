@@ -1,4 +1,5 @@
 import React from "react";
+import MapComp from "./MapComp";
 
 const TopCountriesPage = ({ countries }) => {
   const getFlagEmoji = (countryCode = "") => {
@@ -12,21 +13,25 @@ const TopCountriesPage = ({ countries }) => {
   };
   return (
     <div className="page w-[794px] bg-white mx-auto shadow-md flex flex-col">
+      <div className="ml-8">
+        <span className="w-8 h-8 inline-block bg-[#456CA5] rounded-sm" />
+      </div>
       <div className="flex-1 p-8 space-y-5">
         <h2 className="font-semibold text-[#0D0D0D] text-2xl mb-4">
           Top Countries - Blocked Bot Traffic
         </h2>
 
         {/* Map placeholder */}
-        <div className="w-full h-64 border rounded-lg bg-blue-700 flex items-center justify-center text-sm text-white mb-4">
+        <MapComp />
+        {/* <div className="w-full h-64 border rounded-lg bg-blue-700 flex items-center justify-center text-sm text-white mb-4">
           World Map Illustration
-        </div>
+        </div> */}
 
         <div className="grid grid-cols-3 gap-4 text-xs">
           {countries.map((c, i) => (
             <div key={`${c.country_code}-${i}`} className=" p-3 space-y-2">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-[#205CB3] rounded-sm"></span>
+                {/* <span className="w-3 h-3 bg-[#205CB3] rounded-sm"></span> */}
                 <span className="font-semibold text-[#0D0D0D] flex items-center gap-1">
                   {i + 1}.<span>{getFlagEmoji(c.country_code)}</span>
                 </span>
