@@ -54,13 +54,13 @@ const Dashboard = () => {
   ];
 
   const chartData = [
-    { value: 120000, date: "01/03" },
-    { value: 4800000, date: "02/03" },
-    { value: 350000, date: "03/03" },
-    { value: 520000, date: "04/03" },
-    { value: 680000, date: "05/03" },
-    { value: 450000, date: "06/03" },
-    { value: 990000, date: "07/03" },
+    { value: 120000, date: "22/11" },
+    { value: 4800000, date: "23/11" },
+    { value: 350000, date: "24/11" },
+    { value: 520000, date: "25/11" },
+    { value: 680000, date: "26/11" },
+    { value: 450000, date: "27/11" },
+    { value: 990000, date: "28/11" },
   ];
   const maxValue = 5000000;
 
@@ -245,7 +245,7 @@ const Dashboard = () => {
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <div className="text-3xl font-bold text-gray-900">34,856</div>
                   <div className="text-sm text-gray-500">Total</div>
-                  <div className="text-sm text-green-600 font-medium mt-1">Low: 200</div>
+                  {/* <div className="text-sm text-green-600 font-medium mt-1">Low: 200</div> */}
                 </div>
               </div>
               <div className="space-y-3 text-sm">
@@ -353,7 +353,7 @@ const Dashboard = () => {
         </g>
 
         {/* X-Axis Labels */}
-        {["01/08", "02/08", "03/08", "04/08", "05/08", "06/08", "07/08"].map((date, i) => (
+        {["22/11", "23/11", "24/11", "25/11", "26/11", "27/11", "28/11"].map((date, i) => (
           <text
             key={date}
             x={40 + i * 116.7}
