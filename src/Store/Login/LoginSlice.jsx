@@ -18,11 +18,13 @@ export const loginUser = createAsyncThunk(
       }
 
       return {
-        access_token: data.access_token,
-        refresh_token: data.refresh_token,
-        role: data.role,
-        user: data.user,
-      };
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      role: data.role,
+      user_id: data.user_id,     
+      onboarding: data.onboarding
+    };
+
     } catch (error) {
       let message = "Login failed. Please try again.";
 
@@ -116,12 +118,19 @@ const loginSlice = createSlice({
         state.error = null;
       })
       .addCase(loginUser.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.isAuthenticated = true;
-        state.token = action.payload.access_token;
-        state.user = action.payload.user || { role: action.payload.role };
-        state.error = null;
-      })
+  state.isLoading = false;
+  state.isAuthenticated = true;
+  state.token = action.payload.access_token;
+
+  state.user = {
+    user_id: action.payload.user_id,
+    access_token:action.payload.access_token,
+    role: action.payload.role,
+    onboarding: action.payload.onboarding
+  };
+
+  state.error = null;
+})
       .addCase(loginUser.rejected, (state, action) => {
         state.isLoading = false;
         state.isAuthenticated = false;

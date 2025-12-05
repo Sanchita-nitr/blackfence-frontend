@@ -6,6 +6,8 @@ import Login from '../pages/Login/Login';
 import ProtectedRoute from './ProtectedRoute';
 import Navbar from '../core/components/Navbar';
 import { useInactivityLogout } from '../hooks/useSessionTimeout'; // ← Your hook
+import Onboarding from '../pages/Login/Onboarding';
+import ProfilePage from '../pages/Login/ProfilePage';
 
 const Botfence = lazy(() => import('../modules/botfence'));
 const Perimeterfence = lazy(() => import('../modules/perimeterfence'));
@@ -13,7 +15,7 @@ const Breachfence = lazy(() => import('../modules/breachfence'));
 const Brandfence = lazy(() => import('../modules/brandfence'));
 
 export default function AppRouter() {
-  const { isAuthenticated, isLoading } = useSelector((state) => state.auth);
+  const { isAuthenticated, isLoading,user } = useSelector((state) => state.auth);
 
   // ← CALL THE HOOK UNCONDITIONALLY
   // But inside, it will do nothing if not authenticated
@@ -27,17 +29,20 @@ export default function AppRouter() {
 
       <Routes>
         <Route
-          path="/"
-          element={
-            isAuthenticated ? (
-              <Navigate to="/brandfence/dashboard" replace />
-            ) : (
-              <Login />
-            )
-          }
-        />
+  path="/"
+  element={
+    isAuthenticated
+      ? (user?.onboarding
+          ? <Navigate to="/brandfence/dashboard" replace />
+          : <Navigate to="/onboarding" replace />
+        )
+      : <Login />
+  }
+/>
 
         <Route element={<ProtectedRoute />}>
+        <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="botfence/*" element={<Botfence />} />
           <Route path="perimeterfence/*" element={<Perimeterfence />} />
           <Route path="breachfence/*" element={<Breachfence />} />
