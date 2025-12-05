@@ -233,7 +233,7 @@ const Dashboard = () => {
                 onClose={() => setVulnOpen(false)}
               />
             </div>
-            <div className="flex items-center justify-center gap-8">
+            <div className="flex items-center justify-center gap-8 mt-20">
               <div className="relative w-44 h-44">
                 <svg viewBox="0 0 36 36" className="-rotate-90">
                   <circle cx="18" cy="18" r="15.915" stroke="#f3f4f6" strokeWidth="4" fill="none" />
@@ -259,43 +259,116 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-2 bg-white rounded-xl border shadow-sm p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <h3 className="text-lg font-semibold text-gray-800">Most Vulnerable Target</h3>
-                <InfoTooltip content="Target with highest vulnerability count over time" />
-              </div>
-              <PeriodDropdown
-                isOpen={mostVulnOpen}
-                selectedPeriod={mostVulnPeriod}
-                onToggle={() => setMostVulnOpen((o) => !o)}
-                onSelect={(label) => {
-                  setMostVulnPeriod(label);
-                  setMostVulnOpen(false);
-                }}
-                onClose={() => setMostVulnOpen(false)}
-              />
-            </div>
-            <div className="h-64">
-              <svg viewBox="0 0 700 250" className="w-full h-full">
-                <defs>
-                  <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#f472b6" stopOpacity="0.3" />
-                    <stop offset="100%" stopColor="#f472b6" stopOpacity="0.05" />
-                  </linearGradient>
-                </defs>
-                <path d="M50,180 Q150,80 300,100 T550,90 L650,120" fill="none" stroke="#f472b6" strokeWidth="3" />
-                <path d="M50,180 Q150,80 300,100 T550,90 L650,120 L650,220 L50,220 Z" fill="url(#areaGradient)" />
-                <circle cx="380" cy="95" r="6" fill="#f472b6" />
-                <text x="380" y="75" textAnchor="middle" fontSize="13" fill="#6b7280" fontWeight="600">Count: 200</text>
-                <text x="50" y="240" textAnchor="middle" fontSize="11" fill="#9ca3af">01/25</text>
-                <text x="200" y="240" textAnchor="middle" fontSize="11" fill="#9ca3af">02/25</text>
-                <text x="350" y="240" textAnchor="middle" fontSize="11" fill="#9ca3af">03/25</text>
-                <text x="500" y="240" textAnchor="middle" fontSize="11" fill="#9ca3af">04/25</text>
-                <text x="650" y="240" textAnchor="middle" fontSize="11" fill="#9ca3af">05/25</text>
-              </svg>
-            </div>
-          </div>
+         {/* Most Vulnerable Target – EXACT MATCH TO YOUR FINAL SCREENSHOT */}
+<div className="lg:col-span-2 bg-white rounded-xl border shadow-sm p-6">
+  <div className="flex items-center justify-between mb-4">
+    <div className="flex items-center gap-2">
+      <h3 className="text-lg font-semibold text-gray-800">Most Vulnerable Target</h3>
+      <InfoTooltip content="Target with highest vulnerability count over time" />
+    </div>
+    <PeriodDropdown
+      isOpen={mostVulnOpen}
+      selectedPeriod={mostVulnPeriod}
+      onToggle={() => setMostVulnOpen((o) => !o)}
+      onSelect={(label) => {
+        setMostVulnPeriod(label);
+        setMostVulnOpen(false);
+      }}
+      onClose={() => setMostVulnOpen(false)}
+    />
+  </div>
+
+  <div className="relative h-80">
+    {/* Y-Axis Labels */}
+    <div className="absolute left-0 top-10 flex flex-col justify-between h-64 text-xs text-gray-500">
+      {["5M", "1M", "500k", "100k", "50k", "0"].map((label) => (
+        <span key={label} className="text-right pr-3 -ml-1">{label}</span>
+      ))}
+    </div>
+
+    {/* Uniform Grid Lines */}
+    <div className="absolute inset-x-0 top-10 h-90 pointer-events-none">
+      {Array.from({ length: 11 }, (_, i) => (
+        <div
+          key={i}
+          className="border-t border-gray-200/80 absolute w-full"
+          style={{ top: `${i * 10}%` }}
+        />
+      ))}
+    </div>
+
+    {/* Main Chart */}
+    <div className="ml-16 h-full">
+      <svg viewBox="0 0 800 320" className="w-full h-full">
+        <defs>
+          <linearGradient id="pinkArea" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#fce7f3" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#fce7f3" stopOpacity="0.05" />
+          </linearGradient>
+        </defs>
+
+        {/* Area Fill */}
+        <path
+          d="M40,280 Q140,60 260,90 Q380,160 500,130 Q620,70 740,200 L740,300 L40,300 Z"
+          fill="url(#pinkArea)"
+        />
+
+        {/* Dotted Line */}
+        <path
+          d="M40,280 Q140,60 260,90 Q380,160 500,130 Q620,70 740,200"
+          fill="none"
+          stroke="#f472b6"
+          strokeWidth="2.5"
+          strokeDasharray="9,7"
+          strokeLinecap="round"
+        />
+
+        {/* Data Points (White Circles with Pink Border) */}
+        {[
+          { x: 40, y: 280 },
+        //   { x: 140, y: 60 },
+          { x: 260, y: 90 },
+        //   { x: 380, y: 160 },
+          { x: 500, y: 130 },
+        //   { x: 620, y: 70 },
+          { x: 740, y: 200 },
+        ].map((point, i) => (
+          <circle
+            key={i}
+            cx={point.x}
+            cy={point.y}
+            r="5.5"
+            fill="white"
+            stroke="#f472b6"
+            strokeWidth="3"
+          />
+        ))}
+
+        {/* Tooltip Bubble - Count: 200 */}
+        <g>
+          <rect x="340" y="130" width="108" height="34" rx="8" fill="white" stroke="#e5e7eb" strokeWidth="1.5" />
+          <text x="394" y="152" textAnchor="middle" fontSize="13" fill="#374151" fontWeight="600">
+            Count: 500k
+          </text>
+        </g>
+
+        {/* X-Axis Labels */}
+        {["01/08", "02/08", "03/08", "04/08", "05/08", "06/08", "07/08"].map((date, i) => (
+          <text
+            key={date}
+            x={40 + i * 116.7}
+            y="310"
+            textAnchor="middle"
+            fontSize="11"
+            fill="#9ca3af"
+          >
+            {date}
+          </text>
+        ))}
+      </svg>
+    </div>
+  </div>
+</div>
         </div>
 
         {/* Exposure Analytics */}
