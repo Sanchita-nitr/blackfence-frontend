@@ -5,7 +5,7 @@ import {
   Geography,
   ZoomableGroup,
 } from "react-simple-maps";
-// import { getGeoDistribution } from '../api/api';
+import { getGeoDistribution } from "../../api/api";
 // import InfoTooltip from './info/InfoTooltip';
 
 const geoUrl = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
@@ -15,22 +15,25 @@ const MapComp = () => {
   const [loading, setLoading] = useState(true);
   const [hoveredCountry, setHoveredCountry] = useState(null);
 
-  //   useEffect(() => {
-  //     const fetchData = async () => {
-  //       try {
-  //         const response = await getGeoDistribution();
-  //         if (response.success) {
-  //           const sorted = response.data.sort((a, b) => b.request_count - a.request_count);
-  //           setData(sorted);
-  //         }
-  //       } catch (error) {
-  //         console.error('Failed to fetch geo distribution:', error);
-  //       } finally {
-  //         setLoading(false);
-  //       }
-  //     };
-  //     fetchData();
-  //   }, []);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await getGeoDistribution();
+        // console.log(response, "=========>");
+        if (response.success) {
+          const sorted = response.data.sort(
+            (a, b) => b.request_count - a.request_count
+          );
+          setData(sorted);
+        }
+      } catch (error) {
+        console.error("Failed to fetch geo distribution:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   const numericIdToAlpha2 = {
     840: "us",
@@ -133,16 +136,16 @@ const MapComp = () => {
 
   const formatNumber = (num) => num.toLocaleString();
 
-  //   if (loading) {
-  //     return (
-  //       <div
-  //         className="w-full flex items-center justify-center"
-  //         style={{ height: "300px" }}
-  //       >
-  //         <div className="text-gray-500">Loading geographic data...</div>
-  //       </div>
-  //     );
-  //   }
+  if (loading) {
+    return (
+      <div
+        className="w-full flex items-center justify-center"
+        style={{ height: "300px" }}
+      >
+        <div className="text-gray-500">Loading geographic data...</div>
+      </div>
+    );
+  }
 
   const topCountries = data.slice(0, 5);
   const maxRequests = Math.max(...data.map((d) => d.request_count));

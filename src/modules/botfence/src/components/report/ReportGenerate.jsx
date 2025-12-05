@@ -11,7 +11,7 @@ import AffectedRoutesPage from "./AffectedRoutesPage";
 import CriticalPathsPage from "./CriticalPathsPage";
 import TopCountriesPage from "./TopCountriesPage";
 
-export default function TestPdf() {
+export default function ReportGenerate() {
   const pageRefs = useRef([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [progress, setProgress] = useState({ current: 0, total: 0 });

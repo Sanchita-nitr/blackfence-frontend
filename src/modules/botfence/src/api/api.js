@@ -133,3 +133,15 @@ export const searchBlockedIps = async (params = {}) => {
     throw error;
   }
 };
+
+// Botfence Report Generation API
+export const getReportsBotfence = async () => {
+  try {
+    const response = await axios.get(`${BASE_URL}/api/v1/SessionAndBehaviorAnalysis/get-report`);
+    // console.log(response);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching Top Blocked IPs:', error);
+    throw error;
+  }
+};
