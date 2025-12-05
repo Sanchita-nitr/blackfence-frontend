@@ -1,4 +1,4 @@
-// Navbar.jsx – With Redux Logout Integration
+// Navbar.jsx – With Redux Logout Integration and PerimeterFence Dropdown
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
@@ -17,7 +17,6 @@ const Navbar = () => {
 	const [isLoggingOut, setIsLoggingOut] = useState(false);
 	const dropdownRef = useRef(null);
 
-	// ───── YOUR ORIGINAL CONFIG (unchanged) ─────
 	const config = {
 		leftBgColor: 'bg-[#000000]',
 		rightBgColor: 'bg-gray-50 ',
@@ -40,7 +39,6 @@ const Navbar = () => {
 		{ label: 'BrandFence', route: '/brandfence/dashboard', key: 'brandfence' },
 		{ label: 'BreachFence', route: '/breachfence/dashboard', key: 'breachfence' },
 		{ label: 'PerimeterFence', route: '/perimeterfence/dashboard', key: 'perimeterfence' },
-		// { label: 'NetFence', route: '/netfence/dashboard', key: 'netfence' },
 		{ label: 'BotFence', route: '/botfence/dashboard', key: 'botfence' },
 	], []);
 
@@ -62,16 +60,18 @@ const Navbar = () => {
 			{ label: 'Reports', path: 'reports' },
 		],
 		perimeterfence: [
-			{ label: 'Dashboard', path: 'dashboard' },
-			{ label: 'Vendor Directory', path: 'vendor-directory' },
-			{ label: 'Threat Inbox', path: 'threat-inbox' },
-			{ label: 'Reports', path: 'reports' },
-		],
-		netfence: [
-			{ label: 'Dashboard', path: 'dashboard' },
-			{ label: 'Network Map', path: 'network-map' },
-			{ label: 'Traffic', path: 'traffic' },
-			{ label: 'Policies', path: 'policies' },
+			{ label: 'Dashboard', path: 'dashboard', hasDropdown: true, dropdownItems: [
+				{ label: 'Dashboard', path: 'dashboard' },
+				{ label: 'Projects', path: 'projects' },
+				{ label: 'Targets', path: 'targets' },
+				{ label: 'Scan History', path: 'scan-history' },
+				{ label: 'To Do', path: 'todo' },
+				{ label: 'Organisation', path: 'organisation' },
+				{ label: 'Scan Engine', path: 'scan-engine' },
+			]},
+			// { label: 'Vendor Directory', path: 'vendor-directory' },
+			// { label: 'Threat Inbox', path: 'threat-inbox' },
+			// { label: 'Reports', path: 'reports' },
 		],
 		botfence: [
 			{ label: 'Dashboard', path: 'dashboard' },
@@ -158,33 +158,29 @@ const Navbar = () => {
 		navigate(route);
 	};
 
-	// ───── LOGOUT HANDLER WITH REDUX ─────
 	const handleLogout = async () => {
-  try {
-    setIsLoggingOut(true);
-    setIsUserMenuOpen(false);
-    
-    // Dispatch logout action
-    await dispatch(logoutUser()).unwrap();
-    
-    // Navigate to login page
-    navigate('/', { replace: true });
-  } catch (error) {
-    console.error('Logout failed:', error);
-    // Fallback: use clearAuth if API fails
-    dispatch(clearAuth());
-    navigate('/', { replace: true });
-  } finally {
-    setIsLoggingOut(false);
-  }
-};
+		try {
+			setIsLoggingOut(true);
+			setIsUserMenuOpen(false);
+			
+			await dispatch(logoutUser()).unwrap();
+			
+			navigate('/', { replace: true });
+		} catch (error) {
+			console.error('Logout failed:', error);
+			dispatch(clearAuth());
+			navigate('/', { replace: true });
+		} finally {
+			setIsLoggingOut(false);
+		}
+	};
 
 	const rightNavItems = getRightNavItems();
 
 	return (
 		<>
 			<nav className="text-gray-300 flex items-center justify-between relative" style={{ fontFamily: config.fontFamily }}>
-				{/* Left Section – 100% original */}
+				{/* Left Section */}
 				<div className={`flex items-center ${config.leftBgColor}`}>
 					<div className='flex items-center px-4 py-3'>
 						<img src={logo} alt='BLACK FENCE' className={config.logoHeight} />
@@ -223,7 +219,7 @@ const Navbar = () => {
 					)}
 				</div>
 
-				{/* Right Section – 100% original */}
+				{/* Right Section */}
 				<div className={`flex-1 ${config.rightBgColor} flex items-center justify-between px-4 py-3 ml-7`}>
 					<div className='flex items-center space-x-8' ref={dropdownRef}>
 						{rightNavItems.map((item) => {
@@ -260,7 +256,7 @@ const Navbar = () => {
 										)}
 									</button>
 
-									{/* Dropdown – only for BrandFence & BreachFence */}
+									{/* Dropdown for all sections with hasDropdown */}
 									{item.hasDropdown && openDropdown === item.label && (
 										<div className='absolute top-full left-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1'>
 											{item.dropdownItems?.map((dropItem) => (
@@ -283,7 +279,7 @@ const Navbar = () => {
 						})}
 					</div>
 
-					{/* User Controls – Updated with Redux Logout */}
+					{/* User Controls */}
 					<div className='flex items-center space-x-4'>
 						<button className='relative p-2 transition-colors rounded-lg hover:bg-gray-200'>
 							<Bell className={`w-5 h-5 ${config.notificationIconColor}`} />
