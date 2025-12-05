@@ -137,7 +137,7 @@ export const searchBlockedIps = async (params = {}) => {
 // Botfence Report Generation API
 export const getReportsBotfence = async () => {
   try {
-    const response = await axios.get(`${BASE_URL}/api/v1/SessionAndBehaviorAnalysis/get-report`);
+    const response = await axios.get(`${BASE_URL}/api/v1/botfence-svc/SessionAndBehaviorAnalysis/get-report`);
     // console.log(response);
     return response.data;
   } catch (error) {

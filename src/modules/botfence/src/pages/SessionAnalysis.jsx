@@ -11,7 +11,7 @@ import {
   exportTopBlockedIps,
   searchBlockedIps,
   getTopBlockedIps,
-  // getReportsBotfence,
+  getReportsBotfence,
 } from "../api/api";
 const ReportGenerate = lazy(() =>
   import("../components/report/ReportGenerate")
@@ -26,12 +26,12 @@ export default function SessionAnalysis() {
   const [appliedFilters, setAppliedFilters] = useState(null);
 
   const [showPdfModal, setShowPdfModal] = useState(false);
-  // const [reportData, setReportData] = useState({});
+  const [reportData, setReportData] = useState({});
 
   // ✅ Fetch default Top Blocked IPs when component mounts
   useEffect(() => {
     fetchDefaultData();
-    // fetchReportData();
+    fetchReportData();
   }, []);
 
   const fetchDefaultData = async () => {
@@ -48,19 +48,19 @@ export default function SessionAnalysis() {
     }
   };
 
-  // const fetchReportData = async () => {
-  //   try {
-  //     setLoading(true);
-  //     const response = await getReportsBotfence();
-  //     if (response.success && response.data) {
-  //       setReportData(response.data);
-  //     }
-  //   } catch (error) {
-  //     console.error("Error fetching default Report Data:", error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
+  const fetchReportData = async () => {
+    try {
+      setLoading(true);
+      const response = await getReportsBotfence();
+      if (response.success && response.data) {
+        setReportData(response.data);
+      }
+    } catch (error) {
+      console.error("Error fetching default Report Data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // ✅ Debounce search logic
   useEffect(() => {
@@ -384,7 +384,7 @@ export default function SessionAnalysis() {
             </div>
 
             <Suspense fallback={<div>Loading PDF generator...</div>}>
-              <ReportGenerate />
+              <ReportGenerate reportData={reportData} />
             </Suspense>
           </div>
         </div>

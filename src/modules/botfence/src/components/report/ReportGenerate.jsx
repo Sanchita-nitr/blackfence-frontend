@@ -3,7 +3,7 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 
 // components
-import reportData from "../../data/reportStaticData";
+// import reportData from "../../data/reportStaticData";
 import CoverPage from "./CoverPage";
 import OverviewPage from "./OverviewPage";
 import TopBlockedIpsPage from "./TopBlockedIpsPage";
@@ -11,7 +11,8 @@ import AffectedRoutesPage from "./AffectedRoutesPage";
 import CriticalPathsPage from "./CriticalPathsPage";
 import TopCountriesPage from "./TopCountriesPage";
 
-export default function ReportGenerate() {
+export default function ReportGenerate(data) {
+  // console.log(data.reportData);
   const pageRefs = useRef([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
@@ -41,38 +42,40 @@ export default function ReportGenerate() {
 
   const handleDownloadPdf = async () => {
     const pagesData = [
-      { refIndex: 0, component: <CoverPage meta={reportData.meta} /> },
+      { refIndex: 0, component: <CoverPage meta={data.reportData.meta} /> },
       {
         refIndex: 1,
         component: (
           <OverviewPage
-            overview={reportData.overviews}
-            activeTrendData={reportData.bot_activity_trend}
-            botTrafficData={reportData.bot_vs_human_traffic}
+            overview={data.reportData.overview}
+            activeTrendData={data.reportData.bot_activity_trend}
+            botTrafficData={data.reportData.bot_vs_human_traffic}
           />
         ),
       },
       {
         refIndex: 2,
-        component: <TopBlockedIpsPage rows={reportData.top_blocked_ips} />,
+        component: <TopBlockedIpsPage rows={data.reportData.top_blocked_ips} />,
       },
       {
         refIndex: 3,
         component: (
-          <AffectedRoutesPage rows={reportData.most_affected_routes} />
+          <AffectedRoutesPage rows={data.reportData.most_affected_routes} />
         ),
       },
       {
         refIndex: 4,
         component: (
-          <CriticalPathsPage rows={reportData.critical_application_paths} />
+          <CriticalPathsPage
+            rows={data.reportData.critical_application_paths}
+          />
         ),
       },
       {
         refIndex: 5,
         component: (
           <TopCountriesPage
-            countries={reportData.top_countries_blocked_bot_traffic}
+            countries={data.reportData.top_countries_blocked_bot_traffic}
           />
         ),
       },
@@ -229,7 +232,7 @@ export default function ReportGenerate() {
           ref={(el) => (pageRefs.current[0] = el)}
           style={{ width: "100%", maxWidth: 1100 }}
         >
-          <CoverPage meta={reportData.meta} />
+          <CoverPage meta={data.reportData.meta} />
         </div>
 
         {/* Overview */}
@@ -238,9 +241,9 @@ export default function ReportGenerate() {
           style={{ width: "100%", maxWidth: 1100 }}
         >
           <OverviewPage
-            overview={reportData.overviews}
-            activeTrendData={reportData.bot_activity_trend}
-            botTrafficData={reportData.bot_vs_human_traffic}
+            overview={data.reportData.overview}
+            activeTrendData={data.reportData.bot_activity_trend}
+            botTrafficData={data.reportData.bot_vs_human_traffic}
           />
         </div>
 
@@ -249,7 +252,7 @@ export default function ReportGenerate() {
           ref={(el) => (pageRefs.current[2] = el)}
           style={{ width: "100%", maxWidth: 1100 }}
         >
-          <TopBlockedIpsPage rows={reportData.top_blocked_ips} />
+          <TopBlockedIpsPage rows={data.reportData.top_blocked_ips} />
         </div>
 
         {/* Affected Routes */}
@@ -257,7 +260,7 @@ export default function ReportGenerate() {
           ref={(el) => (pageRefs.current[3] = el)}
           style={{ width: "100%", maxWidth: 1100 }}
         >
-          <AffectedRoutesPage rows={reportData.most_affected_routes} />
+          <AffectedRoutesPage rows={data.reportData.most_affected_routes} />
         </div>
 
         {/* Critical Paths */}
@@ -265,7 +268,9 @@ export default function ReportGenerate() {
           ref={(el) => (pageRefs.current[4] = el)}
           style={{ width: "100%", maxWidth: 1100 }}
         >
-          <CriticalPathsPage rows={reportData.critical_application_paths} />
+          <CriticalPathsPage
+            rows={data.reportData.critical_application_paths}
+          />
         </div>
 
         {/* Top Countries */}
@@ -274,7 +279,7 @@ export default function ReportGenerate() {
           style={{ width: "100%", maxWidth: 1100 }}
         >
           <TopCountriesPage
-            countries={reportData.top_countries_blocked_bot_traffic}
+            countries={data.reportData.top_countries_blocked_bot_traffic}
           />
         </div>
       </div>

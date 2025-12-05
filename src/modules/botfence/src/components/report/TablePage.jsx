@@ -27,23 +27,34 @@ const TablePage = ({ headerId, title, columns, rows, footerPage }) => {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, idx) => (
-                <tr
-                  key={idx}
-                  className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}
-                >
-                  {columns.map((col) => (
-                    <td
-                      key={col.key}
-                      className="px-3 py-2 border-b border-gray-100 align-top text-[#000000]"
-                    >
-                      {col.render
-                        ? col.render(row[col.key], row)
-                        : row[col.key]}
-                    </td>
-                  ))}
+              {rows && rows.length > 0 ? (
+                rows.map((row, idx) => (
+                  <tr
+                    key={idx}
+                    className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                  >
+                    {columns.map((col) => (
+                      <td
+                        key={col.key}
+                        className="px-3 py-2 border-b border-gray-100 align-top text-[#000000]"
+                      >
+                        {col.render
+                          ? col.render(row[col.key], row)
+                          : row[col.key]}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    colSpan={columns.length}
+                    className="text-center py-4 text-[#6B6B6B]"
+                  >
+                    No data found
+                  </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>

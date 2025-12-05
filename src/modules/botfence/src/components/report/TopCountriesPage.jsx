@@ -28,7 +28,7 @@ const TopCountriesPage = ({ countries }) => {
         </div> */}
 
         <div className="grid grid-cols-3 gap-4 text-xs">
-          {countries.map((c, i) => (
+          {countries?.map((c, i) => (
             <div key={`${c.country_code}-${i}`} className=" p-3 space-y-2">
               <div className="flex items-center gap-2">
                 {/* <span className="w-3 h-3 bg-[#205CB3] rounded-sm"></span> */}
