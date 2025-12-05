@@ -5,7 +5,7 @@ const BASE_URL = 'https://rm.prod-rayadgroup.com';
 // Fetch Top Blocked IPs
 export const getTopBlockedIps = async () => {
   try {
-    const response = await axios.get(`${BASE_URL}/api/v1/SessionAndBehaviorAnalysis/get-top-blocked-ips`);
+    const response = await axios.get(`${BASE_URL}/api/v1/botfence-svc/SessionAndBehaviorAnalysis/get-top-blocked-ips`);
     return response.data;
   } catch (error) {
     console.error('Error fetching Top Blocked IPs:', error);
@@ -16,7 +16,7 @@ export const getTopBlockedIps = async () => {
 // Fetch Critical Application Paths
 export const getCriticalApplicationPaths = async () => {
   try {
-    const response = await axios.get(`${BASE_URL}/api/v1/SessionAndBehaviorAnalysis/get-critical-application-paths`);
+    const response = await axios.get(`${BASE_URL}/api/v1/botfence-svc/SessionAndBehaviorAnalysis/get-critical-application-paths`);
     return response.data;
   } catch (error) {
     console.error('Error fetching Critical Application Paths:', error);
@@ -27,7 +27,7 @@ export const getCriticalApplicationPaths = async () => {
 // Fetch Top Countries Bot Traffic
 export const getTopCountriesBotTraffic = async () => {
   try {
-    const response = await axios.get(`${BASE_URL}/api/v1/SessionAndBehaviorAnalysis/get-top-countries-bot-traffic`);
+    const response = await axios.get(`${BASE_URL}/api/v1/botfence-svc/SessionAndBehaviorAnalysis/get-top-countries-bot-traffic`);
     return response.data;
   } catch (error) {
     console.error('Error fetching Top Countries Bot Traffic:', error);
@@ -38,7 +38,7 @@ export const getTopCountriesBotTraffic = async () => {
 // Fetch Overview Stats
 export const getOverviewStats = async () => {
   try {
-    const response = await axios.get(`${BASE_URL}/api/v1/dashboard/get-overview-stats`);
+    const response = await axios.get(`${BASE_URL}/api/v1/botfence-svc/dashboard/get-overview-stats`);
     return response.data;
   } catch (error) {
     console.error('Error fetching Overview Stats:', error);
@@ -49,7 +49,7 @@ export const getOverviewStats = async () => {
 // Fetch Geo Distribution
 export const getGeoDistribution = async () => {
   try {
-    const response = await axios.get(`${BASE_URL}/api/v1/dashboard/get-geo-distribution`);
+    const response = await axios.get(`${BASE_URL}/api/v1/botfence-svc/dashboard/get-geo-distribution`);
     return response.data;
   } catch (error) {
     console.error('Error fetching Geo Distribution:', error);
@@ -59,11 +59,11 @@ export const getGeoDistribution = async () => {
 
 
 //Fetch Most Affected Routes
-export const getMostAffectedRoutes = async () =>{
-  try{
-    const response = await axios.get(`${BASE_URL}/api/v1/dashboard/get_most_affected_routes`);
+export const getMostAffectedRoutes = async () => {
+  try {
+    const response = await axios.get(`${BASE_URL}/api/v1/botfence-svc/dashboard/get_most_affected_routes`);
     return response.data;
-  }catch(error){
+  } catch (error) {
     console.error('Error fetching Most Affected Routes:', error);
     throw error;
   }
@@ -71,7 +71,7 @@ export const getMostAffectedRoutes = async () =>{
 // Fetch Bot Activity Trend
 export const getBotActivityTrend = async () => {
   try {
-    const response = await axios.get(`${BASE_URL}/api/v1/dashboard/get_Bot_Activity_trend`);
+    const response = await axios.get(`${BASE_URL}/api/v1/botfence-svc/dashboard/get_Bot_Activity_trend`);
     return response.data;
   } catch (error) {
     console.error('Error fetching Bot Activity Trend:', error);
@@ -81,7 +81,7 @@ export const getBotActivityTrend = async () => {
 
 export const getTopAffectedUrls = async (period = 'this_year') => {
   try {
-    const response = await axios.get(`${BASE_URL}/api/v1/dashboard/critical-paths/top?period=${period}`);
+    const response = await axios.get(`${BASE_URL}/api/v1/botfence-svc/dashboard/critical-paths/top?period=${period}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching Critical Application Paths:', error);
@@ -95,7 +95,7 @@ export const exportTopBlockedIps = async (filters = {}) => {
     const params = new URLSearchParams(filters).toString();
 
     const response = await axios.get(
-      `${BASE_URL}/api/v1/SessionAndBehaviorAnalysis/export-top-blocked-ips?${params}`,
+      `${BASE_URL}/api/v1/botfence-svc/SessionAndBehaviorAnalysis/export-top-blocked-ips?${params}`,
       {
         responseType: 'blob', // Important! tells axios to expect binary data
       }
@@ -125,7 +125,7 @@ export const searchBlockedIps = async (params = {}) => {
   try {
     const queryParams = new URLSearchParams(params).toString();
     const response = await axios.get(
-      `${BASE_URL}/api/v1/SessionAndBehaviorAnalysis/search-blocked-ip?${queryParams}`
+      `${BASE_URL}/api/v1/botfence-svc/SessionAndBehaviorAnalysis/search-blocked-ip?${queryParams}`
     );
     return response.data;
   } catch (error) {
