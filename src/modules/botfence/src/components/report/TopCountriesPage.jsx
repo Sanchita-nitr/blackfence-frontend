@@ -22,7 +22,7 @@ const TopCountriesPage = ({ countries }) => {
         </h2>
 
         {/* Map placeholder */}
-        <MapComp />
+        <MapComp countries={countries} />
         {/* <div className="w-full h-64 border rounded-lg bg-blue-700 flex items-center justify-center text-sm text-white mb-4">
           World Map Illustration
         </div> */}

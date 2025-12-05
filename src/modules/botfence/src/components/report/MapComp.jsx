@@ -1,40 +1,42 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   ComposableMap,
   Geographies,
   Geography,
   ZoomableGroup,
 } from "react-simple-maps";
-import { getGeoDistribution } from "../../api/api";
-// import InfoTooltip from './info/InfoTooltip';
+// removed getGeoDistribution import
 
 const geoUrl = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
 
-const MapComp = () => {
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
+const MapComp = ({ countries = [] }) => {
+  // console.log(countries);
+  // normalize incoming country objects to the shape the map logic expects:
+  // { country: 'fr', request_count: 12345, _id: '...' }
+  const normalizedData = (countries || []).map((c) => {
+    // support multiple field names you might have
+    const code =
+      (c.country_code && String(c.country_code)) ||
+      (c.country && String(c.country)) ||
+      (c.country?.toLowerCase && c.country.toLowerCase()) ||
+      "";
+    const requestCount =
+      c.total_blocked_requests ?? c.request_count ?? c.total_requests ?? 0;
+
+    return {
+      country: String(code).toLowerCase(),
+      request_count: Number(requestCount) || 0,
+      _id: c._id || c._id?.$oid || `${code}-${Math.random()}`,
+      raw: c,
+    };
+  });
+
+  // sort descending by request_count
+  const data = normalizedData.sort((a, b) => b.request_count - a.request_count);
+
   const [hoveredCountry, setHoveredCountry] = useState(null);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await getGeoDistribution();
-        // console.log(response, "=========>");
-        if (response.success) {
-          const sorted = response.data.sort(
-            (a, b) => b.request_count - a.request_count
-          );
-          setData(sorted);
-        }
-      } catch (error) {
-        console.error("Failed to fetch geo distribution:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
-
+  // mapping from numeric geo.id to alpha2 (lowercase) — kept your mapping
   const numericIdToAlpha2 = {
     840: "us",
     124: "ca",
@@ -136,26 +138,26 @@ const MapComp = () => {
 
   const formatNumber = (num) => num.toLocaleString();
 
-  if (loading) {
+  // handle no data state
+  if (!data || data.length === 0) {
     return (
       <div
-        className="w-full flex items-center justify-center"
+        className="w-full flex items-center justify-center text-gray-500"
         style={{ height: "300px" }}
       >
-        <div className="text-gray-500">Loading geographic data...</div>
+        No geographic data available
       </div>
     );
   }
 
   const topCountries = data.slice(0, 5);
-  const maxRequests = Math.max(...data.map((d) => d.request_count));
+  const maxRequests = data.length
+    ? Math.max(...data.map((d) => d.request_count))
+    : 1;
 
   return (
     <div className="w-full max-w-8xl p-6 bg-white mx-auto">
-      {/* <h1 className="text-md font-bold mb-4 flex flex-items center gap-2">Top Countries - Blocked Bot Traffic <InfoTooltip message="Geographical distribution of bot activity across regions" /></h1> */}
-
       <div className="flex flex-col lg:flex-row items-start gap-4">
-        {/* 🌍 Map Section - Full width with small gap for legend */}
         <div
           className="flex-[4] relative"
           style={{ height: "400px", minWidth: "490px" }}
@@ -172,10 +174,11 @@ const MapComp = () => {
               <Geographies geography={geoUrl}>
                 {({ geographies }) =>
                   geographies.map((geo) => {
+                    // geo.id is numeric in this world-atlas JSON; map to alpha2
                     const alpha2Code = numericIdToAlpha2[geo.id];
                     const country = data.find(
                       (d) =>
-                        d.country.toLowerCase() === alpha2Code?.toLowerCase()
+                        d.country?.toLowerCase() === alpha2Code?.toLowerCase()
                     );
                     const intensity = country
                       ? country.request_count / maxRequests
@@ -235,7 +238,6 @@ const MapComp = () => {
           )}
         </div>
 
-        {/* 📊 Legend Section - Minimal width */}
         <div className="flex-[1] lg:min-w-[200px] space-y-3">
           {topCountries.map((country) => {
             const intensity = country.request_count / maxRequests;
@@ -258,7 +260,7 @@ const MapComp = () => {
                 <div
                   className="w-4 h-4 rounded"
                   style={{ backgroundColor: bgColor }}
-                ></div>
+                />
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold text-sm text-gray-900 leading-tight">
                     {formatNumber(country.request_count)} Bot Traffic
