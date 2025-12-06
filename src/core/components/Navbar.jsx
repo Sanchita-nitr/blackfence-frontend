@@ -36,48 +36,84 @@ const Navbar = () => {
 		showCurvedTransition: true,
 	};
 
-	const navItems = useMemo(() => [
-		{ label: 'BrandFence', route: '/brandfence/dashboard', key: 'brandfence' },
-		{ label: 'BreachFence', route: '/breachfence/dashboard', key: 'breachfence' },
-		{ label: 'PerimeterFence', route: '/perimeterfence/dashboard', key: 'perimeterfence' },
-		// { label: 'NetFence', route: '/netfence/dashboard', key: 'netfence' },
-		{ label: 'BotFence', route: '/botfence/dashboard', key: 'botfence' },
-	], []);
+	const navItems = useMemo(
+		() => [
+			{
+				label: 'BrandFence',
+				route: '/brandfence/dashboard',
+				key: 'brandfence',
+			},
+			{
+				label: 'BreachFence',
+				route: '/breachfence/dashboard',
+				key: 'breachfence',
+			},
+			{
+				label: 'PerimeterFence',
+				route: '/perimeterfence/dashboard',
+				key: 'perimeterfence',
+			},
+			// { label: 'NetFence', route: '/netfence/dashboard', key: 'netfence' },
+			{ label: 'BotFence', route: '/botfence/dashboard', key: 'botfence' },
+		],
+		[]
+	);
 
-	const rightNavTemplates = useMemo(() => ({
-		brandfence: [
-			{ label: 'Dashboard', path: 'dashboard', hasDropdown: true, dropdownItems: [
+	const rightNavTemplates = useMemo(
+		() => ({
+			brandfence: [
+				{
+					label: 'Dashboard',
+					path: 'dashboard',
+					hasDropdown: true,
+					dropdownItems: [
+						{ label: 'Dashboard', path: 'dashboard' },
+						{ label: 'Threat Intelligence', path: 'threat-intelligence' },
+					],
+				},
+				{ label: 'Takedowns', path: 'takedowns' },
+				{ label: 'Reports', path: 'reports' },
+				// { label: 'Onboarding', path: '/onboarding' },
+			],
+			breachfence: [
+				{
+					label: 'Dashboard',
+					path: 'dashboard',
+					hasDropdown: true,
+					dropdownItems: [
+						{ label: 'Dashboard', path: 'dashboard' },
+						{ label: 'Threat Intelligence', path: 'threat-intelligence' },
+					],
+				},
+				{ label: 'Takedowns', path: 'takedowns' },
+				{ label: 'Reports', path: 'reports' },
+				// { label: 'Onboarding', path: '/onboarding' },
+			],
+			perimeterfence: [
 				{ label: 'Dashboard', path: 'dashboard' },
-				{ label: 'Threat Intelligence', path: 'threat-intelligence' },
-			]},
-			{ label: 'Takedowns', path: 'takedowns' },
-			{ label: 'Reports', path: 'reports' },
-		],
-		breachfence: [
-			{ label: 'Dashboard', path: 'dashboard', hasDropdown: true, dropdownItems: [
+				{ label: 'Vendor Directory', path: 'vendor-directory' },
+				{ label: 'Threat Inbox', path: 'threat-inbox' },
+				{ label: 'Reports', path: 'reports' },
+				// { label: 'Onboarding', path: '/onboarding' },
+			],
+			netfence: [
 				{ label: 'Dashboard', path: 'dashboard' },
-				{ label: 'Threat Intelligence', path: 'threat-intelligence' },
-			]},
-			{ label: 'Takedowns', path: 'takedowns' },
-			{ label: 'Reports', path: 'reports' },
-		],
-		perimeterfence: [
-			{ label: 'Dashboard', path: 'dashboard' },
-			{ label: 'Vendor Directory', path: 'vendor-directory' },
-			{ label: 'Threat Inbox', path: 'threat-inbox' },
-			{ label: 'Reports', path: 'reports' },
-		],
-		netfence: [
-			{ label: 'Dashboard', path: 'dashboard' },
-			{ label: 'Network Map', path: 'network-map' },
-			{ label: 'Traffic', path: 'traffic' },
-			{ label: 'Policies', path: 'policies' },
-		],
-		botfence: [
-			{ label: 'Dashboard', path: 'dashboard' },
-			{ label: 'Session & Behaviour Analysis', path: 'session-and-behaviour-analysis' },
-		],
-	}), []);
+				{ label: 'Network Map', path: 'network-map' },
+				{ label: 'Traffic', path: 'traffic' },
+				{ label: 'Policies', path: 'policies' },
+				{ label: 'Onboarding', path: '/onboarding' },
+			],
+			botfence: [
+				{ label: 'Dashboard', path: 'dashboard' },
+				{
+					label: 'Session & Behaviour Analysis',
+					path: 'session-and-behaviour-analysis',
+				},
+				// { label: 'Onboarding', path: '/onboarding' },
+			],
+		}),
+		[]
+	);
 
 	// Close dropdown outside
 	useEffect(() => {
@@ -99,19 +135,26 @@ const Navbar = () => {
 		const subPath = segments[1];
 
 		// Left tab
-		const leftItem = navItems.find(i => i.key === moduleKey);
+		const leftItem = navItems.find((i) => i.key === moduleKey);
 		if (leftItem) setActiveTab(leftItem.label);
 
 		// Find label to display
-		const template = rightNavTemplates[moduleKey] || rightNavTemplates.brandfence;
+		const template =
+			rightNavTemplates[moduleKey] || rightNavTemplates.brandfence;
 		let label = 'Dashboard';
 
 		for (const item of template) {
 			if (item.dropdownItems) {
-				const match = item.dropdownItems.find(d => d.path === subPath);
-				if (match) { label = match.label; break; }
+				const match = item.dropdownItems.find((d) => d.path === subPath);
+				if (match) {
+					label = match.label;
+					break;
+				}
 			}
-			if (item.path === subPath) { label = item.label; break; }
+			if (item.path === subPath) {
+				label = item.label;
+				break;
+			}
 		}
 
 		setDisplayRightTab(label);
@@ -119,19 +162,22 @@ const Navbar = () => {
 
 	const getCurrentModuleKey = () => {
 		const seg = location.pathname.split('/').filter(Boolean);
-		return navItems.find(i => i.key === seg[0]?.toLowerCase())?.key || 'brandfence';
+		return (
+			navItems.find((i) => i.key === seg[0]?.toLowerCase())?.key || 'brandfence'
+		);
 	};
 
 	const getRightNavItems = () => {
 		const moduleKey = getCurrentModuleKey();
-		const template = rightNavTemplates[moduleKey] || rightNavTemplates.brandfence;
-		return template.map(item => ({
+		const template =
+			rightNavTemplates[moduleKey] || rightNavTemplates.brandfence;
+		return template.map((item) => ({
 			...item,
 			route: `/${moduleKey}/${item.path}`,
-			dropdownItems: item.dropdownItems?.map(d => ({
+			dropdownItems: item.dropdownItems?.map((d) => ({
 				...d,
-				route: `/${moduleKey}/${d.path}`
-			}))
+				route: `/${moduleKey}/${d.path}`,
+			})),
 		}));
 	};
 
@@ -160,50 +206,58 @@ const Navbar = () => {
 
 	// ───── LOGOUT HANDLER WITH REDUX ─────
 	const handleLogout = async () => {
-  try {
-    setIsLoggingOut(true);
-    setIsUserMenuOpen(false);
-    
-    // Dispatch logout action
-    await dispatch(logoutUser()).unwrap();
-    
-    // Navigate to login page
-    navigate('/', { replace: true });
-  } catch (error) {
-    console.error('Logout failed:', error);
-    // Fallback: use clearAuth if API fails
-    dispatch(clearAuth());
-    navigate('/', { replace: true });
-  } finally {
-    setIsLoggingOut(false);
-  }
-};
+		try {
+			setIsLoggingOut(true);
+			setIsUserMenuOpen(false);
+
+			// Dispatch logout action
+			await dispatch(logoutUser()).unwrap();
+
+			// Navigate to login page
+			navigate('/', { replace: true });
+		} catch (error) {
+			console.error('Logout failed:', error);
+			// Fallback: use clearAuth if API fails
+			dispatch(clearAuth());
+			navigate('/', { replace: true });
+		} finally {
+			setIsLoggingOut(false);
+		}
+	};
 
 	const rightNavItems = getRightNavItems();
 
 	return (
 		<>
-			<nav className="text-gray-300 flex items-center justify-between relative" style={{ fontFamily: config.fontFamily }}>
+			<nav
+				className='relative flex items-center justify-between text-gray-300'
+				style={{ fontFamily: config.fontFamily }}
+			>
 				{/* Left Section – 100% original */}
 				<div className={`flex items-center ${config.leftBgColor}`}>
 					<div className='flex items-center px-4 py-3'>
 						<img src={logo} alt='BLACK FENCE' className={config.logoHeight} />
 					</div>
 
-					<div className={`${config.navItemsBgColor} rounded-full flex items-center px-1 py-1.5 mr-2`}>
+					<div
+						className={`${config.navItemsBgColor} rounded-full flex items-center px-1 py-1.5 mr-2`}
+					>
 						{navItems.map((item) => (
 							<button
 								key={item.key}
 								onClick={() => handleLeftNavClick(item.label, item.route)}
 								className={`px-4 py-1.5 rounded-full font-medium transition-all ${
-									activeTab === item.label ? config.activeNavTextColor : config.inactiveNavTextColor + ' hover:text-white'
+									activeTab === item.label
+										? config.activeNavTextColor
+										: config.inactiveNavTextColor + ' hover:text-white'
 								}`}
 								style={{
 									fontSize: config.fontSize,
 									fontWeight: config.fontWeight,
-									background: activeTab === item.label
-										? 'linear-gradient(89.91deg, #033884 0.07%, #2997FF 112.76%)'
-										: 'transparent',
+									background:
+										activeTab === item.label
+											? 'linear-gradient(89.91deg, #033884 0.07%, #2997FF 112.76%)'
+											: 'transparent',
 									color: activeTab === item.label ? '#FFFFFF' : '',
 								}}
 							>
@@ -215,7 +269,11 @@ const Navbar = () => {
 					{config.showCurvedTransition && (
 						<div className='relative h-full' style={{ width: '30px' }}>
 							<div className='relative w-[62px] h-[62px] bg-gray-100'>
-								<svg className='absolute top-0 w-full h-full right-2' viewBox='0 0 32 56' preserveAspectRatio='none'>
+								<svg
+									className='absolute top-0 w-full h-full right-2'
+									viewBox='0 0 32 56'
+									preserveAspectRatio='none'
+								>
 									<path d='M16 0 A16 28 0 0 1 16 56 H0 V0 Z' fill='black' />
 								</svg>
 							</div>
@@ -224,25 +282,43 @@ const Navbar = () => {
 				</div>
 
 				{/* Right Section – 100% original */}
-				<div className={`flex-1 ${config.rightBgColor} flex items-center justify-between px-4 py-3 ml-7`}>
+				<div
+					className={`flex-1 ${config.rightBgColor} flex items-center justify-between px-4 py-3 ml-7`}
+				>
 					<div className='flex items-center space-x-8' ref={dropdownRef}>
 						{rightNavItems.map((item) => {
-							const isActive = displayRightTab === item.label ||
-								item.dropdownItems?.some(d => d.label === displayRightTab);
+							const isActive =
+								displayRightTab === item.label ||
+								item.dropdownItems?.some((d) => d.label === displayRightTab);
 
 							return (
 								<div key={item.label} className='relative'>
 									<button
-										onClick={() => handleRightNavClick(item.label, item.route, item.hasDropdown)}
+										onClick={() =>
+											handleRightNavClick(
+												item.label,
+												item.route,
+												item.hasDropdown
+											)
+										}
 										className='relative flex items-center font-medium group'
-										style={{ fontSize: config.fontSize, fontWeight: config.fontWeight }}
+										style={{
+											fontSize: config.fontSize,
+											fontWeight: config.fontWeight,
+										}}
 									>
-										<span className={`${
-											isActive
-												? config.rightNavActiveColor
-												: `${config.rightNavInactiveColor} hover:text-gray-900`
-										}`}>
-											{isActive && item.hasDropdown && item.dropdownItems?.some(d => d.label === displayRightTab)
+										<span
+											className={`${
+												isActive
+													? config.rightNavActiveColor
+													: `${config.rightNavInactiveColor} hover:text-gray-900`
+											}`}
+										>
+											{isActive &&
+											item.hasDropdown &&
+											item.dropdownItems?.some(
+												(d) => d.label === displayRightTab
+											)
 												? displayRightTab
 												: item.label}
 										</span>
@@ -251,29 +327,50 @@ const Navbar = () => {
 											<ChevronDown
 												className={`w-4 h-4 ml-1 transition-transform ${
 													openDropdown === item.label ? 'rotate-180' : ''
-												} ${isActive ? config.rightNavActiveColor : config.rightNavInactiveColor}`}
+												} ${
+													isActive
+														? config.rightNavActiveColor
+														: config.rightNavInactiveColor
+												}`}
 											/>
 										)}
 
 										{isActive && (
-											<div className={`absolute -bottom-3 left-0 right-0 h-0.5 ${config.rightNavActiveColor.replace('text-', 'bg-')}`} />
+											<div
+												className={`absolute -bottom-3 left-0 right-0 h-0.5 ${config.rightNavActiveColor.replace(
+													'text-',
+													'bg-'
+												)}`}
+											/>
 										)}
 									</button>
 
 									{/* Dropdown – only for BrandFence & BreachFence */}
 									{item.hasDropdown && openDropdown === item.label && (
-										<div className='absolute top-full left-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1'>
+										<div className='absolute left-0 z-50 w-48 py-1 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg top-full'>
 											{item.dropdownItems?.map((dropItem) => (
 												<button
 													key={dropItem.path}
-													onClick={() => handleDropdownItemClick(dropItem.label, dropItem.route)}
+													onClick={() =>
+														handleDropdownItemClick(
+															dropItem.label,
+															dropItem.route
+														)
+													}
 													className={`block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors ${
-														displayRightTab === dropItem.label ? 'bg-gray-100 font-medium' : ''
+														displayRightTab === dropItem.label
+															? 'bg-gray-100 font-medium'
+															: ''
 													}`}
-													style={{ fontSize: config.fontSize, fontWeight: config.fontWeight }}
+													style={{
+														fontSize: config.fontSize,
+														fontWeight: config.fontWeight,
+													}}
 												>
 													{dropItem.label}
-													{displayRightTab === dropItem.label && <Check className="inline w-4 h-4 ml-2" />}
+													{displayRightTab === dropItem.label && (
+														<Check className='inline w-4 h-4 ml-2' />
+													)}
 												</button>
 											))}
 										</div>
@@ -293,7 +390,10 @@ const Navbar = () => {
 							<button
 								onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
 								className={`${config.avatarSize} ${config.userAvatarBgColor} text-white rounded-full flex items-center justify-center font-medium hover:opacity-90 transition-opacity`}
-								style={{ fontSize: config.fontSize, fontWeight: config.fontWeight }}
+								style={{
+									fontSize: config.fontSize,
+									fontWeight: config.fontWeight,
+								}}
 								disabled={isLoggingOut}
 							>
 								AK
@@ -304,10 +404,13 @@ const Navbar = () => {
 									<button
 										onClick={handleLogout}
 										disabled={isLoggingOut}
-										className='flex items-center w-full px-4 py-2 text-left text-gray-700 hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
-										style={{ fontSize: config.fontSize, fontWeight: config.fontWeight }}
+										className='flex items-center w-full px-4 py-2 text-left text-gray-700 transition-colors hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed'
+										style={{
+											fontSize: config.fontSize,
+											fontWeight: config.fontWeight,
+										}}
 									>
-										<LogOut className="w-4 h-4 mr-2" />
+										<LogOut className='w-4 h-4 mr-2' />
 										{isLoggingOut ? 'Logging out...' : 'Logout'}
 									</button>
 								</div>

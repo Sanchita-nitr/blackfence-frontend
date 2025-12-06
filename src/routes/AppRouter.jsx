@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import LoadingSpinner from '../core/components/Loader';
 import Login from '../pages/Login/Login';
@@ -15,42 +15,42 @@ const Breachfence = lazy(() => import('../modules/breachfence'));
 const Brandfence = lazy(() => import('../modules/brandfence'));
 
 export default function AppRouter() {
-  const { isAuthenticated, isLoading,user } = useSelector((state) => state.auth);
+	const { isAuthenticated, isLoading, user } = useSelector(
+		(state) => state.auth
+	);
+	// ← CALL THE HOOK UNCONDITIONALLY
+	// But inside, it will do nothing if not authenticated
+	useInactivityLogout({ enabled: isAuthenticated });
+	console.log('user', user);
+	if (isLoading) return <LoadingSpinner />;
 
-  // ← CALL THE HOOK UNCONDITIONALLY
-  // But inside, it will do nothing if not authenticated
-  useInactivityLogout({ enabled: isAuthenticated });
+	return (
+		<Suspense fallback={<LoadingSpinner />}>
+			{isAuthenticated && <Navbar />}
 
-  if (isLoading) return <LoadingSpinner />;
+			<Routes>
+				<Route
+					path='/'
+					element={
+						!isAuthenticated ? (
+							<Login />
+						) : (
+							<Navigate to='/brandfence/dashboard' replace />
+						)
+					}
+				/>
 
-  return (
-    <Suspense fallback={<LoadingSpinner />}>
-      {isAuthenticated && <Navbar />}
+				<Route element={<ProtectedRoute />}>
+					<Route path='/onboarding' element={<Onboarding />} />
+					<Route path='/profile' element={<ProfilePage />} />
+					<Route path='botfence/*' element={<Botfence />} />
+					<Route path='perimeterfence/*' element={<Perimeterfence />} />
+					<Route path='breachfence/*' element={<Breachfence />} />
+					<Route path='brandfence/*' element={<Brandfence />} />
+				</Route>
 
-      <Routes>
-        <Route
-  path="/"
-  element={
-    isAuthenticated
-      ? (user?.onboarding
-          ? <Navigate to="/brandfence/dashboard" replace />
-          : <Navigate to="/onboarding" replace />
-        )
-      : <Login />
-  }
-/>
-
-        <Route element={<ProtectedRoute />}>
-        <Route path="/onboarding" element={<Onboarding />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="botfence/*" element={<Botfence />} />
-          <Route path="perimeterfence/*" element={<Perimeterfence />} />
-          <Route path="breachfence/*" element={<Breachfence />} />
-          <Route path="brandfence/*" element={<Brandfence />} />
-        </Route>
-
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Suspense>
-  );
+				<Route path='*' element={<Navigate to='/' replace />} />
+			</Routes>
+		</Suspense>
+	);
 }
