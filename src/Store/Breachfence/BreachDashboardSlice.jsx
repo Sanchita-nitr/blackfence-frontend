@@ -90,6 +90,13 @@ export const recentDataLeakApi = createAsyncThunk(
   }
 );
 
+export const breachfenceReportApi = createAsyncThunk(
+  "dashboard/get-report",
+  (dataToPost) => {
+    return Axios("breachfence/api/v1/dashboard/get-report", "post", dataToPost);
+  }
+);
+
 export const breachOverviewDashboardSlice = createSlice({
   name: "BreachOverviewDashboard",
   initialState,
@@ -182,6 +189,18 @@ export const breachOverviewDashboardSlice = createSlice({
         state.recentDataLeaksData = action.payload.data.data;
       })
       .addCase(recentDataLeakApi.rejected, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(breachfenceReportApi.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(breachfenceReportApi.fulfilled, (state, action) => {
+        // console.log("Fulfilled data:", action.payload.data.data);
+        state.isLoading = false;
+        state.isError = "";
+        state.reportData = action.payload.data.data;
+      })
+      .addCase(breachfenceReportApi.rejected, (state) => {
         state.isLoading = false;
       });
   },
