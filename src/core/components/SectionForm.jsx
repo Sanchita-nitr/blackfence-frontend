@@ -32,7 +32,7 @@ export default function SectionForm({
 		return { entries: [blank] };
 	}, [activeSection]);
 
-	const { control, register, handleSubmit, formState } = useForm({
+	const { control, register, handleSubmit, formState, setValue } = useForm({
 		defaultValues,
 		mode: 'onChange',
 	});
@@ -63,6 +63,12 @@ export default function SectionForm({
 	function getValidationRules(field) {
 		const rules = {};
 		if (field.variant === 'badge') return rules;
+		
+		// Skip required validation for upload fields since they handle their own validation
+		if (field.action === 'upload') {
+			return rules;
+		}
+		
 		rules.required = `${field.label} is required`;
 		if (field.type === 'url') {
 			rules.validate = (v) => {
@@ -90,12 +96,17 @@ export default function SectionForm({
 
 	// submit handler uses react-hook-form values and passes them to parent saveSection
 	const onSubmit = (data) => {
+		console.log('Form submitted with data:', data);
+		
 		// data.entries is an array of objects like { entryId, field1, field2 }
 		const payloadEntries = data.entries.map((e) => {
 			const values = {};
 			for (const f of activeSection.fields) values[f.key] = e[f.key] ?? '';
 			return { id: e.entryId, values };
 		});
+		
+		console.log('Payload entries:', payloadEntries);
+		
 		// call parent's saveSection providing form values
 		saveSection && saveSection(null, { entries: payloadEntries });
 	};
@@ -115,6 +126,7 @@ export default function SectionForm({
 				saving={saving}
 				formRef={formRef}
 				getValidationRules={getValidationRules}
+				setValue={setValue}
 			/>
 		</section>
 	);

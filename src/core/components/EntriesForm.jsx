@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import FieldRow from './FieldRow';
+import { Navigate, useNavigate } from 'react-router-dom';
 
 export default function EntriesForm({
 	activeSection,
 	control,
 	register,
-	handleSubmit,
+	handleSubmit, 
 	onSubmit,
 	fields,
 	errors,
@@ -14,9 +15,9 @@ export default function EntriesForm({
 	saving,
 	formRef,
 	getValidationRules,
+	setValue, // Add this prop
 }) {
 	const containerRef = useRef(null);
-
 	const usesExternal = Boolean(register);
 
 	// If parent didn't supply RHF methods, create them locally
@@ -53,7 +54,6 @@ export default function EntriesForm({
 
 	useEffect(() => {
 		if (!local) return;
-		// find the + Add button inside the same section container and wire it to append
 		const root = containerRef.current;
 		if (!root) return;
 		const sectionEl =
@@ -76,7 +76,7 @@ export default function EntriesForm({
 		return () => addBtn.removeEventListener('click', handler);
 	}, [local, activeSection]);
 
-	// choose which set of methods/props to use
+	// Choose which set of methods/props to use
 	const formRegister = usesExternal ? register : local?.methods.register;
 	const formHandleSubmit = usesExternal
 		? handleSubmit
@@ -84,6 +84,49 @@ export default function EntriesForm({
 	const formFields = usesExternal ? fields : local?.localFields || [];
 	const formErrors = usesExternal ? errors : local?.methods.formState.errors;
 	const formRemove = usesExternal ? removeEntry : local?.remove;
+	const formSetValue = usesExternal ? setValue : local?.methods.setValue;
+
+	const navigate = useNavigate();
+
+
+
+	async function handleLogoUpload(e, fieldKey, index) {
+		const file = e.target.files?.[0];
+		if (!file) return;
+
+		try {
+			const fd = new FormData();
+			fd.append('logo', file);
+
+			const res = await fetch(
+				'https://blackfence.test.saptanglabs.com/blackfence-api/profile/logo',
+				{
+					method: 'POST',
+					body: fd,
+				}
+			);
+
+			if (!res.ok) {
+				const text = await res.text();
+				throw new Error(text || 'Upload failed');
+			}
+
+			const uploadJson = await res.json();
+
+			// Store the logo_id in the form field using setValue
+			if (formSetValue) {
+				formSetValue(`entries.${index}.${fieldKey}`, uploadJson.logo_id);
+				console.log(
+					`Logo uploaded successfully! ID: ${uploadJson.logo_id} stored at entries.${index}.${fieldKey}`
+				);
+			}
+
+			alert('Logo uploaded successfully!');
+		} catch (err) {
+			console.error('Logo upload error:', err);
+			alert(`Upload failed: ${err.message}`);
+		}
+	}
 
 	return (
 		<div ref={containerRef}>
@@ -91,10 +134,12 @@ export default function EntriesForm({
 				ref={formRef}
 				onSubmit={
 					formHandleSubmit
-						? formHandleSubmit(onSubmit || (() => {}))
-						: (e) => e.preventDefault()
+					? formHandleSubmit(async (data) => {
+						await onSubmit?.(data);
+						})
+					: (e) => e.preventDefault()
 				}
-			>
+				>
 				<div className='space-y-4 overflow-y-auto max-h-[60vh] h-[60vh] '>
 					{formFields.map((entry, index) => (
 						<div key={entry.id} className='bg-[#F3F3F3] rounded-lg p-4'>
@@ -110,13 +155,37 @@ export default function EntriesForm({
 							</div>
 							<div className='flex flex-col gap-4'>
 								{activeSection.fields.map((field) => {
+									if (field.action === 'upload') {
+										return (
+											<div
+												key={`${entry.id}-${field.key}`}
+												className='flex flex-col gap-2'
+											>
+												<label className='text-sm font-medium'>
+													{field.label}
+												</label>
+												<input
+													type='file'
+													accept='image/*'
+													onChange={(e) =>
+														handleLogoUpload(e, field.key, index)
+													}
+													className='border p-2 rounded bg-white'
+												/>
+												<input
+													type='hidden'
+													{...(formRegister
+														? formRegister(`entries.${index}.${field.key}`)
+														: {})}
+												/>
+											</div>
+										);
+									}
 									const name = `entries.${index}.${field.key}`;
 									const rules = getValidationRules
 										? getValidationRules(field)
 										: {};
-									const inputProps = formRegister
-										? formRegister(name, rules)
-										: {};
+									const inputProps = formRegister ? formRegister(name) : {};
 									const err = formErrors?.entries?.[index]?.[field.key];
 									return (
 										<FieldRow
