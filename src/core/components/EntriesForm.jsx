@@ -7,7 +7,7 @@ export default function EntriesForm({
 	activeSection,
 	control,
 	register,
-	handleSubmit, 
+	handleSubmit,
 	onSubmit,
 	fields,
 	errors,
@@ -88,8 +88,6 @@ export default function EntriesForm({
 
 	const navigate = useNavigate();
 
-
-
 	async function handleLogoUpload(e, fieldKey, index) {
 		const file = e.target.files?.[0];
 		if (!file) return;
@@ -99,7 +97,8 @@ export default function EntriesForm({
 			fd.append('logo', file);
 
 			const res = await fetch(
-				'https://blackfence.test.saptanglabs.com/blackfence-api/profile/logo',
+				import.meta.env.VITE_REACT_URL ||
+					'https://blackfence.test.saptanglabs.com/blackfence-api/profile/logo',
 				{
 					method: 'POST',
 					body: fd,
@@ -134,12 +133,12 @@ export default function EntriesForm({
 				ref={formRef}
 				onSubmit={
 					formHandleSubmit
-					? formHandleSubmit(async (data) => {
-						await onSubmit?.(data);
-						})
-					: (e) => e.preventDefault()
+						? formHandleSubmit(async (data) => {
+								await onSubmit?.(data);
+						  })
+						: (e) => e.preventDefault()
 				}
-				>
+			>
 				<div className='space-y-4 overflow-y-auto max-h-[60vh] h-[60vh] '>
 					{formFields.map((entry, index) => (
 						<div key={entry.id} className='bg-[#F3F3F3] rounded-lg p-4'>
@@ -170,7 +169,7 @@ export default function EntriesForm({
 													onChange={(e) =>
 														handleLogoUpload(e, field.key, index)
 													}
-													className='border p-2 rounded bg-white'
+													className='p-2 bg-white border rounded'
 												/>
 												<input
 													type='hidden'
