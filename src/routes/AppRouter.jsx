@@ -45,11 +45,12 @@ export default function AppRouter() {
 						element={
 							!isAuthenticated ? (
 								<Login />
-							) : user?.onboarding ? (
+							) :  (
 								<Navigate to='/brandfence/dashboard' replace />
-							) : (
-								<Navigate to='/onboarding' replace />
 							)
+							//  : (
+							// 	<Navigate to='/onboarding' replace />
+							// )
 						}
 					/>
 
