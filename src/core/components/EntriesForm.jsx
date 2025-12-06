@@ -96,14 +96,10 @@ export default function EntriesForm({
 			const fd = new FormData();
 			fd.append('logo', file);
 
-			const res = await fetch(
-				import.meta.env.VITE_REACT_URL ||
-					'https://blackfence.test.saptanglabs.com/blackfence-api/profile/logo',
-				{
-					method: 'POST',
-					body: fd,
-				}
-			);
+			const res = await fetch(`${import.meta.env.VITE_REACT_URL}profile/logo`, {
+				method: 'POST',
+				body: fd,
+			});
 
 			if (!res.ok) {
 				const text = await res.text();
