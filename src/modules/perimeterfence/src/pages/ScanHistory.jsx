@@ -31,15 +31,14 @@ const PeriodDropdown = ({ isOpen, selectedPeriod, onToggle, onSelect, onClose })
 );
 
 const SubdomainTable = () => {
-  const [activeTab, setActiveTab] = useState('Subdomains');
-  const [kpiOpen, setKpiOpen] = useState(false);
-  const [kpiPeriod, setKpiPeriod] = useState('Last 30d');
+   const [activeTab, setActiveTab] = useState('Subdomains');
   const [selectedRows, setSelectedRows] = useState(new Set([]));
-  const [currentPage, setCurrentPage] = useState(1);
-  const [showScreenshots, setShowScreenshots] = useState(true);
 
   const tabs = ['Subdomains', 'Screenshots', 'Directories', 'Visualization'];
-  
+
+  // Derived value – no need for separate state
+  const showScreenshots = activeTab === 'Screenshots';
+
   // Mock screenshots data
   const screenshots = Array(9).fill(null).map((_, i) => ({
     id: i,
