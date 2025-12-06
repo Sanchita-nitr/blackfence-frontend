@@ -13,20 +13,20 @@ import { brandfenceReportApi } from '../../../../Store/Brandfence/API/DashboardS
 
 // Draggable component wrapper
 const DraggableCard = ({ children, id, onDragStart, onDragOver, onDrop }) => {
-  return (
-    <div
-      draggable
-      onDragStart={(e) => onDragStart(e, id)}
-      onDragOver={onDragOver}
-      onDrop={(e) => onDrop(e, id)}
-      className="relative group cursor-move"
-    >
-      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10 overflow-y-auto">
-        <Grip className="w-4 h-4 text-gray-800" />
-      </div>
-      {children}
-    </div>
-  );
+	return (
+		<div
+			draggable
+			onDragStart={(e) => onDragStart(e, id)}
+			onDragOver={onDragOver}
+			onDrop={(e) => onDrop(e, id)}
+			className='relative cursor-move group'
+		>
+			<div className='absolute z-10 overflow-y-auto transition-opacity opacity-0 top-2 right-2 group-hover:opacity-100'>
+				<Grip className='w-4 h-4 text-gray-800' />
+			</div>
+			{children}
+		</div>
+	);
 };
 
 const PERIODS = [
@@ -70,15 +70,15 @@ const Dashboard = () => {
   const [reportError, setReportError] = useState(null);
   const [lastReportPeriod, setLastReportPeriod] = useState(null);
 
-  const handleDragStart = (e, id) => {
-    setDraggedItem(id);
-    e.dataTransfer.effectAllowed = 'move';
-  };
+	const handleDragStart = (e, id) => {
+		setDraggedItem(id);
+		e.dataTransfer.effectAllowed = 'move';
+	};
 
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-  };
+	const handleDragOver = (e) => {
+		e.preventDefault();
+		e.dataTransfer.dropEffect = 'move';
+	};
 
   const handleDrop = (e, targetId) => {
     e.preventDefault();
@@ -96,16 +96,16 @@ const Dashboard = () => {
       return;
     }
 
-    const [removed] = newLayout.splice(draggedIndex, 1);
-    newLayout.splice(targetIndex, 0, removed);
+		const [removed] = newLayout.splice(draggedIndex, 1);
+		newLayout.splice(targetIndex, 0, removed);
 
-    setLayout(newLayout);
-    setDraggedItem(null);
-  };
+		setLayout(newLayout);
+		setDraggedItem(null);
+	};
 
-  const handleResetLayout = () => {
-    setLayout([...defaultLayout]);
-  };
+	const handleResetLayout = () => {
+		setLayout([...defaultLayout]);
+	};
 
   const renderComponent = (item) => {
     if (item.type === 'group') {
@@ -247,3 +247,4 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+
