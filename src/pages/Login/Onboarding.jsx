@@ -188,10 +188,7 @@ function Onboarding() {
 	const formRef = useRef(null);
 
 	// backend base URL
-	const BACKEND =
-		import.meta.env.VITE_REACT_URL ||
-		'https://blackfence.test.saptanglabs.com/blackfence-api/';
-
+	const BACKEND = import.meta.env.VITE_REACT_URL ?? '';
 	const activeSection = useMemo(
 		() => sections.find((section) => section.id === activeId) ?? sections[0],
 		[activeId]
