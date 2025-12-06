@@ -94,7 +94,6 @@ const getSavedUser = () => {
 	}
 };
 
-// Initial state
 const initialState = {
 	user: getSavedUser(),
 	token: localStorage.getItem('authToken') || null,
