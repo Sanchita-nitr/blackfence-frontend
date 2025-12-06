@@ -1,7 +1,7 @@
 // api.js - Profile API Integration
 
 // Configure your base URL here
-const BASE_URL = 'https://blackfence.test.saptanglabs.com';
+const BASE_URL = import.meta.env.VITE_REACT_URL || 'https://blackfence.test.saptanglabs.com';
 // For Create React App, use: import.meta.env.REACT_APP_API_URL
 // For Vite, use: import.meta.env.VITE_API_URL
 // Or simply hardcode it: const BASE_URL = 'https://your-api-domain.com';
@@ -18,18 +18,18 @@ const handleResponse = async (response) => {
 // Helper function to get auth headers (modify based on your auth setup)
 const getHeaders = (isFormData = false) => {
   const headers = {};
-  
+
   // Add authorization token if available
   const token = localStorage.getItem('authToken'); // or however you store auth
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
-  
+
   // Only add Content-Type for JSON requests
   if (!isFormData) {
     headers['Content-Type'] = 'application/json';
   }
-  
+
   return headers;
 };
 
