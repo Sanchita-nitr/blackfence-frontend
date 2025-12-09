@@ -12,7 +12,13 @@ import ActionMenu from "./ActionMenu";
 const columnHelper = createColumnHelper();
 
 export default function UserTable({ data = [] }) {
-  const [sorting, setSorting] = useState([{ id: "createdDate", desc: true }]);
+  const [sorting, setSorting] = useState([{ id: "created_on", desc: true }]);
+
+  const safeText = (value) => {
+    if (value === null || value === undefined) return "N/A";
+    if (typeof value === "string" && value.trim() === "") return "N/A";
+    return value;
+  };
 
   const handleSortingChange = (updater) => {
     setSorting((prev) => {
@@ -34,47 +40,54 @@ export default function UserTable({ data = [] }) {
     columnHelper.accessor("name", {
       id: "name",
       header: "Name",
-      cell: (info) => <div className="font-medium">{info.getValue()}</div>,
+      cell: (info) => (
+        <div className="font-medium">{safeText(info.getValue())}</div>
+      ),
       enableSorting: true,
     }),
-    columnHelper.accessor("username", {
-      id: "username",
+
+    columnHelper.accessor("user_name", {
+      id: "user_name",
       header: "User Name",
-      cell: (info) => <div className="text-sm">{info.getValue()}</div>,
+      cell: (info) => (
+        <div className="text-sm">{safeText(info.getValue())}</div>
+      ),
       enableSorting: true,
     }),
+
     columnHelper.accessor("role", {
       id: "role",
       header: "Role",
-      cell: (info) => info.getValue(),
+      cell: (info) => safeText(info.getValue()),
       enableSorting: true,
     }),
-    columnHelper.accessor("lastLogin", {
-      id: "lastLogin",
+
+    columnHelper.accessor("last_login", {
+      id: "last_login",
       header: "Last Login",
-      cell: (info) => info.getValue(),
+      cell: (info) => safeText(info.getValue()),
       enableSorting: true,
     }),
-    columnHelper.accessor("status", {
-      id: "status",
+
+    columnHelper.accessor("active_status", {
+      id: "active_status",
       header: "Status",
       cell: (info) => {
         const val = info.getValue();
-        return (
-          <Badge value={val} tone={val === "Active" ? "success" : "muted"} />
-        );
+        return <Badge value={val} />; // Badge already handles true/false/empty
       },
       enableSorting: true,
     }),
-    columnHelper.accessor("createdDate", {
-      id: "createdDate",
+
+    columnHelper.accessor("created_on", {
+      id: "created_on",
       header: "Created Date",
-      cell: (info) => {
-        const d = new Date(info.getValue());
-        return <span className="text-sm">{d.toLocaleString()}</span>;
-      },
+      cell: (info) => (
+        <span className="text-sm">{safeText(info.getValue())}</span>
+      ),
       enableSorting: true,
     }),
+
     columnHelper.accessor("id", {
       id: "action",
       header: "Action",
@@ -102,11 +115,11 @@ export default function UserTable({ data = [] }) {
 
   const arrowCols = new Set([
     "name",
-    "username",
+    "user_name",
     "role",
-    "lastLogin",
-    "status",
-    "createdDate",
+    "last_login",
+    "active_status",
+    "created_on",
   ]);
 
   return (
