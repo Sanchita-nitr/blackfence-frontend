@@ -5,6 +5,7 @@ const initialState = {
   isLoading: false,
   isError: "",
   userDetailsData: {},
+  registerUserData: {},
 };
 
 export const userDetailsApi = createAsyncThunk(
@@ -32,6 +33,13 @@ export const filterUserApi = createAsyncThunk(
   "users/filter-user",
   (dataToPost) => {
     return Axios("users/user-filters", "get", dataToPost);
+  }
+);
+
+export const registerNewUserApi = createAsyncThunk(
+  "users/register",
+  (dataToPost) => {
+    return Axios("auth/register", "post", dataToPost);
   }
 );
 
@@ -84,6 +92,16 @@ export const userManageSlice = createSlice({
         state.isError = "";
       })
       .addCase(filterUserApi.rejected, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(registerNewUserApi.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(registerNewUserApi.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.isError = "";
+      })
+      .addCase(registerNewUserApi.rejected, (state) => {
         state.isLoading = false;
       });
   },

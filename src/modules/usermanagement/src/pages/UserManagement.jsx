@@ -8,6 +8,7 @@ import { userDetailsApi } from "../../../../Store/UserManagement/UserManageSlice
 import FilterIcon from "../../../../assets/Filter.svg";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import UserFilterModal from "../components/ui/UserFilterModal";
+import AddUserModal from "../components/ui/AddNewUser";
 
 export default function UserManagement() {
   const dispatch = useDispatch();
@@ -21,6 +22,8 @@ export default function UserManagement() {
   const [total, setTotal] = useState(0);
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   // API-side filters
   const [apiFilters, setApiFilters] = useState({
@@ -78,7 +81,7 @@ export default function UserManagement() {
       .finally(() => {
         setLoading(false);
       });
-  }, [dispatch, search, page, limit, apiFilters]);
+  }, [dispatch, search, page, limit, apiFilters, reloadKey]);
 
   // local extra search filter (optional)
   const filteredData = useMemo(() => {
@@ -137,7 +140,7 @@ export default function UserManagement() {
               </button>
 
               <Button
-                onClick={() => alert("Open Add User modal (implement)")}
+                onClick={() => setIsAddOpen(true)}
                 className="whitespace-nowrap"
               >
                 + Add New User
@@ -208,6 +211,17 @@ export default function UserManagement() {
             created_from,
             created_to,
           });
+        }}
+      />
+
+      {/* Add User Modal */}
+      <AddUserModal
+        open={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+        onSuccess={() => {
+          // trigger refetch
+          setReloadKey((k) => k + 1);
+          setPage(1);
         }}
       />
     </div>
