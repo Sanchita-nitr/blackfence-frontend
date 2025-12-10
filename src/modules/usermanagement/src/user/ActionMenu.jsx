@@ -8,7 +8,10 @@ import { RiDeleteBin5Line } from "react-icons/ri";
 import Button from "../components/ui/Button";
 import DropdownMenu from "../components/ui/DropdownMenu";
 import Modal from "../components/ui/Modal";
-import { editUserApi } from "../../../../Store/UserManagement/UserManageSlice";
+import {
+  deleteUserApi,
+  editUserApi,
+} from "../../../../Store/UserManagement/UserManageSlice";
 import { useRef } from "react";
 
 export default function ActionMenu({ user }) {
@@ -20,9 +23,13 @@ export default function ActionMenu({ user }) {
   // local state for selected role
   const [role, setRole] = useState(user?.role || "");
 
+  // reset password state
   const passwordRef = useRef(null);
   const [showPassword, setShowPassword] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
+
+  // delete state
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const items = [
     {
@@ -178,7 +185,7 @@ export default function ActionMenu({ user }) {
       .unwrap()
       .then(() => {
         alert("Password updated");
-        setOpenModal(null); // ✅ closes only after success
+        setOpenModal(null);
       })
       .catch((err) => {
         console.error("Failed to update password", err);
@@ -186,6 +193,34 @@ export default function ActionMenu({ user }) {
       })
       .finally(() => {
         setIsUpdating(false);
+      });
+  };
+
+  // handler for delete user
+  const handleDeleteUser = () => {
+    if (!user?.id) {
+      console.error("User id missing");
+      return;
+    }
+
+    setIsDeleting(true);
+
+    dispatch(
+      deleteUserApi({
+        user_id: user.id,
+      })
+    )
+      .unwrap()
+      .then(() => {
+        alert("User deleted");
+        setOpenModal(null);
+      })
+      .catch((err) => {
+        console.error("Failed to delete user", err);
+        alert("Failed to delete user");
+      })
+      .finally(() => {
+        setIsDeleting(false);
       });
   };
 
@@ -315,12 +350,10 @@ export default function ActionMenu({ user }) {
             <Button
               className="w-full"
               variant="danger"
-              onClick={() => {
-                alert("deleted");
-                setOpenModal(null);
-              }}
+              onClick={handleDeleteUser}
+              disabled={isDeleting}
             >
-              Delete
+              {isDeleting ? "Deleting..." : "Delete"}
             </Button>
           </div>
         }

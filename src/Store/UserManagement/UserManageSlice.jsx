@@ -21,6 +21,13 @@ export const editUserApi = createAsyncThunk(
   }
 );
 
+export const deleteUserApi = createAsyncThunk(
+  "users/delete-user",
+  ({ user_id, ...dataToPost }) => {
+    return Axios(`users/delete-user/${user_id}`, "delete", dataToPost);
+  }
+);
+
 export const userManageSlice = createSlice({
   name: "UserManagement",
   initialState,
@@ -50,6 +57,16 @@ export const userManageSlice = createSlice({
         state.isError = "";
       })
       .addCase(editUserApi.rejected, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(deleteUserApi.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(deleteUserApi.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.isError = "";
+      })
+      .addCase(deleteUserApi.rejected, (state) => {
         state.isLoading = false;
       });
   },
