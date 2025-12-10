@@ -14,6 +14,13 @@ export const userDetailsApi = createAsyncThunk(
   }
 );
 
+export const editUserApi = createAsyncThunk(
+  "users/update-user",
+  ({ user_id, ...dataToPost }) => {
+    return Axios(`users/update-user/${user_id}`, "put", dataToPost);
+  }
+);
+
 export const userManageSlice = createSlice({
   name: "UserManagement",
   initialState,
@@ -33,6 +40,16 @@ export const userManageSlice = createSlice({
         state.userDetailsData = action.payload.data;
       })
       .addCase(userDetailsApi.rejected, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(editUserApi.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(editUserApi.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.isError = "";
+      })
+      .addCase(editUserApi.rejected, (state) => {
         state.isLoading = false;
       });
   },

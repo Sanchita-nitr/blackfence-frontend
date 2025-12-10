@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useDispatch } from "react-redux";
 import { BsEyeSlash } from "react-icons/bs";
 import { GoKey, GoPencil } from "react-icons/go";
 import { HiDotsVertical } from "react-icons/hi";
@@ -7,11 +8,16 @@ import { RiDeleteBin5Line } from "react-icons/ri";
 import Button from "../components/ui/Button";
 import DropdownMenu from "../components/ui/DropdownMenu";
 import Modal from "../components/ui/Modal";
+import { editUserApi } from "../../../../Store/UserManagement/UserManageSlice";
 
 export default function ActionMenu({ user }) {
-  const [openModal, setOpenModal] = useState(null);
+  const dispatch = useDispatch();
 
+  const [openModal, setOpenModal] = useState(null);
   const [logSorting, setLogSorting] = useState({ id: "", dir: null });
+
+  // local state for selected role
+  const [role, setRole] = useState(user?.role || "");
 
   const items = [
     {
@@ -118,6 +124,30 @@ export default function ActionMenu({ user }) {
     });
   }, [logData, logSorting]);
 
+  // handler for updating role
+  const handleUpdateRole = () => {
+    if (!user?.id) {
+      console.error("User id missing");
+      return;
+    }
+
+    dispatch(
+      editUserApi({
+        user_id: user.id,
+        role,
+      })
+    )
+      .unwrap()
+      .then(() => {
+        alert("Role updated");
+        setOpenModal(null);
+      })
+      .catch((err) => {
+        console.error("Failed to update role", err);
+        alert("Failed to update role");
+      });
+  };
+
   return (
     <>
       <DropdownMenu
@@ -130,31 +160,31 @@ export default function ActionMenu({ user }) {
         align="right"
       />
 
+      {/* Edit Role Modal */}
       <Modal
         open={openModal === "edit"}
         onClose={() => setOpenModal(null)}
         title="Edit Role"
         footer={
           <div className="flex items-center justify-center gap-2 ">
-            <Button
-              className="w-full"
-              onClick={() => {
-                alert("updated");
-                setOpenModal(null);
-              }}
-            >
+            <Button className="w-full" onClick={handleUpdateRole}>
               Update Role
             </Button>
           </div>
         }
       >
-        <select className="w-full border rounded-lg p-2">
-          <option>Analyst</option>
-          <option>Manager</option>
-          <option>Engineer</option>
+        <select
+          className="w-full border rounded-lg p-2"
+          value={role}
+          onChange={(e) => setRole(e.target.value)}
+        >
+          <option value="Admin">Admin</option>
+          <option value="Analyst">Analyst</option>
+          <option value="Client">Client</option>
         </select>
       </Modal>
 
+      {/* Activity Log Modal */}
       <Modal
         open={openModal === "activity"}
         onClose={() => setOpenModal(null)}
@@ -187,9 +217,9 @@ export default function ActionMenu({ user }) {
                   key={idx}
                   className="grid grid-cols-3 text-sm text-gray-600 py-3 w-full"
                 >
-                  <div className="">{item.time}</div>
-                  <div className="">{item.authority}</div>
-                  <div className="">{item.activity}</div>
+                  <div>{item.time}</div>
+                  <div>{item.authority}</div>
+                  <div>{item.activity}</div>
                 </div>
               ))
             )}
@@ -197,6 +227,7 @@ export default function ActionMenu({ user }) {
         </div>
       </Modal>
 
+      {/* Reset Password Modal */}
       <Modal
         open={openModal === "reset"}
         onClose={() => setOpenModal(null)}
@@ -226,6 +257,8 @@ export default function ActionMenu({ user }) {
           <BsEyeSlash />
         </div>
       </Modal>
+
+      {/* Delete Modal */}
       <Modal
         open={openModal === "delete"}
         onClose={() => setOpenModal(null)}
