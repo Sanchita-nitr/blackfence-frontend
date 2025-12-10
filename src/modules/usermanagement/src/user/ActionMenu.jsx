@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
-import { BsEyeSlash } from "react-icons/bs";
+import { BsEyeSlash, BsEye } from "react-icons/bs";
 import { GoKey, GoPencil } from "react-icons/go";
 import { HiDotsVertical } from "react-icons/hi";
 import { PiClockCountdownLight, PiPencilSimpleLineLight } from "react-icons/pi";
@@ -9,6 +9,7 @@ import Button from "../components/ui/Button";
 import DropdownMenu from "../components/ui/DropdownMenu";
 import Modal from "../components/ui/Modal";
 import { editUserApi } from "../../../../Store/UserManagement/UserManageSlice";
+import { useRef } from "react";
 
 export default function ActionMenu({ user }) {
   const dispatch = useDispatch();
@@ -18,6 +19,10 @@ export default function ActionMenu({ user }) {
 
   // local state for selected role
   const [role, setRole] = useState(user?.role || "");
+
+  const passwordRef = useRef(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const items = [
     {
@@ -148,6 +153,42 @@ export default function ActionMenu({ user }) {
       });
   };
 
+  // handler for reset password
+  const handleResetPassword = () => {
+    const password = passwordRef.current?.value;
+
+    if (!user?.id) {
+      console.error("User id missing");
+      return;
+    }
+
+    if (!password || password === "*************") {
+      alert("Please enter a new password");
+      return;
+    }
+
+    setIsUpdating(true);
+
+    dispatch(
+      editUserApi({
+        user_id: user.id,
+        password,
+      })
+    )
+      .unwrap()
+      .then(() => {
+        alert("Password updated");
+        setOpenModal(null); // ✅ closes only after success
+      })
+      .catch((err) => {
+        console.error("Failed to update password", err);
+        alert("Failed to update password");
+      })
+      .finally(() => {
+        setIsUpdating(false);
+      });
+  };
+
   return (
     <>
       <DropdownMenu
@@ -237,24 +278,30 @@ export default function ActionMenu({ user }) {
             <Button variant="ghost" onClick={() => setOpenModal(null)}>
               Cancel
             </Button>
-            <Button
-              onClick={() => {
-                alert("reset");
-                setOpenModal(null);
-              }}
-            >
-              Update
+
+            <Button onClick={handleResetPassword} disabled={isUpdating}>
+              {isUpdating ? "Updating..." : "Update"}
             </Button>
           </div>
         }
       >
         <div className="flex items-center gap-2 border p-2 rounded-lg">
           <input
+            ref={passwordRef}
             className="w-full border-none outline-none"
-            type="password"
+            type={showPassword ? "text" : "password"}
             defaultValue="*************"
+            onFocus={(e) => {
+              if (e.target.value === "*************") {
+                e.target.value = "";
+              }
+            }}
+            placeholder="Enter new password"
           />
-          <BsEyeSlash />
+
+          <button type="button" onClick={() => setShowPassword((v) => !v)}>
+            {showPassword ? <BsEye /> : <BsEyeSlash />}
+          </button>
         </div>
       </Modal>
 
