@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 import InfoTooltip from "../../../../core/components/InfoTip";
-import PeriodDropdown from "../../../../core/components/PeriodDropdown"; // ← Update this path to your real component
+import PeriodDropdown from "../../../../core/components/PeriodDropdown";
 
 // Mini Line Chart
 const MiniLineChart = ({ path, color = "#3B82F6" }) => (
@@ -233,28 +233,99 @@ const Dashboard = () => {
                 onClose={() => setVulnOpen(false)}
               />
             </div>
-            <div className="flex items-center justify-center gap-8 mt-20">
-              <div className="relative w-44 h-44">
+            <div className="flex flex-col items-center mt-8">
+              <div className="relative w-44 h-44 mb-8">
                 <svg viewBox="0 0 36 36" className="-rotate-90">
                   <circle cx="18" cy="18" r="15.915" stroke="#f3f4f6" strokeWidth="4" fill="none" />
-                  <circle cx="18" cy="18" r="15.915" stroke="#ef4444" strokeWidth="4" strokeDasharray="75 100" fill="none" />
-                  <circle cx="18" cy="18" r="15.915" stroke="#f59e0b" strokeWidth="4" strokeDasharray="10 100" strokeDashoffset="-75" fill="none" />
-                  <circle cx="18" cy="18" r="15.915" stroke="#10b981" strokeWidth="4" strokeDasharray="10 100" strokeDashoffset="-85" fill="none" />
-                  <circle cx="18" cy="18" r="15.915" stroke="#8b5cf6" strokeWidth="4" strokeDasharray="5 100" strokeDashoffset="-95" fill="none" />
+                  
+                  {/* Low - Green (largest segment) */}
+                  <circle 
+                    cx="18" cy="18" r="15.915" 
+                    stroke="#10b981" 
+                    strokeWidth="4" 
+                    strokeDasharray="50 100" 
+                    fill="none"
+                    className="hover:stroke-[5] transition-all cursor-pointer peer/low"
+                  />
+                  
+                  {/* Critical - Pink */}
+                  <circle 
+                    cx="18" cy="18" r="15.915" 
+                    stroke="#ec4899" 
+                    strokeWidth="4" 
+                    strokeDasharray="25 100" 
+                    strokeDashoffset="-50" 
+                    fill="none"
+                    className="hover:stroke-[5] transition-all cursor-pointer peer/critical"
+                  />
+                  
+                  {/* Medium - Yellow */}
+                  <circle 
+                    cx="18" cy="18" r="15.915" 
+                    stroke="#eab308" 
+                    strokeWidth="4" 
+                    strokeDasharray="15 100" 
+                    strokeDashoffset="-75" 
+                    fill="none"
+                    className="hover:stroke-[5] transition-all cursor-pointer peer/medium"
+                  />
+                  
+                  {/* High - Red */}
+                  <circle 
+                    cx="18" cy="18" r="15.915" 
+                    stroke="#ef4444" 
+                    strokeWidth="4" 
+                    strokeDasharray="10 100" 
+                    strokeDashoffset="-90" 
+                    fill="none"
+                    className="hover:stroke-[5] transition-all cursor-pointer peer/high"
+                  />
                 </svg>
+                
+                {/* Low Hover Label */}
+                <div className="absolute top-0 right-0 opacity-0 peer-hover/low:opacity-100 transition-opacity pointer-events-none bg-white px-2 py-1 rounded shadow-md text-xs font-semibold text-gray-700">
+                  Low 200
+                </div>
+                
+                {/* Critical Hover Label */}
+                <div className="absolute bottom-0 right-0 opacity-0 peer-hover/critical:opacity-100 transition-opacity pointer-events-none bg-white px-2 py-1 rounded shadow-md text-xs font-semibold text-gray-700">
+                  Critical 300
+                </div>
+                
+                {/* Medium Hover Label */}
+                <div className="absolute bottom-0 left-0 opacity-0 peer-hover/medium:opacity-100 transition-opacity pointer-events-none bg-white px-2 py-1 rounded shadow-md text-xs font-semibold text-gray-700">
+                  Medium 150
+                </div>
+                
+                {/* High Hover Label */}
+                <div className="absolute top-0 left-0 opacity-0 peer-hover/high:opacity-100 transition-opacity pointer-events-none bg-white px-2 py-1 rounded shadow-md text-xs font-semibold text-gray-700">
+                  High 100
+                </div>
+                
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <div className="text-3xl font-bold text-gray-900">34,856</div>
                   <div className="text-sm text-gray-500">Total</div>
-                  {/* <div className="text-sm text-green-600 font-medium mt-1">Low: 200</div> */}
                 </div>
               </div>
-              <div className="space-y-3 text-sm">
-                {["Critical", "High", "Medium", "Low"].map((label, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <div className={`w-4 h-4 rounded ${i === 0 ? 'bg-red-500' : i === 1 ? 'bg-orange-500' : i === 2 ? 'bg-yellow-500' : 'bg-purple-500'}`}></div>
-                    <span className="text-gray-700 w-16">{label}</span>
-                  </div>
-                ))}
+              
+              {/* Legends at Bottom */}
+              <div className="flex items-center gap-6 text-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded bg-pink-500"></div>
+                  <span className="text-gray-700">Critical</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded bg-red-500"></div>
+                  <span className="text-gray-700">High</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded bg-yellow-500"></div>
+                  <span className="text-gray-700">Medium</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded bg-green-500"></div>
+                  <span className="text-gray-700">Low</span>
+                </div>
               </div>
             </div>
           </div>
@@ -326,11 +397,8 @@ const Dashboard = () => {
         {/* Data Points (White Circles with Pink Border) */}
         {[
           { x: 40, y: 280 },
-        //   { x: 140, y: 60 },
           { x: 260, y: 90 },
-        //   { x: 380, y: 160 },
           { x: 500, y: 130 },
-        //   { x: 620, y: 70 },
           { x: 740, y: 200 },
         ].map((point, i) => (
           <circle
@@ -378,16 +446,6 @@ const Dashboard = () => {
               <h2 className="text-xl font-bold text-gray-900">Exposure Analytics</h2>
               <InfoTooltip content="Detailed exposure insights" />
             </div>
-            {/* <PeriodDropdown
-              isOpen={chartOpen}
-              selectedPeriod={chartPeriod}
-              onToggle={() => setChartOpen((o) => !o)}
-              onSelect={(label) => {
-                setChartPeriod(label);
-                setChartOpen(false);
-              }}
-              onClose={() => setChartOpen(false)}
-            /> */}
           </div>
 
           {/* Security Configuration */}
@@ -470,8 +528,6 @@ const Dashboard = () => {
             </div>
 
             {/* Bar Chart */}
-          {/* Bar Chart */}
-            {/* Container */}
 <div className="relative h-96 pt-4">
 
   {/* Y-axis labels with exact spacing */}
@@ -495,7 +551,7 @@ const Dashboard = () => {
         <div
           key={index}
           className="border-t border-gray-200 absolute w-full"
-          style={{ top: `${(index * 100) / 5}%` }} // FIXED: exact match
+          style={{ top: `${(index * 100) / 5}%` }}
         />
       ))}
     </div>
@@ -506,7 +562,7 @@ const Dashboard = () => {
       style={{ height: "320px" }}
     >
       {chartData.map((item, i) => {
-        const height = (item.value / 5000000) * 100; // FIXED scaling to 5M
+        const height = (item.value / 5000000) * 100;
 
         return (
           <div key={i} className="flex flex-col items-center group">
