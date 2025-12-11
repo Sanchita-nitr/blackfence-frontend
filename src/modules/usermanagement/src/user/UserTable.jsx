@@ -2,30 +2,25 @@ import {
   createColumnHelper,
   flexRender,
   getCoreRowModel,
-  getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { useState } from "react";
+import { useMemo } from "react";
 import Badge from "../components/ui/Badge";
 import ActionMenu from "./ActionMenu";
 
 const columnHelper = createColumnHelper();
 
-export default function UserTable({ data = [] }) {
-  const [sorting, setSorting] = useState([{ id: "created_on", desc: true }]);
+export default function UserTable({
+  data = [],
+  serverSorting = { sortBy: "", sortOrder: null },
+  onRequestSort = () => {},
+}) {
+  // serverSorting: { sortBy: "created_on", sortOrder: -1 | 1 | null }
 
   const safeText = (value) => {
     if (value === null || value === undefined) return "N/A";
     if (typeof value === "string" && value.trim() === "") return "N/A";
     return value;
-  };
-
-  const handleSortingChange = (updater) => {
-    setSorting((prev) => {
-      const next = typeof updater === "function" ? updater(prev) : updater;
-      console.log("Table sorting changed ->", next);
-      return next;
-    });
   };
 
   const handleToggleStatus = (user) => {
@@ -36,22 +31,19 @@ export default function UserTable({ data = [] }) {
     alert(`Delete user ${user.name} (implement real handler)`);
   };
 
+  // build columns
   const buildColumns = () => [
     columnHelper.accessor("name", {
       id: "name",
       header: "Name",
-      cell: (info) => (
-        <div className="font-medium">{safeText(info.getValue())}</div>
-      ),
+      cell: (info) => <div className="font-medium">{safeText(info.getValue())}</div>,
       enableSorting: true,
     }),
 
     columnHelper.accessor("user_name", {
       id: "user_name",
       header: "User Name",
-      cell: (info) => (
-        <div className="text-sm">{safeText(info.getValue())}</div>
-      ),
+      cell: (info) => <div className="text-sm">{safeText(info.getValue())}</div>,
       enableSorting: true,
     }),
 
@@ -82,9 +74,7 @@ export default function UserTable({ data = [] }) {
     columnHelper.accessor("created_on", {
       id: "created_on",
       header: "Created Date",
-      cell: (info) => (
-        <span className="text-sm">{safeText(info.getValue())}</span>
-      ),
+      cell: (info) => <span className="text-sm">{safeText(info.getValue())}</span>,
       enableSorting: true,
     }),
 
@@ -102,25 +92,31 @@ export default function UserTable({ data = [] }) {
     }),
   ];
 
-  const columns = buildColumns();
+  const columns = useMemo(buildColumns, []);
 
   const table = useReactTable({
     data,
     columns,
-    state: { sorting },
-    onSortingChange: handleSortingChange,
+    state: {}, // no local sorting
+    onSortingChange: undefined,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   });
 
+  // which columns should show arrows (and be clickable)
   const arrowCols = new Set([
-    "name",
+    "created_on",
     "user_name",
     "role",
     "last_login",
     "active_status",
-    "created_on",
+    "name",
   ]);
+
+  // helper to determine arrow UI state for a column based on serverSorting
+  const isSortedAsc = (colId) =>
+    serverSorting.sortBy === colId && serverSorting.sortOrder === 1;
+  const isSortedDesc = (colId) =>
+    serverSorting.sortBy === colId && serverSorting.sortOrder === -1;
 
   return (
     <div className="w-full overflow-x-auto rounded-lg">
@@ -130,22 +126,21 @@ export default function UserTable({ data = [] }) {
             <tr key={hg.id} className="border-b border-gray-100">
               {hg.headers.map((header) => {
                 const col = header.column;
-                const canSort = col.getCanSort();
                 const colId = col.id;
-                const isSorted = col.getIsSorted();
+                const canSort = arrowCols.has(colId);
 
-                const arrowUI = arrowCols.has(colId) ? (
+                const arrowUI = canSort ? (
                   <span className="flex flex-col items-center ml-2 select-none">
                     <span
                       className={`text-[10px] leading-none transition-opacity ${
-                        isSorted === "asc" ? "opacity-100" : "opacity-30"
+                        isSortedAsc(colId) ? "opacity-100" : "opacity-30"
                       }`}
                     >
                       ▲
                     </span>
                     <span
                       className={`text-[10px] leading-none transition-opacity ${
-                        isSorted === "desc" ? "opacity-100" : "opacity-30"
+                        isSortedDesc(colId) ? "opacity-100" : "opacity-30"
                       }`}
                     >
                       ▼
@@ -162,9 +157,9 @@ export default function UserTable({ data = [] }) {
                     {header.isPlaceholder ? null : (
                       <button
                         type="button"
-                        onClick={
-                          canSort ? col.getToggleSortingHandler() : undefined
-                        }
+                        onClick={() => {
+                          if (canSort) onRequestSort(colId);
+                        }}
                         className={`w-full text-left flex items-center justify-between gap-3 focus:outline-none ${
                           canSort ? "cursor-pointer" : "cursor-default"
                         }`}

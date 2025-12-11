@@ -132,7 +132,7 @@ export default function ActivityLogModal({ open, onClose, userId }) {
               aria-label={`Sort by ${col.label}`}
             >
               <span>{col.label}</span>
-              <span className="flex flex-col items-center ml-1 select-none leading-none">
+              {/* <span className="flex flex-col items-center ml-1 select-none leading-none">
                 <span
                   className={`text-[10px] ${
                     sort.id === col.id && sort.dir === "asc"
@@ -151,7 +151,7 @@ export default function ActivityLogModal({ open, onClose, userId }) {
                 >
                   ▼
                 </span>
-              </span>
+              </span> */}
             </button>
           ))}
         </div>

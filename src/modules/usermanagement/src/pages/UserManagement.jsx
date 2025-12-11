@@ -33,10 +33,16 @@ export default function UserManagement() {
     created_to: "", // ISO or ""
   });
 
-  // reset to page 1 when search or filters change
+  // SORT: server-side sort fields
+  // sortBy: one of "created_on","user_name","role","active_status","last_login" or ""
+  // sortOrder: -1 (desc), 1 (asc) or null
+  const [sortBy, setSortBy] = useState("created_on");
+  const [sortOrder, setSortOrder] = useState(-1);
+
+  // reset to page 1 when search or filters or sorting change
   useEffect(() => {
     setPage(1);
-  }, [search, apiFilters]);
+  }, [search, apiFilters, sortBy, sortOrder]);
 
   // Fetch users
   useEffect(() => {
@@ -49,8 +55,8 @@ export default function UserManagement() {
           : apiFilters.active_status,
       onboarding: undefined, // not used yet, can add later
 
-      sort_by: "created_on",
-      sort_order: -1,
+      sort_by: sortBy || "created_on",
+      sort_order: typeof sortOrder === "number" ? sortOrder : -1,
 
       skip: (page - 1) * limit,
       limit,
@@ -81,7 +87,7 @@ export default function UserManagement() {
       .finally(() => {
         setLoading(false);
       });
-  }, [dispatch, search, page, limit, apiFilters, reloadKey]);
+  }, [dispatch, search, page, limit, apiFilters, reloadKey, sortBy, sortOrder]);
 
   // local extra search filter (optional)
   const filteredData = useMemo(() => {
@@ -104,7 +110,7 @@ export default function UserManagement() {
     setPage(newPage);
   };
 
-  // build filters object for the modal (UI shape)
+  // modalFilters for UI
   const modalFilters = {
     detectionDate: apiFilters.created_from
       ? apiFilters.created_from.slice(0, 10)
@@ -119,6 +125,36 @@ export default function UserManagement() {
         : apiFilters.active_status === false
         ? ["INACTIVE"]
         : [],
+  };
+
+  // Called by UserTable when header clicked. Cycles: desc -> asc -> none
+  const handleSortChangeFromTable = (colId) => {
+    // allowed columns mapping — ensure only valid fields are used
+    const allowed = new Set([
+      "created_on",
+      "user_name",
+      "role",
+      "active_status",
+      "last_login",
+    ]);
+    if (!allowed.has(colId)) return;
+
+    if (sortBy !== colId) {
+      // new column selected -> default to desc
+      setSortBy(colId);
+      setSortOrder(-1);
+    } else {
+      // same column -> toggle
+      if (sortOrder === -1) setSortOrder(1);
+      else if (sortOrder === 1) {
+        // clear sorting -> revert to default sorting (created_on desc)
+        setSortBy("");
+        setSortOrder(null);
+      } else {
+        // any other -> set to desc
+        setSortOrder(-1);
+      }
+    }
   };
 
   return (
@@ -175,7 +211,12 @@ export default function UserManagement() {
           {loading ? (
             <div className="py-10 text-center">Loading users...</div>
           ) : (
-            <UserTable data={filteredData} />
+            <UserTable
+              data={filteredData}
+              // pass current sorting to table so it can render arrows correctly
+              serverSorting={{ sortBy, sortOrder }}
+              onRequestSort={handleSortChangeFromTable}
+            />
           )}
         </TableWrapper>
       </div>
