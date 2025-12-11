@@ -5,6 +5,7 @@ import ThreatsReducer from "./Brandfence/API/ThreatsSlice";
 import LoginReducer from "./Login/LoginSlice";
 import BreachOverviewDashboardReducer from "./Breachfence/BreachDashboardSlice";
 import BreachThreatsReducer from "./Breachfence/BreachThreatsSlice";
+import UserManageReducer from "./UserManagement/UserManageSlice";
 
 const store = configureStore({
   reducer: {
@@ -13,6 +14,7 @@ const store = configureStore({
     auth: LoginReducer,                                          // ← MUST BE "auth"
     BreachOverviewDashboard: BreachOverviewDashboardReducer,
     BreachThreatsIntelligence: BreachThreatsReducer,
+    UserManagement: UserManageReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

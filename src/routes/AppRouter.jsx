@@ -15,6 +15,8 @@ const Botfence = lazy(() => import('../modules/botfence'));
 const Perimeterfence = lazy(() => import('../modules/perimeterfence'));
 const Breachfence = lazy(() => import('../modules/breachfence'));
 const Brandfence = lazy(() => import('../modules/brandfence'));
+const Usermanagement = lazy(() => import('../modules/usermanagement'));
+
 
 export default function AppRouter() {
 	const { isAuthenticated, isLoading, user } = useSelector(
@@ -63,6 +65,7 @@ export default function AppRouter() {
 						<Route path='perimeterfence/*' element={<Perimeterfence />} />
 						<Route path='breachfence/*' element={<Breachfence />} />
 						<Route path='brandfence/*' element={<Brandfence />} />
+						<Route path='/usermanagement' element={<Usermanagement />} />
 					</Route>
 
 					<Route path='*' element={<Navigate to='/' replace />} />

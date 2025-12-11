@@ -6,6 +6,7 @@ import { Bell, ChevronDown, Check, LogOut } from 'lucide-react';
 import logo from '../../assets/Logo.svg';
 import { logoutUser } from '../../Store/Login/LoginSlice';
 import { clearAuth } from '../../Store/Login/LoginSlice';
+import UserListLogo from '../../assets/UserListLogo.svg';
 
 const Navbar = () => {
 	const navigate = useNavigate();
@@ -218,7 +219,7 @@ const Navbar = () => {
 		navigate(route);
 	};
 
-	const handleLogout = async () => {
+	const handleLogout = async () => { 
 		try {
 			setIsLoggingOut(true);
 			setIsUserMenuOpen(false);
@@ -236,6 +237,11 @@ const Navbar = () => {
 		} finally {
 			setIsLoggingOut(false);
 		}
+	};
+
+	const handleUserManage = () => {
+	setIsUserMenuOpen(false);
+	navigate("/usermanagement", { replace: true });
 	};
 
 	const rightNavItems = getRightNavItems();
@@ -414,6 +420,17 @@ const Navbar = () => {
 
 							{isUserMenuOpen && (
 								<div className='absolute right-0 z-50 w-48 py-1 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg'>
+									<button
+										onClick={handleUserManage}
+										className='flex items-center w-full px-4 py-2 text-left text-gray-700 transition-colors hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed'
+									>
+										<img
+											src={UserListLogo}
+											alt="UserListLogo"
+											className="w-4 h-4 mr-2"
+										/>
+										{"User Management"}
+									</button>
 									<button
 										onClick={handleLogout}
 										disabled={isLoggingOut}
