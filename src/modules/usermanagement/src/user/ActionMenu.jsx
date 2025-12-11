@@ -1,18 +1,18 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { BsEyeSlash, BsEye } from "react-icons/bs";
 import { GoKey, GoPencil } from "react-icons/go";
 import { HiDotsVertical } from "react-icons/hi";
-import { PiClockCountdownLight, PiPencilSimpleLineLight } from "react-icons/pi";
+import { PiPencilSimpleLineLight } from "react-icons/pi";
 import { RiDeleteBin5Line } from "react-icons/ri";
 import Button from "../components/ui/Button";
 import DropdownMenu from "../components/ui/DropdownMenu";
 import Modal from "../components/ui/Modal";
+import ActivityLogModal from "../components/ui/ActivityLogModal";
 import {
   deleteUserApi,
   editUserApi,
 } from "../../../../Store/UserManagement/UserManageSlice";
-import { useRef } from "react";
 
 export default function ActionMenu({ user }) {
   const dispatch = useDispatch();
@@ -39,7 +39,7 @@ export default function ActionMenu({ user }) {
     },
     {
       label: "Activity Log",
-      icon: <PiClockCountdownLight />,
+      icon: <PiPencilSimpleLineLight />,
       onClick: () => setOpenModal("activity"),
     },
     {
@@ -58,83 +58,6 @@ export default function ActionMenu({ user }) {
       onClick: () => setOpenModal("delete"),
     },
   ];
-
-  const columns = useMemo(
-    () => [
-      { id: "time", label: "Date and Time" },
-      { id: "authority", label: "Authority" },
-      { id: "activity", label: "Activity" },
-    ],
-    []
-  );
-
-  const handleSort = (colId) => {
-    setLogSorting((prev) => {
-      if (prev.id !== colId) return { id: colId, dir: "asc" };
-      if (prev.dir === "asc") return { id: colId, dir: "desc" };
-      return { id: "", dir: null };
-    });
-  };
-
-  const arrowUI = (colId) => (
-    <span className="flex flex-col items-center ml-1 select-none leading-none">
-      <span
-        className={`text-[10px] ${
-          logSorting.id === colId && logSorting.dir === "asc"
-            ? "opacity-100"
-            : "opacity-30"
-        }`}
-      >
-        ▲
-      </span>
-      <span
-        className={`text-[10px] ${
-          logSorting.id === colId && logSorting.dir === "desc"
-            ? "opacity-100"
-            : "opacity-30"
-        }`}
-      >
-        ▼
-      </span>
-    </span>
-  );
-
-  const logData = user?.activityLog ?? [
-    {
-      time: "2025/09, 09 Am",
-      authority: "Admin Name",
-      activity: "Password changed by user",
-    },
-    {
-      time: "2025/09, 09 Am",
-      authority: "Admin Name",
-      activity: "Reset Password notification sent",
-    },
-    {
-      time: "2025/09, 09 Am",
-      authority: "Admin Name",
-      activity: "User status changed to Active",
-    },
-  ];
-
-  const sortedData = useMemo(() => {
-    if (!logSorting.dir) return logData;
-    const col = logSorting.id;
-    return [...logData].sort((a, b) => {
-      const va = (a[col] ?? "").toString();
-      const vb = (b[col] ?? "").toString();
-
-      const aNum = Date.parse(va);
-      const bNum = Date.parse(vb);
-      if (!isNaN(aNum) && !isNaN(bNum)) {
-        return logSorting.dir === "asc" ? aNum - bNum : bNum - aNum;
-      }
-
-      return logSorting.dir === "asc"
-        ? va.localeCompare(vb)
-        : vb.localeCompare(va);
-    });
-  }, [logData, logSorting]);
 
   // handler for updating role
   const handleUpdateRole = () => {
@@ -260,48 +183,12 @@ export default function ActionMenu({ user }) {
         </select>
       </Modal>
 
-      {/* Activity Log Modal */}
-      <Modal
+      {/* Activity Log Modal (new component) */}
+      <ActivityLogModal
         open={openModal === "activity"}
         onClose={() => setOpenModal(null)}
-        title="Activity Log"
-      >
-        <div className="w-full overflow-x-auto ">
-          <div className="grid grid-cols-3 text-sm font-medium text-gray-700 border-b pb-2">
-            {columns.map((col) => (
-              <button
-                key={col.id}
-                type="button"
-                onClick={() => handleSort(col.id)}
-                className="flex items-center gap-2 px-1 text-left cursor-pointer focus:outline-none"
-                aria-label={`Sort by ${col.label}`}
-              >
-                <span>{col.label}</span>
-                {arrowUI(col.id)}
-              </button>
-            ))}
-          </div>
-
-          <div className="divide-y mt-2 ">
-            {sortedData.length === 0 ? (
-              <div className="py-6 text-center text-sm text-gray-500">
-                No activity yet.
-              </div>
-            ) : (
-              sortedData.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="grid grid-cols-3 text-sm text-gray-600 py-3 w-full"
-                >
-                  <div>{item.time}</div>
-                  <div>{item.authority}</div>
-                  <div>{item.activity}</div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </Modal>
+        userId={user?.id}
+      />
 
       {/* Reset Password Modal */}
       <Modal
