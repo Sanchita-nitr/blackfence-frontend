@@ -9,18 +9,23 @@ import FilterIcon from "../../../../assets/Filter.svg";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import UserFilterModal from "../components/ui/UserFilterModal";
 import AddUserModal from "../components/ui/AddNewUser";
+import EmptyUsers from "../components/ui/EmptyUsers";
 
 export default function UserManagement() {
   const dispatch = useDispatch();
 
+  // UI / data state
   const [search, setSearch] = useState("");
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [apiSuccess, setApiSuccess] = useState(true);
 
+  // pagination
   const [page, setPage] = useState(1);
   const [limit] = useState(20);
   const [total, setTotal] = useState(0);
 
+  // modals & reload
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -33,18 +38,16 @@ export default function UserManagement() {
     created_to: "", // ISO or ""
   });
 
-  // SORT: server-side sort fields
-  // sortBy: one of "created_on","user_name","role","active_status","last_login" or ""
-  // sortOrder: -1 (desc), 1 (asc) or null
+  // SERVER sorting state
   const [sortBy, setSortBy] = useState("created_on");
   const [sortOrder, setSortOrder] = useState(-1);
 
-  // reset to page 1 when search or filters or sorting change
+  // reset to page 1 when search/filters/sorting change
   useEffect(() => {
     setPage(1);
   }, [search, apiFilters, sortBy, sortOrder]);
 
-  // Fetch users
+  // Fetch users from API
   useEffect(() => {
     const payload = {
       search: search || "",
@@ -53,7 +56,7 @@ export default function UserManagement() {
         apiFilters.active_status === null
           ? undefined
           : apiFilters.active_status,
-      onboarding: undefined, // not used yet, can add later
+      onboarding: undefined,
 
       sort_by: sortBy || "created_on",
       sort_order: typeof sortOrder === "number" ? sortOrder : -1,
@@ -66,10 +69,11 @@ export default function UserManagement() {
     };
 
     setLoading(true);
-
     dispatch(userDetailsApi(payload))
       .unwrap()
       .then((res) => {
+        setApiSuccess(true); // API call succeeded
+
         const result = res?.data?.result || {};
         const items = result.items || [];
         const pagination = result.pagination || {};
@@ -83,20 +87,24 @@ export default function UserManagement() {
       })
       .catch((err) => {
         console.error("User fetch failed:", err);
+        setApiSuccess(false); // API call failed
+        setUsers([]); // keep users empty to avoid crashes
+        setTotal(0);
       })
       .finally(() => {
         setLoading(false);
       });
   }, [dispatch, search, page, limit, apiFilters, reloadKey, sortBy, sortOrder]);
 
-  // local extra search filter (optional)
+  // Optional frontend search filtering to keep UI snappy
   const filteredData = useMemo(() => {
     if (!search.trim()) return users;
     const q = search.toLowerCase();
     return users.filter(
       (r) =>
         r.user_name?.toLowerCase().includes(q) ||
-        r.role?.toLowerCase().includes(q)
+        r.role?.toLowerCase().includes(q) ||
+        r.name?.toLowerCase().includes(q)
     );
   }, [search, users]);
 
@@ -110,7 +118,7 @@ export default function UserManagement() {
     setPage(newPage);
   };
 
-  // modalFilters for UI
+  // Build modal initial filters (UI shape)
   const modalFilters = {
     detectionDate: apiFilters.created_from
       ? apiFilters.created_from.slice(0, 10)
@@ -127,31 +135,42 @@ export default function UserManagement() {
         : [],
   };
 
-  // Called by UserTable when header clicked. Cycles: desc -> asc -> none
+  // Helper: check if any filters/search applied (used to decide empty state)
+  const noFiltersApplied =
+    !search &&
+    !apiFilters.role &&
+    apiFilters.active_status === null &&
+    !apiFilters.created_from &&
+    !apiFilters.created_to;
+
+  // Show EmptyUsers ONLY when:
+  // - API succeeded
+  // - No filters/search applied
+  // - API returned 0 users (use users.length, not filteredData)
+  const showEmptyUsers =
+    !loading && apiSuccess && users.length === 0 && noFiltersApplied;
+
+  // Table -> parent sort request handler (cycles: desc -> asc -> none)
   const handleSortChangeFromTable = (colId) => {
-    // allowed columns mapping — ensure only valid fields are used
     const allowed = new Set([
       "created_on",
       "user_name",
       "role",
       "active_status",
       "last_login",
+      "name",
     ]);
     if (!allowed.has(colId)) return;
 
     if (sortBy !== colId) {
-      // new column selected -> default to desc
       setSortBy(colId);
       setSortOrder(-1);
     } else {
-      // same column -> toggle
       if (sortOrder === -1) setSortOrder(1);
       else if (sortOrder === 1) {
-        // clear sorting -> revert to default sorting (created_on desc)
         setSortBy("");
         setSortOrder(null);
       } else {
-        // any other -> set to desc
         setSortOrder(-1);
       }
     }
@@ -162,58 +181,71 @@ export default function UserManagement() {
       <div className="max-w-[1500px] mx-auto">
         <TableWrapper
           title="User Management"
+          // hide action bar when showing EmptyUsers
           actions={
-            <div className="flex items-center gap-3">
-              <SearchInput
-                value={search}
-                onChange={setSearch}
-                placeholder="Search by Keywords"
-              />
+            showEmptyUsers ? null : (
+              <div className="flex items-center gap-3">
+                <SearchInput
+                  value={search}
+                  onChange={setSearch}
+                  placeholder="Search by Keywords"
+                />
 
-              {/* Filter button */}
-              <button type="button" onClick={() => setIsFilterOpen(true)}>
-                <img src={FilterIcon} alt="Filter" />
-              </button>
+                {/* Filter button */}
+                <button type="button" onClick={() => setIsFilterOpen(true)}>
+                  <img src={FilterIcon} alt="Filter" />
+                </button>
 
-              <Button
-                onClick={() => setIsAddOpen(true)}
-                className="whitespace-nowrap"
-              >
-                + Add New User
-              </Button>
+                <Button
+                  onClick={() => setIsAddOpen(true)}
+                  className="whitespace-nowrap"
+                >
+                  + Add New User
+                </Button>
 
-              {/* Pagination */}
-              <div className="ml-4 flex items-center gap-3">
-                <span className="text-sm text-[#515151]">
-                  {total > 0 ? `${start}–${end} of ${total}` : "0 results"}
-                </span>
+                {/* Pagination */}
+                <div className="ml-4 flex items-center gap-3">
+                  <span className="text-sm text-[#515151]">
+                    {total > 0 ? `${start}–${end} of ${total}` : "0 results"}
+                  </span>
 
-                <div className="flex items-center">
-                  <button
-                    onClick={() => handlePageChange(page - 1)}
-                    disabled={page === 1}
-                    className="p-1.5 rounded-md hover:bg-gray-50 text-gray-600 disabled:opacity-50"
-                  >
-                    <ChevronLeft className="w-6 h-6" />
-                  </button>
-                  <button
-                    onClick={() => handlePageChange(page + 1)}
-                    disabled={end >= total}
-                    className="p-1.5 rounded-md hover:bg-gray-50 text-gray-600 ml-1 disabled:opacity-50"
-                  >
-                    <ChevronRight className="w-6 h-6" />
-                  </button>
+                  <div className="flex items-center">
+                    <button
+                      onClick={() => handlePageChange(page - 1)}
+                      disabled={page === 1}
+                      className="p-1.5 rounded-md hover:bg-gray-50 text-gray-600 disabled:opacity-50"
+                    >
+                      <ChevronLeft className="w-6 h-6" />
+                    </button>
+                    <button
+                      onClick={() => handlePageChange(page + 1)}
+                      disabled={end >= total}
+                      className="p-1.5 rounded-md hover:bg-gray-50 text-gray-600 ml-1 disabled:opacity-50"
+                    >
+                      <ChevronRight className="w-6 h-6" />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            )
           }
         >
           {loading ? (
             <div className="py-10 text-center">Loading users...</div>
+          ) : showEmptyUsers ? (
+            <EmptyUsers onAdd={() => setIsAddOpen(true)} />
+          ) : !apiSuccess ? (
+            // API failed: show an error message (don't show EmptyUsers)
+            <div className="py-10 text-center text-red-500 text-sm">
+              Failed to load users. Please try again.
+            </div>
+          ) : filteredData.length === 0 ? (
+            <div className="py-10 text-center text-gray-500 text-sm">
+              No data found
+            </div>
           ) : (
             <UserTable
               data={filteredData}
-              // pass current sorting to table so it can render arrows correctly
               serverSorting={{ sortBy, sortOrder }}
               onRequestSort={handleSortChangeFromTable}
             />
@@ -260,7 +292,7 @@ export default function UserManagement() {
         open={isAddOpen}
         onClose={() => setIsAddOpen(false)}
         onSuccess={() => {
-          // trigger refetch
+          // trigger refetch and reset to first page
           setReloadKey((k) => k + 1);
           setPage(1);
         }}
