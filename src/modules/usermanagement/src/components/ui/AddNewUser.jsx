@@ -4,6 +4,7 @@ import { BsEye, BsEyeSlash } from "react-icons/bs";
 import Modal from "../ui/Modal";
 import Button from "../ui/Button";
 import { registerNewUserApi } from "../../../../../Store/UserManagement/UserManageSlice";
+import { toast } from "react-toastify";
 
 export default function AddUserModal({ open, onClose, onSuccess }) {
   const dispatch = useDispatch();
@@ -36,23 +37,23 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
 
   const handleSubmit = async () => {
     if (!firstName.trim()) {
-      alert("Please enter first name");
+      toast.error("Please enter first name");
       return;
     }
     if (!lastName.trim()) {
-      alert("Please enter last name");
+      toast.error("Please enter last name");
       return;
     }
     if (!userName.trim()) {
-      alert("Please enter user name / email");
+      toast.error("Please enter email");
       return;
     }
     if (!password) {
-      alert("Please enter password");
+      toast.error("Please enter password");
       return;
     }
     if (password !== confirmPassword) {
-      alert("Passwords do not match");
+      toast.error("Passwords do not match");
       return;
     }
 
@@ -66,12 +67,12 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
     try {
       setIsSubmitting(true);
       await dispatch(registerNewUserApi(payload)).unwrap();
-      alert("User created successfully");
+      toast.success("User created successfully");
       onClose();
       onSuccess?.();
     } catch (err) {
       console.error("Create user failed:", err);
-      alert("Failed to create user");
+      toast.error("Failed to create user");
     } finally {
       setIsSubmitting(false);
     }
@@ -126,9 +127,7 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
 
         {/* User name (email) */}
         <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium text-[#000000]">
-            Create User Name
-          </label>
+          <label className="text-sm font-medium text-[#000000]">Email</label>
           <input
             type="text"
             className="w-full rounded-lg border px-3 py-2 text-sm outline-none text-[#A1A1A1] bg-[#F5F5F5] border-[#BDBDBD]"

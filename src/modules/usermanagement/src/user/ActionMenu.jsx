@@ -13,6 +13,7 @@ import {
   deleteUserApi,
   editUserApi,
 } from "../../../../Store/UserManagement/UserManageSlice";
+import { toast } from "react-toastify";
 
 export default function ActionMenu({ user, onUpdated }) {
   const dispatch = useDispatch();
@@ -83,13 +84,13 @@ export default function ActionMenu({ user, onUpdated }) {
     )
       .unwrap()
       .then(() => {
-        alert("Role updated");
+        toast.success("Role updated");
         setOpenModal(null);
         onUpdated?.();
       })
       .catch((err) => {
         console.error("Failed to update role", err);
-        alert("Failed to update role");
+        toast.error("Failed to update role");
       });
   };
 
@@ -103,7 +104,7 @@ export default function ActionMenu({ user, onUpdated }) {
     }
 
     if (!password || password === "*************") {
-      alert("Please enter a new password");
+      toast.error("Please enter a new password");
       return;
     }
 
@@ -117,13 +118,13 @@ export default function ActionMenu({ user, onUpdated }) {
     )
       .unwrap()
       .then(() => {
-        alert("Password updated");
+        toast.success("Password updated");
         setOpenModal(null);
         onUpdated?.();
       })
       .catch((err) => {
         console.error("Failed to update password", err);
-        alert("Failed to update password");
+        toast.error("Failed to update password");
       })
       .finally(() => {
         setIsUpdating(false);
@@ -152,13 +153,12 @@ export default function ActionMenu({ user, onUpdated }) {
           active_status: newActiveState,
         })
       ).unwrap();
-
-      alert(`User marked as ${newActiveState ? "Active" : "Inactive"}`);
+      toast.success(`User marked as ${newActiveState ? "Active" : "Inactive"}`);
       setOpenModal(null);
       onUpdated?.();
     } catch (err) {
       console.error("Failed to toggle active status", err);
-      alert("Failed to update status");
+      toast.error("Failed to update status");
     } finally {
       setIsToggling(false);
     }
@@ -180,13 +180,13 @@ export default function ActionMenu({ user, onUpdated }) {
     )
       .unwrap()
       .then(() => {
-        alert("User deleted");
+        toast.success("User deleted");
         setOpenModal(null);
         onUpdated?.();
       })
       .catch((err) => {
         console.error("Failed to delete user", err);
-        alert("Failed to delete user");
+        toast.error("Failed to delete user");
       })
       .finally(() => {
         setIsDeleting(false);
