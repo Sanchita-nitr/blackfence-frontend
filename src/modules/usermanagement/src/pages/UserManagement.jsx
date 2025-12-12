@@ -158,7 +158,7 @@ export default function UserManagement() {
       "role",
       "active_status",
       "last_login",
-      "name",
+      "email",
     ]);
     if (!allowed.has(colId)) return;
 

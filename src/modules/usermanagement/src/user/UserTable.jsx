@@ -33,9 +33,9 @@ export default function UserTable({
 
   // build columns
   const buildColumns = () => [
-    columnHelper.accessor("name", {
-      id: "name",
-      header: "Name",
+    columnHelper.accessor("email", {
+      id: "email",
+      header: "Email",
       cell: (info) => (
         <div className="font-medium">{safeText(info.getValue())}</div>
       ),
@@ -115,7 +115,7 @@ export default function UserTable({
     "role",
     "last_login",
     "active_status",
-    "name",
+    "email",
   ]);
 
   // helper to determine arrow UI state for a column based on serverSorting
