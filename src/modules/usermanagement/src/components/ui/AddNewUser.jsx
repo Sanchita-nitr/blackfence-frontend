@@ -4,6 +4,7 @@ import { BsEye, BsEyeSlash } from "react-icons/bs";
 import Modal from "../ui/Modal";
 import Button from "../ui/Button";
 import { registerNewUserApi } from "../../../../../Store/UserManagement/UserManageSlice";
+import { toast } from "react-toastify";
 
 export default function AddUserModal({ open, onClose, onSuccess }) {
   const dispatch = useDispatch();
@@ -36,23 +37,23 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
 
   const handleSubmit = async () => {
     if (!firstName.trim()) {
-      alert("Please enter first name");
+      toast.error("Please enter first name");
       return;
     }
     if (!lastName.trim()) {
-      alert("Please enter last name");
+      toast.error("Please enter last name");
       return;
     }
     if (!userName.trim()) {
-      alert("Please enter user name / email");
+      toast.error("Please enter email");
       return;
     }
     if (!password) {
-      alert("Please enter password");
+      toast.error("Please enter password");
       return;
     }
     if (password !== confirmPassword) {
-      alert("Passwords do not match");
+      toast.error("Passwords do not match");
       return;
     }
 
@@ -66,12 +67,12 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
     try {
       setIsSubmitting(true);
       await dispatch(registerNewUserApi(payload)).unwrap();
-      alert("User created successfully");
+      toast.success("User created successfully");
       onClose();
       onSuccess?.();
     } catch (err) {
       console.error("Create user failed:", err);
-      alert("Failed to create user");
+      toast.error("Failed to create user");
     } finally {
       setIsSubmitting(false);
     }
@@ -85,7 +86,7 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
       footer={
         <div className="w-full flex justify-center">
           <Button
-            className="w-1/2 max-w-xs"
+            className="w-1/3 max-w-xs"
             onClick={handleSubmit}
             disabled={isSubmitting}
           >
@@ -98,12 +99,12 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
         {/* First / Last name */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-700">
+            <label className="text-sm font-medium text-[#000000]">
               First Name
             </label>
             <input
               type="text"
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+              className="w-full rounded-lg border px-3 py-2 text-sm outline-none text-[#A1A1A1] bg-[#F5F5F5] border-[#BDBDBD]"
               placeholder="Enter the first name"
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
@@ -111,12 +112,12 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-700">
+            <label className="text-sm font-medium text-[#000000]">
               Last Name
             </label>
             <input
               type="text"
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+              className="w-full rounded-lg border px-3 py-2 text-sm outline-none text-[#A1A1A1] bg-[#F5F5F5] border-[#BDBDBD]"
               placeholder="Enter the last name"
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
@@ -126,12 +127,10 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
 
         {/* User name (email) */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-gray-700">
-            Create User Name
-          </label>
+          <label className="text-sm font-medium text-[#000000]">Email</label>
           <input
             type="text"
-            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+            className="w-full rounded-lg border px-3 py-2 text-sm outline-none text-[#A1A1A1] bg-[#F5F5F5] border-[#BDBDBD]"
             placeholder="Enter the user name"
             value={userName}
             onChange={(e) => setUserName(e.target.value)}
@@ -140,13 +139,13 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
 
         {/* Password */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-gray-700">
+          <label className="text-sm font-medium text-[#000000]">
             Create Password
           </label>
-          <div className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2">
+          <div className="flex items-center gap-2 rounded-lg border px-3 py-2 bg-[#F5F5F5] border-[#BDBDBD]">
             <input
               type={showPassword ? "text" : "password"}
-              className="w-full text-sm outline-none border-none bg-transparent"
+              className="w-full text-sm outline-none border-none bg-transparent text-[#A1A1A1]"
               placeholder="Enter the password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -163,13 +162,13 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
 
         {/* Confirm Password */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-gray-700">
+          <label className="text-sm font-medium text-[#000000]">
             Confirm Password
           </label>
-          <div className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2">
+          <div className="flex items-center gap-2 rounded-lg border bg-[#F5F5F5] border-[#BDBDBD] px-3 py-2">
             <input
               type={showConfirmPassword ? "text" : "password"}
-              className="w-full text-sm outline-none border-none bg-transparent"
+              className="w-full text-sm outline-none border-none bg-transparent text-[#A1A1A1]"
               placeholder="Enter the password again"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -186,9 +185,9 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
 
         {/* Role */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-gray-700">Role</label>
+          <label className="text-sm font-medium text-[#000000]">Role</label>
           <select
-            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-blue-500 text-[#A1A1A1]"
             value={role}
             onChange={(e) => setRole(e.target.value)}
           >

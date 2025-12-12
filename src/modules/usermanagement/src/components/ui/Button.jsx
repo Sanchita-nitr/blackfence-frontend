@@ -13,9 +13,9 @@ export default function Button({
     lg: "px-5 py-3 text-base",
   };
   const variants = {
-    primary: "bg-blue-600 text-white shadow-sm hover:bg-blue-700",
+    primary: "bg-[#1E64C8] text-[#ECF4FF] shadow-sm hover:bg-blue-700",
     ghost: "bg-white border border-gray-200 text-slate-700 hover:bg-gray-50",
-    danger: "bg-rose-400 text-white hover:bg-rose-500",
+    danger: "bg-[#FF718B] text-white hover:bg-rose-500",
   };
 
   return (

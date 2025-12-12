@@ -8,45 +8,77 @@ export default function DropDownMenu({
   className = "",
 }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef();
+  const ref = useRef(null);
 
+  // Close when clicking outside (use pointerdown for reliability)
   useEffect(() => {
-    function onDoc(e) {
-      if (!ref.current?.contains(e.target)) setOpen(false);
+    function handlePointerDown(e) {
+      if (!ref.current) return;
+      if (!ref.current.contains(e.target)) {
+        setOpen(false);
+        onClose?.();
+      }
     }
-    document.addEventListener("click", onDoc);
-    return () => document.removeEventListener("click", onDoc);
-  }, []);
+
+    function handleKeyDown(e) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        onClose?.();
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose]);
+
+  // Toggle handler for anchor — stop propagation so outside-listener won't immediately close it
+  const handleAnchorClick = (e) => {
+    e.stopPropagation();
+    setOpen((s) => !s);
+  };
+
+  // Close helper used for internal close button & item clicks
+  const close = () => {
+    setOpen(false);
+    onClose?.();
+  };
 
   return (
     <div ref={ref} className={`relative inline-block ${className}`}>
-      <div onClick={() => setOpen((s) => !s)}>{anchor}</div>
+      <div onClick={handleAnchorClick}>{anchor}</div>
 
       {open && (
         <div
           className={`absolute top-full mt-2 min-w-[200px] bg-white rounded-lg shadow-lg p-2 z-50 ${
             align === "right" ? "right-0" : "left-0"
           }`}
+          // prevent accidental pointerdown on the menu from closing it via document listener
+          onPointerDown={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between px-2 py-2">
-            <div className="text-xs text-gray-500">Select</div>
+            <div className="text-base text-[#585555] font-medium">Select</div>
             <button
               aria-label="Close"
-              onClick={onClose}
+              onClick={() => close()}
               className="p-2 rounded-md hover:bg-gray-100"
+              type="button"
             >
               ✕
             </button>
           </div>
 
-          <div className="divide-y divide-gray-100">
+          <div className="">
             {items.map((it, idx) => (
               <button
                 key={idx}
                 className="w-full text-left px-3 py-2 hover:bg-gray-50 flex items-center gap-3 text-sm"
                 onClick={() => {
                   it.onClick?.();
-                  setOpen(false);
+                  close();
                 }}
                 type="button"
               >

@@ -158,7 +158,7 @@ export default function UserManagement() {
       "role",
       "active_status",
       "last_login",
-      "name",
+      "email",
     ]);
     if (!allowed.has(colId)) return;
 
@@ -248,6 +248,7 @@ export default function UserManagement() {
               data={filteredData}
               serverSorting={{ sortBy, sortOrder }}
               onRequestSort={handleSortChangeFromTable}
+              onUpdated={() => setReloadKey((k) => k + 1)}
             />
           )}
         </TableWrapper>

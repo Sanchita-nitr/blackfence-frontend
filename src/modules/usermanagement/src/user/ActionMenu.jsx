@@ -13,8 +13,9 @@ import {
   deleteUserApi,
   editUserApi,
 } from "../../../../Store/UserManagement/UserManageSlice";
+import { toast } from "react-toastify";
 
-export default function ActionMenu({ user }) {
+export default function ActionMenu({ user, onUpdated }) {
   const dispatch = useDispatch();
 
   const [openModal, setOpenModal] = useState(null);
@@ -30,6 +31,15 @@ export default function ActionMenu({ user }) {
 
   // delete state
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // toggle active/inactive state
+  const [isToggling, setIsToggling] = useState(false);
+
+  // compute label for toggle item
+  const currentlyActive =
+    user?.active_status === true ||
+    String(user?.status).toLowerCase() === "active";
+  const toggleLabel = currentlyActive ? "Mark as Inactive" : "Mark as Active";
 
   const items = [
     {
@@ -48,9 +58,9 @@ export default function ActionMenu({ user }) {
       onClick: () => setOpenModal("reset"),
     },
     {
-      label: user?.status === "Active" ? "Mark as Inactive" : "Mark as Active",
+      label: toggleLabel,
       icon: <PiPencilSimpleLineLight />,
-      onClick: () => alert("toggle status"),
+      onClick: () => handleToggleActive(),
     },
     {
       label: "Delete User",
@@ -74,12 +84,13 @@ export default function ActionMenu({ user }) {
     )
       .unwrap()
       .then(() => {
-        alert("Role updated");
+        toast.success("Role updated");
         setOpenModal(null);
+        onUpdated?.();
       })
       .catch((err) => {
         console.error("Failed to update role", err);
-        alert("Failed to update role");
+        toast.error("Failed to update role");
       });
   };
 
@@ -93,7 +104,7 @@ export default function ActionMenu({ user }) {
     }
 
     if (!password || password === "*************") {
-      alert("Please enter a new password");
+      toast.error("Please enter a new password");
       return;
     }
 
@@ -107,16 +118,50 @@ export default function ActionMenu({ user }) {
     )
       .unwrap()
       .then(() => {
-        alert("Password updated");
+        toast.success("Password updated");
         setOpenModal(null);
+        onUpdated?.();
       })
       .catch((err) => {
         console.error("Failed to update password", err);
-        alert("Failed to update password");
+        toast.error("Failed to update password");
       })
       .finally(() => {
         setIsUpdating(false);
       });
+  };
+
+  // handler for mark active/inactive
+  const handleToggleActive = async () => {
+    if (!user?.id) {
+      console.error("User id missing");
+      return;
+    }
+
+    // determine current state and flip
+    const currentlyActiveLocal =
+      user?.active_status === true ||
+      String(user?.status).toLowerCase() === "active";
+    const newActiveState = !currentlyActiveLocal;
+
+    setIsToggling(true);
+
+    try {
+      await dispatch(
+        editUserApi({
+          user_id: user.id,
+          active_status: newActiveState,
+        })
+      ).unwrap();
+      toast.success(`User marked as ${newActiveState ? "Active" : "Inactive"}`);
+      setOpenModal(null);
+      onUpdated?.();
+    } catch (err) {
+      console.error("Failed to toggle active status", err);
+      toast.error("Failed to update status");
+    } finally {
+      setIsToggling(false);
+    }
   };
 
   // handler for delete user
@@ -135,12 +180,13 @@ export default function ActionMenu({ user }) {
     )
       .unwrap()
       .then(() => {
-        alert("User deleted");
+        toast.success("User deleted");
         setOpenModal(null);
+        onUpdated?.();
       })
       .catch((err) => {
         console.error("Failed to delete user", err);
-        alert("Failed to delete user");
+        toast.error("Failed to delete user");
       })
       .finally(() => {
         setIsDeleting(false);
@@ -166,7 +212,7 @@ export default function ActionMenu({ user }) {
         title="Edit Role"
         footer={
           <div className="flex items-center justify-center gap-2 ">
-            <Button className="w-full" onClick={handleUpdateRole}>
+            <Button className="" onClick={handleUpdateRole}>
               Update Role
             </Button>
           </div>
