@@ -248,6 +248,7 @@ export default function UserManagement() {
               data={filteredData}
               serverSorting={{ sortBy, sortOrder }}
               onRequestSort={handleSortChangeFromTable}
+              onUpdated={() => setReloadKey((k) => k + 1)}
             />
           )}
         </TableWrapper>

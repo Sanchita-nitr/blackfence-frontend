@@ -14,6 +14,7 @@ export default function UserTable({
   data = [],
   serverSorting = { sortBy: "", sortOrder: null },
   onRequestSort = () => {},
+  onUpdated = () => {},
 }) {
   // serverSorting: { sortBy: "created_on", sortOrder: -1 | 1 | null }
 
@@ -92,6 +93,7 @@ export default function UserTable({
           user={info.row.original}
           onToggleStatus={handleToggleStatus}
           onDelete={handleDelete}
+          onUpdated={onUpdated}
         />
       ),
       enableSorting: false,

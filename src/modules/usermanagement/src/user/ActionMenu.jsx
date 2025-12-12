@@ -14,7 +14,7 @@ import {
   editUserApi,
 } from "../../../../Store/UserManagement/UserManageSlice";
 
-export default function ActionMenu({ user }) {
+export default function ActionMenu({ user, onUpdated }) {
   const dispatch = useDispatch();
 
   const [openModal, setOpenModal] = useState(null);
@@ -36,7 +36,8 @@ export default function ActionMenu({ user }) {
 
   // compute label for toggle item
   const currentlyActive =
-    user?.active_status === true || String(user?.status).toLowerCase() === "active";
+    user?.active_status === true ||
+    String(user?.status).toLowerCase() === "active";
   const toggleLabel = currentlyActive ? "Mark as Inactive" : "Mark as Active";
 
   const items = [
@@ -84,6 +85,7 @@ export default function ActionMenu({ user }) {
       .then(() => {
         alert("Role updated");
         setOpenModal(null);
+        onUpdated?.();
       })
       .catch((err) => {
         console.error("Failed to update role", err);
@@ -117,6 +119,7 @@ export default function ActionMenu({ user }) {
       .then(() => {
         alert("Password updated");
         setOpenModal(null);
+        onUpdated?.();
       })
       .catch((err) => {
         console.error("Failed to update password", err);
@@ -136,7 +139,8 @@ export default function ActionMenu({ user }) {
 
     // determine current state and flip
     const currentlyActiveLocal =
-      user?.active_status === true || String(user?.status).toLowerCase() === "active";
+      user?.active_status === true ||
+      String(user?.status).toLowerCase() === "active";
     const newActiveState = !currentlyActiveLocal;
 
     setIsToggling(true);
@@ -151,6 +155,7 @@ export default function ActionMenu({ user }) {
 
       alert(`User marked as ${newActiveState ? "Active" : "Inactive"}`);
       setOpenModal(null);
+      onUpdated?.();
     } catch (err) {
       console.error("Failed to toggle active status", err);
       alert("Failed to update status");
@@ -177,6 +182,7 @@ export default function ActionMenu({ user }) {
       .then(() => {
         alert("User deleted");
         setOpenModal(null);
+        onUpdated?.();
       })
       .catch((err) => {
         console.error("Failed to delete user", err);
