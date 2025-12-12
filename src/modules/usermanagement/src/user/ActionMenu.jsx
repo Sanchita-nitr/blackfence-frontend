@@ -31,6 +31,14 @@ export default function ActionMenu({ user }) {
   // delete state
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // toggle active/inactive state
+  const [isToggling, setIsToggling] = useState(false);
+
+  // compute label for toggle item
+  const currentlyActive =
+    user?.active_status === true || String(user?.status).toLowerCase() === "active";
+  const toggleLabel = currentlyActive ? "Mark as Inactive" : "Mark as Active";
+
   const items = [
     {
       label: "Edit Role",
@@ -48,9 +56,9 @@ export default function ActionMenu({ user }) {
       onClick: () => setOpenModal("reset"),
     },
     {
-      label: user?.status === "Active" ? "Mark as Inactive" : "Mark as Active",
+      label: toggleLabel,
       icon: <PiPencilSimpleLineLight />,
-      onClick: () => alert("toggle status"),
+      onClick: () => handleToggleActive(),
     },
     {
       label: "Delete User",
@@ -117,6 +125,38 @@ export default function ActionMenu({ user }) {
       .finally(() => {
         setIsUpdating(false);
       });
+  };
+
+  // handler for mark active/inactive
+  const handleToggleActive = async () => {
+    if (!user?.id) {
+      console.error("User id missing");
+      return;
+    }
+
+    // determine current state and flip
+    const currentlyActiveLocal =
+      user?.active_status === true || String(user?.status).toLowerCase() === "active";
+    const newActiveState = !currentlyActiveLocal;
+
+    setIsToggling(true);
+
+    try {
+      await dispatch(
+        editUserApi({
+          user_id: user.id,
+          active_status: newActiveState,
+        })
+      ).unwrap();
+
+      alert(`User marked as ${newActiveState ? "Active" : "Inactive"}`);
+      setOpenModal(null);
+    } catch (err) {
+      console.error("Failed to toggle active status", err);
+      alert("Failed to update status");
+    } finally {
+      setIsToggling(false);
+    }
   };
 
   // handler for delete user
