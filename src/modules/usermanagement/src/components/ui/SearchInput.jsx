@@ -7,11 +7,11 @@ export default function SearchInput({
 }) {
   return (
     <div
-      className={`flex items-center bg-white border border-gray-200 rounded-lg px-3 h-10 ${className}`}
+      className={`flex items-center bg-[#F5F5F5] border border-[#F5F5F5] rounded-lg px-3 h-10 ${className}`}
     >
-      <IoSearchOutline className="w-4 h-4 text-gray-400 mr-2" />
+      <IoSearchOutline className="w-4 h-4 text-[#6B6B6B] mr-2" />
       <input
-        className="flex-1 text-sm placeholder-gray-400 outline-none"
+        className="flex-1 text-base text-[#6B6B6B] outline-none bg-[#F5F5F5]"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}

@@ -166,7 +166,7 @@ export default function ActionMenu({ user }) {
         title="Edit Role"
         footer={
           <div className="flex items-center justify-center gap-2 ">
-            <Button className="w-full" onClick={handleUpdateRole}>
+            <Button className="" onClick={handleUpdateRole}>
               Update Role
             </Button>
           </div>

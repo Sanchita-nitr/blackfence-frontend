@@ -36,14 +36,18 @@ export default function UserTable({
     columnHelper.accessor("name", {
       id: "name",
       header: "Name",
-      cell: (info) => <div className="font-medium">{safeText(info.getValue())}</div>,
+      cell: (info) => (
+        <div className="font-medium">{safeText(info.getValue())}</div>
+      ),
       enableSorting: true,
     }),
 
     columnHelper.accessor("user_name", {
       id: "user_name",
       header: "User Name",
-      cell: (info) => <div className="text-sm">{safeText(info.getValue())}</div>,
+      cell: (info) => (
+        <div className="text-sm">{safeText(info.getValue())}</div>
+      ),
       enableSorting: true,
     }),
 
@@ -74,7 +78,9 @@ export default function UserTable({
     columnHelper.accessor("created_on", {
       id: "created_on",
       header: "Created Date",
-      cell: (info) => <span className="text-sm">{safeText(info.getValue())}</span>,
+      cell: (info) => (
+        <span className="text-sm">{safeText(info.getValue())}</span>
+      ),
       enableSorting: true,
     }),
 
@@ -119,11 +125,14 @@ export default function UserTable({
     serverSorting.sortBy === colId && serverSorting.sortOrder === -1;
 
   return (
-    <div className="w-full overflow-x-auto rounded-lg">
+    <div
+      className="w-full overflow-x-auto rounded-lg"
+      style={{ minWidth: 1272, height: 588 }}
+    >
       <table className="w-full min-w-[900px]">
-        <thead className="bg-gray-50 sticky top-0">
+        <thead className="bg-[#FAFAFA] sticky top-0">
           {table.getHeaderGroups().map((hg) => (
-            <tr key={hg.id} className="border-b border-gray-100">
+            <tr key={hg.id} className="border-b border-[#E5E7EB]">
               {hg.headers.map((header) => {
                 const col = header.column;
                 const colId = col.id;
@@ -167,8 +176,8 @@ export default function UserTable({
                           header.column.columnDef.header
                         )}`}
                       >
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm">
+                        <div className="flex items-center gap-2 text-[#6B6B6B]">
+                          <span className="text-base">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext()
@@ -192,7 +201,7 @@ export default function UserTable({
               {row.getVisibleCells().map((cell) => (
                 <td
                   key={cell.id}
-                  className="px-6 py-4 text-sm text-slate-700 align-middle"
+                  className="px-6 py-4 text-sm text-[#000000] align-middle"
                 >
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>

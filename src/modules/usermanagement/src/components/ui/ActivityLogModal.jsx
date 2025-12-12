@@ -122,13 +122,13 @@ export default function ActivityLogModal({ open, onClose, userId }) {
       }
     >
       <div className="w-full overflow-x-auto">
-        <div className="grid grid-cols-3 text-sm font-medium text-gray-700 border-b pb-2">
+        <div className="grid grid-cols-3 text-sm font-medium text-[#6B6B6B] border-b border-[#E5E7EB] pb-2">
           {columns.map((col) => (
             <button
               key={col.id}
               type="button"
               onClick={() => handleSort(col.id)}
-              className="flex items-center gap-2 px-1 text-left cursor-pointer focus:outline-none"
+              className="flex items-center gap-2 px-1 py-3 text-left cursor-pointer focus:outline-none bg-[#FAFAFA]"
               aria-label={`Sort by ${col.label}`}
             >
               <span>{col.label}</span>
@@ -169,7 +169,7 @@ export default function ActivityLogModal({ open, onClose, userId }) {
             sortedData.map((item, idx) => (
               <div
                 key={idx}
-                className="grid grid-cols-3 text-sm text-gray-600 py-3 w-full"
+                className="grid grid-cols-3 text-sm text-[#000000] py-3 w-full"
               >
                 <div>{item.date_time || "N/A"}</div>
                 <div>{item.authority || "N/A"}</div>
