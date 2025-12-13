@@ -1,4 +1,5 @@
-// Navbar.jsx – With Redux Logout Integration and PerimeterFence Dropdown
+// Navbar.jsx – With Vulnerabilities added to PerimeterFence dropdown (in the middle)
+
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
@@ -54,7 +55,6 @@ const Navbar = () => {
 				route: '/perimeterfence/dashboard',
 				key: 'perimeterfence',
 			},
-			// { label: 'NetFence', route: '/netfence/dashboard', key: 'netfence' },
 			{ label: 'BotFence', route: '/botfence/dashboard', key: 'botfence' },
 		],
 		[]
@@ -74,7 +74,6 @@ const Navbar = () => {
 				},
 				{ label: 'Takedowns', path: 'takedowns' },
 				{ label: 'Reports', path: 'reports' },
-				// { label: 'Onboarding', path: '/onboarding' },
 			],
 			breachfence: [
 				{
@@ -102,17 +101,15 @@ const Navbar = () => {
 					hasDropdown: true,
 					dropdownItems: [
 						{ label: 'Dashboard', path: 'dashboard' },
-						{ label: 'Projects', path: 'projects' },
 						{ label: 'Targets', path: 'targets' },
+						{ label: 'Vulnerabilities', path: 'vulnerabilities' },
+            	{ label: 'Projects', path: 'projects' }, // ← NEW: Added in the middle
 						{ label: 'Scan History', path: 'scan-history' },
 						{ label: 'To Do', path: 'todo' },
 						{ label: 'Organisation', path: 'organisation' },
 						{ label: 'Scan Engine', path: 'scan-engine' },
 					],
 				},
-				// { label: 'Vendor Directory', path: 'vendor-directory' },
-				// { label: 'Threat Inbox', path: 'threat-inbox' },
-				// { label: 'Reports', path: 'reports' },
 			],
 			botfence: [
 				{ label: 'Dashboard', path: 'dashboard' },
@@ -120,7 +117,6 @@ const Navbar = () => {
 					label: 'Session & Behaviour Analysis',
 					path: 'session-and-behaviour-analysis',
 				},
-
 				{ label: 'Network Map', path: 'network-map' },
 				{ label: 'Traffic', path: 'traffic' },
 				{ label: 'Policies', path: 'policies' },
@@ -224,14 +220,11 @@ const Navbar = () => {
 			setIsLoggingOut(true);
 			setIsUserMenuOpen(false);
 
-			// Dispatch logout action
 			await dispatch(logoutUser()).unwrap();
 
-			// Navigate to login page
 			navigate('/', { replace: true });
 		} catch (error) {
 			console.error('Logout failed:', error);
-			// Fallback: use clearAuth if API fails
 			dispatch(clearAuth());
 			navigate('/', { replace: true });
 		} finally {
@@ -240,8 +233,8 @@ const Navbar = () => {
 	};
 
 	const handleUserManage = () => {
-	setIsUserMenuOpen(false);
-	navigate("/usermanagement", { replace: true });
+		setIsUserMenuOpen(false);
+		navigate("/usermanagement", { replace: true });
 	};
 
 	const rightNavItems = getRightNavItems();
@@ -252,7 +245,7 @@ const Navbar = () => {
 				className='relative flex items-center justify-between text-gray-300'
 				style={{ fontFamily: config.fontFamily }}
 			>
-				{/* Left Section – 100% original */}
+				{/* Left Section */}
 				<div className={`flex items-center ${config.leftBgColor}`}>
 					<div className='flex items-center px-4 py-3'>
 						<img src={logo} alt='BLACK FENCE' className={config.logoHeight} />
@@ -300,7 +293,7 @@ const Navbar = () => {
 					)}
 				</div>
 
-				{/* Right Section – 100% original */}
+				{/* Right Section */}
 				<div
 					className={`flex-1 ${config.rightBgColor} flex items-center justify-between px-4 py-3 ml-7`}
 				>
@@ -364,7 +357,7 @@ const Navbar = () => {
 										)}
 									</button>
 
-									{/* Dropdown for all sections with hasDropdown */}
+									{/* Dropdown */}
 									{item.hasDropdown && openDropdown === item.label && (
 										<div className='absolute left-0 z-50 w-48 py-1 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg top-full'>
 											{item.dropdownItems?.map((dropItem) => (
@@ -429,7 +422,7 @@ const Navbar = () => {
 											alt="UserListLogo"
 											className="w-4 h-4 mr-2"
 										/>
-										{"User Management"}
+										User Management
 									</button>
 									<button
 										onClick={handleLogout}
@@ -447,8 +440,8 @@ const Navbar = () => {
 										onClick={() => {
 											navigate('/profile');
 											setIsUserMenuOpen(false);
-											}}
-										className='flex items-center w-full px-4 py-2 text-left text-gray-700 transition-colors hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed'
+										}}
+										className='flex items-center w-full px-4 py-2 text-left text-gray-700 transition-colors hover:bg-gray-100'
 										style={{
 											fontSize: config.fontSize,
 											fontWeight: config.fontWeight,

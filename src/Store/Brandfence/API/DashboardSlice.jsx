@@ -65,6 +65,17 @@ export const recentThreadsApi = createAsyncThunk(
       dataToPost
     );
   }
+);  
+
+// NEW AI INSIGHT API
+export const aiInsightsApi = createAsyncThunk(
+  "get-ai-insight",
+  (client) => {
+    return Axios(
+      `brandfence/api/v1/dashboard/get-ai-insight?client=${client}`,
+      "get"
+    );
+  }
 );
 
 export const brandfenceReportApi = createAsyncThunk(
@@ -161,6 +172,19 @@ export const overviewDashboardSlice = createSlice({
       .addCase(brandfenceReportApi.rejected, (state) => {
         state.isLoading = false;
       });
+      builder
+  .addCase(aiInsightsApi.pending, (state) => {
+    state.isLoading = true;
+  })
+  .addCase(aiInsightsApi.fulfilled, (state, action) => {
+    state.isLoading = false;
+    state.isError = "";
+    state.aiInsightsData = action.payload.data.data;
+  })
+  .addCase(aiInsightsApi.rejected, (state) => {
+    state.isLoading = false;
+  });
+
   },
 });
 
