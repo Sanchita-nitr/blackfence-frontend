@@ -1,11 +1,11 @@
 // api.js - Profile API Integration
-
+ 
 // Configure your base URL here
 const BASE_URL = import.meta.env.VITE_REACT_URL || 'https://blackfence.test.saptanglabs.com';
 // For Create React App, use: import.meta.env.REACT_APP_API_URL
 // For Vite, use: import.meta.env.VITE_API_URL
 // Or simply hardcode it: const BASE_URL = 'https://your-api-domain.com';
-
+ 
 // Helper function to handle API responses
 const handleResponse = async (response) => {
   if (!response.ok) {
@@ -14,25 +14,25 @@ const handleResponse = async (response) => {
   }
   return response.json();
 };
-
+ 
 // Helper function to get auth headers (modify based on your auth setup)
 const getHeaders = (isFormData = false) => {
   const headers = {};
-
+ 
   // Add authorization token if available
   const token = localStorage.getItem('authToken'); // or however you store auth
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
-
+ 
   // Only add Content-Type for JSON requests
   if (!isFormData) {
     headers['Content-Type'] = 'application/json';
   }
-
+ 
   return headers;
 };
-
+ 
 // Profile API endpoints
 export const profileAPI = {
   // Handle Profile (POST /blackfence-api/profile/)
@@ -44,7 +44,7 @@ export const profileAPI = {
     });
     return handleResponse(response);
   },
-
+ 
   // Get Profile Data (POST /blackfence-api/profile/profile-details)
   getProfileDetails: async (requestData) => {
     const response = await fetch(`${BASE_URL}profile/profile-details`, {
@@ -54,7 +54,7 @@ export const profileAPI = {
     });
     return handleResponse(response);
   },
-
+ 
   // Get Tab Data (GET /blackfence-api/profile/{profile_id}/{tab})
   getTabData: async (profileId, tab) => {
     const response = await fetch(`${BASE_URL}profile/${profileId}/${tab}`, {
@@ -63,7 +63,7 @@ export const profileAPI = {
     });
     return handleResponse(response);
   },
-
+ 
   // Upload Logo (POST /blackfence-api/profile/logo)
   uploadLogo: async (formData) => {
     const response = await fetch(`${BASE_URL}profile/logo`, {
@@ -73,7 +73,7 @@ export const profileAPI = {
     });
     return handleResponse(response);
   },
-
+ 
   // Update Profile (PATCH /blackfence-api/profile/update)
   updateProfile: async (updateData) => {
     const response = await fetch(`${BASE_URL}profile/update`, {
@@ -84,5 +84,6 @@ export const profileAPI = {
     return handleResponse(response);
   },
 };
-
+ 
 export default profileAPI;
+ 

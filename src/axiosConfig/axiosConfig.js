@@ -7,7 +7,8 @@ const Axios = (path, type, payload) => {
   const getLocalStorage = (key) => {
     try {
       const storedData = localStorage.getItem(key);
-      return storedData ? JSON.parse(storedData) : null;
+      // return storedData ? JSON.parse(storedData) : null;
+      return storedData
     } catch (error) {
       console.error(`Error retrieving data from localStorage:`, error);
       return null;

@@ -15,16 +15,24 @@ const Botfence = lazy(() => import('../modules/botfence'));
 const Perimeterfence = lazy(() => import('../modules/perimeterfence'));
 const Breachfence = lazy(() => import('../modules/breachfence'));
 const Brandfence = lazy(() => import('../modules/brandfence'));
+const Usermanagement = lazy(() => import('../modules/usermanagement'));
+
 
 export default function AppRouter() {
 	const { isAuthenticated, isLoading, user } = useSelector(
 		(state) => state.auth
 	);
+
 	useInactivityLogout({ enabled: isAuthenticated });
 
 	if (isLoading) {
 		return <LoadingSpinner />;
 	}
+
+	// // If user logged in but NOT onboarded  force redirect to onboarding
+	// if (isAuthenticated && user && user.onboarding === false) {
+	// 	return <Navigate to="/onboarding" replace />;
+	// }
 
 	return (
 		<>
@@ -45,16 +53,11 @@ export default function AppRouter() {
 						element={
 							!isAuthenticated ? (
 								<Login />
-							) :  (
+							) : (
 								<Navigate to='/brandfence/dashboard' replace />
 							)
-							//  : (
-							// 	<Navigate to='/onboarding' replace />
-							// )
 						}
 					/>
-
-					{/* All protected routes - ProtectedRoute will also check auth */}
 					<Route element={<ProtectedRoute />}>
 						<Route path='/onboarding' element={<Onboarding />} />
 						<Route path='/profile' element={<ProfilePage />} />
@@ -62,6 +65,7 @@ export default function AppRouter() {
 						<Route path='perimeterfence/*' element={<Perimeterfence />} />
 						<Route path='breachfence/*' element={<Breachfence />} />
 						<Route path='brandfence/*' element={<Brandfence />} />
+						<Route path='/usermanagement' element={<Usermanagement />} />
 					</Route>
 
 					<Route path='*' element={<Navigate to='/' replace />} />
@@ -70,3 +74,4 @@ export default function AppRouter() {
 		</>
 	);
 }
+
