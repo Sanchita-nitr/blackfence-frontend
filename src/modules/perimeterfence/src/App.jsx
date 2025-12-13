@@ -3,6 +3,7 @@ import PageWrapper from './components/Layout/PageWrapper';
 import HomePage from './pages/Dashboard';
 import Org from './pages/Organisation';
 import Projects from './pages/Projects';
+import Vulnerabilities from './pages/Vulnerabilities';
 import Todo from './pages/Todo';
 import Targets from './pages/Targets';
 import ScanHistory from './pages/ScanHistory';
@@ -18,6 +19,7 @@ function App() {
 			<Routes>
 				<Route path='dashboard' element={<HomePage />} />
 				<Route path='organisation' element={<Org />} />
+				<Route path='vulnerabilities' element={<Vulnerabilities />} />
 				<Route path='projects' element={<Projects />} />
 				<Route path='todo' element={<Todo />} />
 				<Route path='targets' element={<Targets />} />

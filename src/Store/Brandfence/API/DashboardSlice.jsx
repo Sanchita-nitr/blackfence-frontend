@@ -9,8 +9,7 @@ const initialState = {
   trendOverTimeData: {},
   recentThreadsData: {},
   actionStatusData: {},
-  aiInsightsData: [],
-
+  reportData: {},
 };
 
 export const criticalThreatsSummaryApi = createAsyncThunk(
@@ -79,6 +78,12 @@ export const aiInsightsApi = createAsyncThunk(
   }
 );
 
+export const brandfenceReportApi = createAsyncThunk(
+  "dashboard/get-report",
+  (dataToPost) => {
+    return Axios("brandfence/api/v1/dashboard/get-report", "post", dataToPost);
+  }
+);
 
 export const overviewDashboardSlice = createSlice({
   name: "OverviewDashboard",
@@ -153,6 +158,18 @@ export const overviewDashboardSlice = createSlice({
       })
 
       .addCase(recentThreadsApi.rejected, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(brandfenceReportApi.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(brandfenceReportApi.fulfilled, (state, action) => {
+        // console.log("Fulfilled data:", action.payload.data.data);
+        state.isLoading = false;
+        state.isError = "";
+        state.reportData = action.payload.data.data;
+      })
+      .addCase(brandfenceReportApi.rejected, (state) => {
         state.isLoading = false;
       });
       builder

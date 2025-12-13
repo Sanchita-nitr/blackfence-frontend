@@ -14,8 +14,9 @@ const AIInsightsPanel = () => {
     dispatch(aiInsightsApi("TELEKOMSEL"));
   }, []);
 
-  const insights =
-    aiInsightsData[0]?.ai_insights || [];
+const insights = Array.isArray(aiInsightsData) && aiInsightsData.length > 0
+  ? aiInsightsData[0].ai_insights
+  : [];
 
   return (
     <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-[400px] mt-10 flex flex-col">
