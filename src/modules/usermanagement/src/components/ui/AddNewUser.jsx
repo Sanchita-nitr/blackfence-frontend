@@ -7,14 +7,14 @@ import Button from "../ui/Button";
 import { registerNewUserApi } from "../../../../../Store/UserManagement/UserManageSlice";
 
 const USER_ROLES = [
-  { label: "Super Admin", value: "super_admin" },
+  { label: "Super Admin", value: "Super Admin" },
   { label: "Admin", value: "Admin" },
-  { label: "Client Admin", value: "Client" },
+  { label: "Client Admin", value: "Client Admin" },
   { label: "Analyst", value: "Analyst" },
-  { label: "Viewer", value: "viewer" },
-  { label: "API User", value: "api_user" },
-  { label: "QA User", value: "qa_user" },
-  { label: "Suspended User", value: "suspended_user" },
+  { label: "Viewer", value: "Viewer" },
+  { label: "API User", value: "API User" },
+  { label: "QA User", value: "QA User" },
+  { label: "Suspended User", value: "Suspended User" },
 ];
 
 const MODULES = [
@@ -25,9 +25,12 @@ const MODULES = [
 ];
 
 const PERMISSIONS = [
-  { label: "Overview", value: "overview" },
-  { label: "Table", value: "table" },
+  { label: "Create", value: "create" },
+  { label: "Update", value: "update" },
+  { label: "Delete", value: "delete" },
+  { label: "Takedown", value: "takedown" },
   { label: "Export", value: "export" },
+  { label: "Report", value: "report" },
 ];
 
 export default function AddUserModal({ open, onClose, onSuccess }) {
@@ -80,13 +83,25 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
     if (!permissions.length)
       return toast.error("Select at least one permission");
 
+    // convert permissions array → object
+    const permissionsObject = permissions.reduce((acc, perm) => {
+      acc[perm] = true;
+      return acc;
+    }, {});
+
     const payload = {
       email: userName.trim(),
       password,
       role,
-      modules,
-      permissions,
       name: `${firstName.trim()} ${lastName.trim()}`.trim(),
+      modules,
+      // FIXED KEYS
+      // allowed_modules: modules,
+      permissions: permissionsObject,
+
+      // optional (safe defaults)
+      // active_status: true,
+      // onboarding: true,
     };
 
     try {

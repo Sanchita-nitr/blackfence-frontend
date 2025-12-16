@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { Bell, ChevronDown, Check, LogOut } from 'lucide-react';
 import logo from '../../assets/Logo.svg';
 import { logoutUser } from '../../Store/Login/LoginSlice';
@@ -19,6 +19,19 @@ const Navbar = () => {
 	const [openDropdown, setOpenDropdown] = useState(null);
 	const [isLoggingOut, setIsLoggingOut] = useState(false);
 	const dropdownRef = useRef(null);
+
+	const { roles, modulesData = [] } = useSelector((state) => state.auth);
+
+	const role = String(roles || '').toLowerCase();
+	const allowedModules = modulesData.map((m) => String(m).toLowerCase());
+
+	const isPrivilegedRole =
+		role === "super admin" ||
+		role === "Admin" ||
+		role === "Client" ||
+		role === "Super Admin" ||
+		role === "admin" ||
+		role === "client";
 
 	const config = {
 		leftBgColor: 'bg-[#000000]',
@@ -38,27 +51,21 @@ const Navbar = () => {
 		showCurvedTransition: true,
 	};
 
-	const navItems = useMemo(
-		() => [
-			{
-				label: 'BrandFence',
-				route: '/brandfence/dashboard',
-				key: 'brandfence',
-			},
-			{
-				label: 'BreachFence',
-				route: '/breachfence/dashboard',
-				key: 'breachfence',
-			},
-			{
-				label: 'PerimeterFence',
-				route: '/perimeterfence/dashboard',
-				key: 'perimeterfence',
-			},
-			{ label: 'BotFence', route: '/botfence/dashboard', key: 'botfence' },
-		],
-		[]
+	const navItems = useMemo(() => {
+	const allItems = [
+		{ label: 'BrandFence', route: '/brandfence/dashboard', key: 'brandfence' },
+		{ label: 'BreachFence', route: '/breachfence/dashboard', key: 'breachfence' },
+		{ label: 'PerimeterFence', route: '/perimeterfence/dashboard', key: 'perimeterfence' },
+		{ label: 'BotFence', route: '/botfence/dashboard', key: 'botfence' },
+	];
+
+	if (isPrivilegedRole) return allItems;
+
+	return allItems.filter((item) =>
+		allowedModules.includes(item.key)
 	);
+	}, [isPrivilegedRole, allowedModules]);
+
 
 	const rightNavTemplates = useMemo(
 		() => ({
@@ -413,17 +420,15 @@ const Navbar = () => {
 
 							{isUserMenuOpen && (
 								<div className='absolute right-0 z-50 w-48 py-1 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg'>
-									<button
-										onClick={handleUserManage}
-										className='flex items-center w-full px-4 py-2 text-left text-gray-700 transition-colors hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed'
-									>
-										<img
-											src={UserListLogo}
-											alt="UserListLogo"
-											className="w-4 h-4 mr-2"
-										/>
-										User Management
-									</button>
+								{isPrivilegedRole && (
+								<button
+									onClick={handleUserManage}
+									className='flex items-center w-full px-4 py-2 text-left text-gray-700 hover:bg-gray-100'
+								>
+									<img src={UserListLogo} className="w-4 h-4 mr-2" />
+									User Management
+								</button>
+								)}
 									<button
 										onClick={handleLogout}
 										disabled={isLoggingOut}
@@ -436,19 +441,17 @@ const Navbar = () => {
 										<LogOut className='w-4 h-4 mr-2' />
 										{isLoggingOut ? 'Logging out...' : 'Logout'}
 									</button>
+									{(isPrivilegedRole || allowedModules.includes('profile')) && (
 									<button
 										onClick={() => {
-											navigate('/profile');
-											setIsUserMenuOpen(false);
+										navigate('/profile');
+										setIsUserMenuOpen(false);
 										}}
-										className='flex items-center w-full px-4 py-2 text-left text-gray-700 transition-colors hover:bg-gray-100'
-										style={{
-											fontSize: config.fontSize,
-											fontWeight: config.fontWeight,
-										}}
+										className='flex items-center w-full px-4 py-2 text-left text-gray-700 hover:bg-gray-100'
 									>
 										Profile
 									</button>
+									)}
 								</div>
 							)}
 						</div>
