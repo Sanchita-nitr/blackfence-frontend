@@ -10,6 +10,8 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Onboarding from '../pages/Login/Onboarding';
 import ProfilePage from '../pages/Login/ProfilePage';
+import BlackFenceOverview from '../pages/Login/BlackFenceOverview';
+import CommandCenter from '../pages/Login/CommandCenter';
 
 const Botfence = lazy(() => import('../modules/botfence'));
 const Perimeterfence = lazy(() => import('../modules/perimeterfence'));
@@ -29,7 +31,7 @@ export default function AppRouter() {
 		return <LoadingSpinner />;
 	}
 
-	// // If user logged in but NOT onboarded  force redirect to onboarding
+	// If user logged in but NOT onboarded  force redirect to onboarding
 	// if (isAuthenticated && user && user.onboarding === false) {
 	// 	return <Navigate to="/onboarding" replace />;
 	// }
@@ -59,6 +61,8 @@ export default function AppRouter() {
 						}
 					/>
 					<Route element={<ProtectedRoute />}>
+						<Route path='/admin/overview' element={<BlackFenceOverview />} />
+						<Route path='/admin/command-center' element={<CommandCenter />} />
 						<Route path='/onboarding' element={<Onboarding />} />
 						<Route path='/profile' element={<ProfilePage />} />
 						<Route path='botfence/*' element={<Botfence />} />
