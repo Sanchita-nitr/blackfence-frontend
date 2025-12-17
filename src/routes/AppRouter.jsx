@@ -32,12 +32,12 @@ export default function AppRouter() {
 
   // ROLE OVERRIDE (SHOW ALL)
   const isPrivilegedRole =
-    role === "super admin" ||
-    role === "Admin" ||
-    role === "Client" ||
     role === "Super Admin" ||
+    role === "Admin" ||
+    role === "Client Admin" ||
+    role === "super admin" ||
     role === "admin" ||
-    role === "client";
+    role === "client admin";
 
   useInactivityLogout({ enabled: isAuthenticated });
 

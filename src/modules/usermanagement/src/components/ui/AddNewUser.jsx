@@ -46,6 +46,8 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
   const [modules, setModules] = useState([]);
   const [permissions, setPermissions] = useState([]);
 
+  const [clientDetails, setClientDetails] = useState("");
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,6 +62,7 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
       setRole("Analyst");
       setModules([]);
       setPermissions([]);
+      setClientDetails("");
       setShowPassword(false);
       setShowConfirmPassword(false);
       setIsSubmitting(false);
@@ -79,11 +82,15 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
     if (!password) return toast.error("Please enter password");
     if (password !== confirmPassword)
       return toast.error("Passwords do not match");
+
+    if (role === "Client Admin" && !clientDetails.trim()) {
+      return toast.error("Please enter client details");
+    }
+
     if (!modules.length) return toast.error("Select at least one module");
     if (!permissions.length)
       return toast.error("Select at least one permission");
 
-    // convert permissions array → object
     const permissionsObject = permissions.reduce((acc, perm) => {
       acc[perm] = true;
       return acc;
@@ -94,14 +101,13 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
       password,
       role,
       name: `${firstName.trim()} ${lastName.trim()}`.trim(),
-      modules,
-      // FIXED KEYS
-      // allowed_modules: modules,
+      allowed_modules: modules,
       permissions: permissionsObject,
 
-      // optional (safe defaults)
-      // active_status: true,
-      // onboarding: true,
+      // only for Client Admin
+      ...(role === "Client Admin" && {
+        client_details: clientDetails.trim(),
+      }),
     };
 
     try {
@@ -136,7 +142,6 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
       }
     >
       <div className="space-y-4">
-        {/* Names */}
         <TwoColumn>
           <Input label="First Name" value={firstName} onChange={setFirstName} />
           <Input label="Last Name" value={lastName} onChange={setLastName} />
@@ -160,7 +165,6 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
           onChange={setConfirmPassword}
         />
 
-        {/* Role */}
         <Select
           label="Role"
           value={role}
@@ -168,7 +172,15 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
           options={USER_ROLES}
         />
 
-        {/* Modules Multi Select */}
+        {/* CLIENT DETAILS (ONLY FOR CLIENT ADMIN) */}
+        {role === "Client Admin" && (
+          <Input
+            label="Client Details"
+            value={clientDetails}
+            onChange={setClientDetails}
+          />
+        )}
+
         <MultiSelect
           label="Modules"
           options={MODULES}
@@ -176,7 +188,6 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
           onToggle={(v) => toggleValue(v, setModules)}
         />
 
-        {/* Permissions Multi Select */}
         <MultiSelect
           label="Permissions"
           options={PERMISSIONS}
@@ -226,10 +237,7 @@ function MultiSelect({ label, options, selected, onToggle }) {
       <label className="text-sm font-medium text-black">{label}</label>
       <div className="grid grid-cols-5 gap-2">
         {options.map((o) => (
-          <label
-            key={o.value}
-            className="flex items-center gap-2 cursor-pointer text-sm"
-          >
+          <label key={o.value} className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
               checked={selected.includes(o.value)}

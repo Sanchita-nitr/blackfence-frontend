@@ -26,12 +26,12 @@ const Navbar = () => {
 	const allowedModules = modulesData.map((m) => String(m).toLowerCase());
 
 	const isPrivilegedRole =
-		role === "super admin" ||
-		role === "Admin" ||
-		role === "Client" ||
 		role === "Super Admin" ||
+		role === "Admin" ||
+		role === "Client Admin" ||
+		role === "super admin" ||
 		role === "admin" ||
-		role === "client";
+		role === "client admin";
 
 	const config = {
 		leftBgColor: 'bg-[#000000]',
