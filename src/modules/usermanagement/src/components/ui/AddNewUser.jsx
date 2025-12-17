@@ -5,6 +5,9 @@ import { toast } from "react-toastify";
 import Modal from "../ui/Modal";
 import Button from "../ui/Button";
 import { registerNewUserApi } from "../../../../../Store/UserManagement/UserManageSlice";
+import { getClientsApi } from "../../../../../Store/UserManagement/ClientSlice";
+
+/* ================= CONSTANTS ================= */
 
 const USER_ROLES = [
   { label: "Super Admin", value: "Super Admin" },
@@ -33,9 +36,12 @@ const PERMISSIONS = [
   { label: "Report", value: "report" },
 ];
 
+/* ================= COMPONENT ================= */
+
 export default function AddUserModal({ open, onClose, onSuccess }) {
   const dispatch = useDispatch();
 
+  /* ---------- FORM STATE ---------- */
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [userName, setUserName] = useState("");
@@ -46,12 +52,24 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
   const [modules, setModules] = useState([]);
   const [permissions, setPermissions] = useState([]);
 
-  const [clientDetails, setClientDetails] = useState("");
+  /* ---------- CLIENT STATE ---------- */
+  const [clients, setClients] = useState([]);
+  const [selectedClient, setSelectedClient] = useState("");
 
+  /* ---------- UI STATE ---------- */
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  /* ---------- ROLE FLAGS ---------- */
+  const isSuperAdmin = role === "Super Admin";
+  const isAdmin = role === "Admin";
+  const isClientAdmin = role === "Client Admin";
+
+  const showModules = !isSuperAdmin;
+  const showPermissions = !isSuperAdmin && !isAdmin && !isClientAdmin;
+
+  /* ---------- RESET ON OPEN ---------- */
   useEffect(() => {
     if (open) {
       setFirstName("");
@@ -62,19 +80,36 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
       setRole("Analyst");
       setModules([]);
       setPermissions([]);
-      setClientDetails("");
+      setClients([]);
+      setSelectedClient("");
       setShowPassword(false);
       setShowConfirmPassword(false);
       setIsSubmitting(false);
     }
   }, [open]);
 
+  /* ---------- FETCH CLIENTS ---------- */
+  useEffect(() => {
+    if (open && isClientAdmin) {
+      dispatch(getClientsApi())
+        .unwrap()
+        .then((res) => {
+          setClients(res.data || []);
+        })
+        .catch(() => {
+          toast.error("Failed to load clients");
+        });
+    }
+  }, [dispatch, open, isClientAdmin]);
+
+  /* ---------- HELPERS ---------- */
   const toggleValue = (value, setState) => {
     setState((prev) =>
       prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
     );
   };
 
+  /* ---------- SUBMIT ---------- */
   const handleSubmit = async () => {
     if (!firstName.trim()) return toast.error("Please enter first name");
     if (!lastName.trim()) return toast.error("Please enter last name");
@@ -83,31 +118,28 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
     if (password !== confirmPassword)
       return toast.error("Passwords do not match");
 
-    if (role === "Client Admin" && !clientDetails.trim()) {
-      return toast.error("Please enter client details");
-    }
+    if (isClientAdmin && !selectedClient)
+      return toast.error("Please select client");
 
-    if (!modules.length) return toast.error("Select at least one module");
-    if (!permissions.length)
+    if (showModules && !modules.length)
+      return toast.error("Select at least one module");
+
+    if (showPermissions && !permissions.length)
       return toast.error("Select at least one permission");
 
     const permissionsObject = permissions.reduce((acc, perm) => {
       acc[perm] = true;
       return acc;
     }, {});
-
     const payload = {
       email: userName.trim(),
       password,
       role,
       name: `${firstName.trim()} ${lastName.trim()}`.trim(),
-      allowed_modules: modules,
-      permissions: permissionsObject,
 
-      // only for Client Admin
-      ...(role === "Client Admin" && {
-        client_details: clientDetails.trim(),
-      }),
+      ...(showModules && { allowed_modules: modules }),
+      ...(showPermissions && { permissions: permissionsObject }),
+      ...(isClientAdmin && { client_id: selectedClient }),
     };
 
     try {
@@ -116,13 +148,14 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
       toast.success("User created successfully");
       onClose();
       onSuccess?.();
-    } catch (err) {
-      console.error("Create user failed:", err);
+    } catch {
       toast.error("Failed to create user");
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  /* ================= UI ================= */
 
   return (
     <Modal
@@ -172,32 +205,42 @@ export default function AddUserModal({ open, onClose, onSuccess }) {
           options={USER_ROLES}
         />
 
-        {/* CLIENT DETAILS (ONLY FOR CLIENT ADMIN) */}
-        {role === "Client Admin" && (
-          <Input
-            label="Client Details"
-            value={clientDetails}
-            onChange={setClientDetails}
+        {/* CLIENT DROPDOWN */}
+        {isClientAdmin && (
+          <Select
+            label="Client"
+            value={selectedClient}
+            onChange={setSelectedClient}
+            options={clients.map((c) => ({
+              label: c.name,
+              value: c.id,
+            }))}
           />
         )}
 
-        <MultiSelect
-          label="Modules"
-          options={MODULES}
-          selected={modules}
-          onToggle={(v) => toggleValue(v, setModules)}
-        />
+        {showModules && (
+          <MultiSelect
+            label="Modules"
+            options={MODULES}
+            selected={modules}
+            onToggle={(v) => toggleValue(v, setModules)}
+          />
+        )}
 
-        <MultiSelect
-          label="Permissions"
-          options={PERMISSIONS}
-          selected={permissions}
-          onToggle={(v) => toggleValue(v, setPermissions)}
-        />
+        {showPermissions && (
+          <MultiSelect
+            label="Permissions"
+            options={PERMISSIONS}
+            selected={permissions}
+            onToggle={(v) => toggleValue(v, setPermissions)}
+          />
+        )}
       </div>
     </Modal>
   );
 }
+
+/* ================= UI HELPERS ================= */
 
 function Input({ label, value, onChange }) {
   return (
@@ -221,6 +264,7 @@ function Select({ label, value, onChange, options }) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
       >
+        <option value="">Select</option>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}

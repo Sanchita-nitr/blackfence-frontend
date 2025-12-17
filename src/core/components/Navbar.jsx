@@ -22,16 +22,13 @@ const Navbar = () => {
 
 	const { roles, modulesData = [] } = useSelector((state) => state.auth);
 
-	const role = String(roles || '').toLowerCase();
+	const role = String(roles || '').toLowerCase().trim();
 	const allowedModules = modulesData.map((m) => String(m).toLowerCase());
 
-	const isPrivilegedRole =
-		role === "Super Admin" ||
-		role === "Admin" ||
-		role === "Client Admin" ||
-		role === "super admin" ||
-		role === "admin" ||
-		role === "client admin";
+const isSuperAdmin = role === "super admin";
+const isAdminOrClientAdmin =
+	role === "admin" || role === "client admin";
+
 
 	const config = {
 		leftBgColor: 'bg-[#000000]',
@@ -59,12 +56,12 @@ const Navbar = () => {
 		{ label: 'BotFence', route: '/botfence/dashboard', key: 'botfence' },
 	];
 
-	if (isPrivilegedRole) return allItems;
+  if (isSuperAdmin) return allItems;
 
 	return allItems.filter((item) =>
 		allowedModules.includes(item.key)
 	);
-	}, [isPrivilegedRole, allowedModules]);
+	}, [isSuperAdmin, allowedModules]);
 
 
 	const rightNavTemplates = useMemo(
@@ -420,7 +417,7 @@ const Navbar = () => {
 
 							{isUserMenuOpen && (
 								<div className='absolute right-0 z-50 w-48 py-1 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg'>
-								{isPrivilegedRole && (
+								{(isSuperAdmin || isAdminOrClientAdmin) && (
 								<button
 									onClick={handleUserManage}
 									className='flex items-center w-full px-4 py-2 text-left text-gray-700 hover:bg-gray-100'
@@ -441,7 +438,7 @@ const Navbar = () => {
 										<LogOut className='w-4 h-4 mr-2' />
 										{isLoggingOut ? 'Logging out...' : 'Logout'}
 									</button>
-									{(isPrivilegedRole || allowedModules.includes('profile')) && (
+									{(isSuperAdmin || isAdminOrClientAdmin || allowedModules.includes('profile')) && (
 									<button
 										onClick={() => {
 										navigate('/profile');

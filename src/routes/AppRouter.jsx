@@ -11,7 +11,7 @@ import "react-toastify/dist/ReactToastify.css";
 import Onboarding from "../pages/Login/Onboarding";
 import ProfilePage from "../pages/Login/ProfilePage";
 
-// Lazy loaded modules
+/* Lazy loaded modules */
 const Botfence = lazy(() => import("../modules/botfence"));
 const Perimeterfence = lazy(() => import("../modules/perimeterfence"));
 const Breachfence = lazy(() => import("../modules/breachfence"));
@@ -19,33 +19,46 @@ const Brandfence = lazy(() => import("../modules/brandfence"));
 const Usermanagement = lazy(() => import("../modules/usermanagement"));
 
 export default function AppRouter() {
-  const { isAuthenticated, isLoading, roles } = useSelector(
-    (state) => state.auth
-  );
+  const {
+    isAuthenticated,
+    isLoading,
+    roles,
+    modulesData = [],
+  } = useSelector((state) => state.auth);
 
-  const { modulesData = [] } = useSelector((state) => state.auth);
-  // console.log(roles, modulesData);
-
-  // normalize
-  const role = String(roles || "").toLowerCase();
+  /* ---------------- NORMALIZE ---------------- */
+  const role = String(roles || "")
+    .toLowerCase()
+    .trim();
   const allowedModules = modulesData.map((m) => String(m).toLowerCase());
 
-  // ROLE OVERRIDE (SHOW ALL)
-  const isPrivilegedRole =
-    role === "Super Admin" ||
-    role === "Admin" ||
-    role === "Client Admin" ||
-    role === "super admin" ||
+  /* ---------------- ROLE FLAGS ---------------- */
+  const isSuperAdmin = role === "super admin" || role === "Super Admin";
+
+  const isAdminOrClientAdmin =
     role === "admin" ||
-    role === "client admin";
+    role === "client admin" ||
+    role === "Admin" ||
+    role === "Client Admin";
 
   useInactivityLogout({ enabled: isAuthenticated });
 
   if (isLoading) return <LoadingSpinner />;
 
-  // default landing page
+  /* ---------------- DEFAULT ROUTE ---------------- */
   const getDefaultRoute = () => {
-    if (isPrivilegedRole) return "/brandfence/dashboard";
+    if (isSuperAdmin) return "/brandfence/dashboard";
+
+    if (isAdminOrClientAdmin) {
+      if (allowedModules.includes("brandfence")) return "/brandfence/dashboard";
+      if (allowedModules.includes("breachfence"))
+        return "/breachfence/dashboard";
+      if (allowedModules.includes("perimeterfence"))
+        return "/perimeterfence/dashboard";
+      if (allowedModules.includes("botfence")) return "/botfence/dashboard";
+
+      return "/usermanagement";
+    }
 
     if (allowedModules.includes("brandfence")) return "/brandfence/dashboard";
     if (allowedModules.includes("breachfence")) return "/breachfence/dashboard";
@@ -57,24 +70,16 @@ export default function AppRouter() {
 
     return "/";
   };
-  // console.log(role, isPrivilegedRole);
 
   return (
     <>
-      <ToastContainer
-        position="top-center"
-        autoClose={2500}
-        hideProgressBar={false}
-        closeOnClick
-        pauseOnHover
-        draggable={false}
-      />
+      <ToastContainer position="top-center" autoClose={2500} />
 
       {isAuthenticated && <Navbar />}
 
       <Suspense fallback={<LoadingSpinner />}>
         <Routes>
-          {/* Root */}
+          {/* ROOT */}
           <Route
             path="/"
             element={
@@ -86,10 +91,10 @@ export default function AppRouter() {
             }
           />
 
-          {/* Protected Routes */}
+          {/* PROTECTED */}
           <Route element={<ProtectedRoute />}>
-            {/* PRIVILEGED ROLES → ALL ROUTES */}
-            {isPrivilegedRole && (
+            {/* ================= SUPER ADMIN ================= */}
+            {isSuperAdmin && (
               <>
                 <Route path="/onboarding" element={<Onboarding />} />
                 <Route path="/profile" element={<ProfilePage />} />
@@ -102,17 +107,42 @@ export default function AppRouter() {
               </>
             )}
 
-            {/* NON-PRIVILEGED → MODULE-BASED */}
-            {!isPrivilegedRole && (
+            {/* ================= ADMIN / CLIENT ADMIN ================= */}
+            {isAdminOrClientAdmin && !isSuperAdmin && (
+              <>
+                {/* ALWAYS AVAILABLE */}
+                <Route path="/onboarding" element={<Onboarding />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/usermanagement" element={<Usermanagement />} />
+
+                {/* MODULE-BASED */}
+                {allowedModules.includes("brandfence") && (
+                  <Route path="/brandfence/*" element={<Brandfence />} />
+                )}
+                {allowedModules.includes("breachfence") && (
+                  <Route path="/breachfence/*" element={<Breachfence />} />
+                )}
+                {allowedModules.includes("perimeterfence") && (
+                  <Route
+                    path="/perimeterfence/*"
+                    element={<Perimeterfence />}
+                  />
+                )}
+                {allowedModules.includes("botfence") && (
+                  <Route path="/botfence/*" element={<Botfence />} />
+                )}
+              </>
+            )}
+
+            {/* ================= OTHER ROLES ================= */}
+            {!isSuperAdmin && !isAdminOrClientAdmin && (
               <>
                 {allowedModules.includes("onboarding") && (
                   <Route path="/onboarding" element={<Onboarding />} />
                 )}
-
                 {allowedModules.includes("profile") && (
                   <Route path="/profile" element={<ProfilePage />} />
                 )}
-
                 {allowedModules.includes("usermanagement") && (
                   <Route path="/usermanagement" element={<Usermanagement />} />
                 )}
@@ -120,18 +150,15 @@ export default function AppRouter() {
                 {allowedModules.includes("brandfence") && (
                   <Route path="/brandfence/*" element={<Brandfence />} />
                 )}
-
                 {allowedModules.includes("breachfence") && (
                   <Route path="/breachfence/*" element={<Breachfence />} />
                 )}
-
                 {allowedModules.includes("perimeterfence") && (
                   <Route
                     path="/perimeterfence/*"
                     element={<Perimeterfence />}
                   />
                 )}
-
                 {allowedModules.includes("botfence") && (
                   <Route path="/botfence/*" element={<Botfence />} />
                 )}
@@ -139,7 +166,7 @@ export default function AppRouter() {
             )}
           </Route>
 
-          {/* fallback */}
+          {/* FALLBACK */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
