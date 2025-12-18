@@ -10,6 +10,8 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Onboarding from "../pages/Login/Onboarding";
 import ProfilePage from "../pages/Login/ProfilePage";
+import BlackFenceOverview from "../pages/Login/BlackFenceOverview";
+import CommandCenter from "../pages/Login/CommandCenter";
 
 /* Lazy loaded modules */
 const Botfence = lazy(() => import("../modules/botfence"));
@@ -56,7 +58,6 @@ export default function AppRouter() {
       if (allowedModules.includes("perimeterfence"))
         return "/perimeterfence/dashboard";
       if (allowedModules.includes("botfence")) return "/botfence/dashboard";
-
       return "/usermanagement";
     }
 
@@ -99,11 +100,18 @@ export default function AppRouter() {
                 <Route path="/onboarding" element={<Onboarding />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/usermanagement" element={<Usermanagement />} />
-
                 <Route path="/brandfence/*" element={<Brandfence />} />
                 <Route path="/breachfence/*" element={<Breachfence />} />
                 <Route path="/perimeterfence/*" element={<Perimeterfence />} />
                 <Route path="/botfence/*" element={<Botfence />} />
+                <Route
+                  path="/admin/overview"
+                  element={<BlackFenceOverview />}
+                />
+                <Route
+                  path="/admin/command-center"
+                  element={<CommandCenter />}
+                />
               </>
             )}
 
