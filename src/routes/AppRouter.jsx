@@ -35,43 +35,15 @@ export default function AppRouter() {
   const allowedModules = modulesData.map((m) => String(m).toLowerCase());
 
   /* ---------------- ROLE FLAGS ---------------- */
-  const isSuperAdmin = role === "super admin" || role === "Super Admin";
-
-  const isAdminOrClientAdmin =
-    role === "admin" ||
-    role === "client admin" ||
-    role === "Admin" ||
-    role === "Client Admin";
+  const isSuperAdmin = role === "super admin";
+  const isAdminOrClientAdmin = role === "admin" || role === "client admin";
 
   useInactivityLogout({ enabled: isAuthenticated });
 
   if (isLoading) return <LoadingSpinner />;
 
   /* ---------------- DEFAULT ROUTE ---------------- */
-  const getDefaultRoute = () => {
-    // if (isSuperAdmin) return "/brandfence/dashboard";
-    if (isSuperAdmin) return "/admin/overview";
-
-    if (isAdminOrClientAdmin) {
-      if (allowedModules.includes("brandfence")) return "/brandfence/dashboard";
-      if (allowedModules.includes("breachfence"))
-        return "/breachfence/dashboard";
-      if (allowedModules.includes("perimeterfence"))
-        return "/perimeterfence/dashboard";
-      if (allowedModules.includes("botfence")) return "/botfence/dashboard";
-      return "/usermanagement";
-    }
-
-    if (allowedModules.includes("brandfence")) return "/brandfence/dashboard";
-    if (allowedModules.includes("breachfence")) return "/breachfence/dashboard";
-    if (allowedModules.includes("perimeterfence"))
-      return "/perimeterfence/dashboard";
-    if (allowedModules.includes("botfence")) return "/botfence/dashboard";
-    if (allowedModules.includes("profile")) return "/profile";
-    if (allowedModules.includes("onboarding")) return "/onboarding";
-
-    return "/";
-  };
+  const getDefaultRoute = () => "/admin/overview";
 
   return (
     <>
@@ -95,20 +67,21 @@ export default function AppRouter() {
 
           {/* PROTECTED */}
           <Route element={<ProtectedRoute />}>
+            {/* HOME (VISIBLE FOR ALL ROLES) */}
+            <Route path="/admin/overview" element={<BlackFenceOverview />} />
+
             {/* ================= SUPER ADMIN ================= */}
             {isSuperAdmin && (
               <>
                 <Route path="/onboarding" element={<Onboarding />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/usermanagement" element={<Usermanagement />} />
+
                 <Route path="/brandfence/*" element={<Brandfence />} />
                 <Route path="/breachfence/*" element={<Breachfence />} />
                 <Route path="/perimeterfence/*" element={<Perimeterfence />} />
                 <Route path="/botfence/*" element={<Botfence />} />
-                <Route
-                  path="/admin/overview"
-                  element={<BlackFenceOverview />}
-                />
+
                 <Route
                   path="/admin/command-center"
                   element={<CommandCenter />}
@@ -119,12 +92,10 @@ export default function AppRouter() {
             {/* ================= ADMIN / CLIENT ADMIN ================= */}
             {isAdminOrClientAdmin && !isSuperAdmin && (
               <>
-                {/* ALWAYS AVAILABLE */}
                 <Route path="/onboarding" element={<Onboarding />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/usermanagement" element={<Usermanagement />} />
 
-                {/* MODULE-BASED */}
                 {allowedModules.includes("brandfence") && (
                   <Route path="/brandfence/*" element={<Brandfence />} />
                 )}
@@ -175,8 +146,16 @@ export default function AppRouter() {
             )}
           </Route>
 
-          {/* FALLBACK */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route
+            path="*"
+            element={
+              isAuthenticated ? (
+                <Navigate to="/admin/overview" replace />
+              ) : (
+                <Navigate to="/" replace />
+              )
+            }
+          />
         </Routes>
       </Suspense>
     </>
