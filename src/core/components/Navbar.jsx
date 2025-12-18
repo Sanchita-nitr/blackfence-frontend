@@ -25,9 +25,9 @@ const Navbar = () => {
 	const role = String(roles || '').toLowerCase().trim();
 	const allowedModules = modulesData.map((m) => String(m).toLowerCase());
 
-const isSuperAdmin = role === "super admin";
-const isAdminOrClientAdmin =
-	role === "admin" || role === "client admin";
+	const isSuperAdmin = role === "super admin";
+	const isAdminOrClientAdmin =
+		role === "admin" || role === "client admin";
 
 
 	const config = {
@@ -50,19 +50,20 @@ const isAdminOrClientAdmin =
 
 	const navItems = useMemo(() => {
 	const allItems = [
+		{ label: 'Home', route: '/admin/overview', key: 'home' },
 		{ label: 'BrandFence', route: '/brandfence/dashboard', key: 'brandfence' },
 		{ label: 'BreachFence', route: '/breachfence/dashboard', key: 'breachfence' },
 		{ label: 'PerimeterFence', route: '/perimeterfence/dashboard', key: 'perimeterfence' },
 		{ label: 'BotFence', route: '/botfence/dashboard', key: 'botfence' },
 	];
 
-  if (isSuperAdmin) return allItems;
+	if (isSuperAdmin) return allItems;
 
-	return allItems.filter((item) =>
-		allowedModules.includes(item.key)
+	return allItems.filter(
+		(item) => item.key === 'home' || allowedModules.includes(item.key)
 	);
 	}, [isSuperAdmin, allowedModules]);
-
+	
 
 	const rightNavTemplates = useMemo(
 		() => ({
@@ -146,7 +147,8 @@ const isAdminOrClientAdmin =
 		const segments = location.pathname.split('/').filter(Boolean);
 		if (segments.length < 2) return;
 
-		const moduleKey = segments[0].toLowerCase();
+		// const moduleKey = segments[0].toLowerCase();
+		const moduleKey = segments[0].toLowerCase() === "admin" ? "home" : segments[0].toLowerCase();
 		const subPath = segments[1];
 
 		// Left tab
