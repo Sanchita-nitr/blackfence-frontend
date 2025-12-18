@@ -49,7 +49,8 @@ export default function AppRouter() {
 
   /* ---------------- DEFAULT ROUTE ---------------- */
   const getDefaultRoute = () => {
-    if (isSuperAdmin) return "/brandfence/dashboard";
+    // if (isSuperAdmin) return "/brandfence/dashboard";
+    if (isSuperAdmin) return "/admin/overview";
 
     if (isAdminOrClientAdmin) {
       if (allowedModules.includes("brandfence")) return "/brandfence/dashboard";
