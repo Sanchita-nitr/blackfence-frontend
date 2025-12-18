@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { BsEyeSlash, BsEye } from "react-icons/bs";
 import { GoKey, GoPencil } from "react-icons/go";
@@ -15,32 +15,56 @@ import {
 } from "../../../../Store/UserManagement/UserManageSlice";
 import { toast } from "react-toastify";
 
+/* =======================
+   ROLE CONSTANTS
+======================= */
+const USER_ROLES = [
+  { label: "Super Admin", value: "super_admin" },
+  { label: "Admin", value: "Admin" },
+  { label: "Client Admin", value: "Client" },
+  { label: "Analyst", value: "Analyst" },
+  { label: "Viewer", value: "viewer" },
+  { label: "API User", value: "api_user" },
+  { label: "QA User", value: "qa_user" },
+  { label: "Suspended User", value: "suspended_user" },
+];
+
 export default function ActionMenu({ user, onUpdated }) {
   const dispatch = useDispatch();
 
   const [openModal, setOpenModal] = useState(null);
-  const [logSorting, setLogSorting] = useState({ id: "", dir: null });
 
-  // local state for selected role
+  /* =======================
+     ROLE STATE
+  ======================= */
   const [role, setRole] = useState(user?.role || "");
 
-  // reset password state
+  /* =======================
+     RESET PASSWORD STATE
+  ======================= */
   const passwordRef = useRef(null);
   const [showPassword, setShowPassword] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
 
-  // delete state
+  /* =======================
+     DELETE STATE
+  ======================= */
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // toggle active/inactive state
+  /* =======================
+     TOGGLE ACTIVE STATE
+  ======================= */
   const [isToggling, setIsToggling] = useState(false);
 
-  // compute label for toggle item
   const currentlyActive =
     user?.active_status === true ||
     String(user?.status).toLowerCase() === "active";
+
   const toggleLabel = currentlyActive ? "Mark as Inactive" : "Mark as Active";
 
+  /* =======================
+     DROPDOWN ITEMS
+  ======================= */
   const items = [
     {
       label: "Edit Role",
@@ -69,12 +93,11 @@ export default function ActionMenu({ user, onUpdated }) {
     },
   ];
 
-  // handler for updating role
+  /* =======================
+     UPDATE ROLE
+  ======================= */
   const handleUpdateRole = () => {
-    if (!user?.id) {
-      console.error("User id missing");
-      return;
-    }
+    if (!user?.id) return;
 
     dispatch(
       editUserApi({
@@ -84,7 +107,7 @@ export default function ActionMenu({ user, onUpdated }) {
     )
       .unwrap()
       .then(() => {
-        toast.success("Role updated");
+        toast.success("Role updated successfully");
         setOpenModal(null);
         onUpdated?.();
       })
@@ -94,14 +117,13 @@ export default function ActionMenu({ user, onUpdated }) {
       });
   };
 
-  // handler for reset password
+  /* =======================
+     RESET PASSWORD
+  ======================= */
   const handleResetPassword = () => {
     const password = passwordRef.current?.value;
 
-    if (!user?.id) {
-      console.error("User id missing");
-      return;
-    }
+    if (!user?.id) return;
 
     if (!password || password === "*************") {
       toast.error("Please enter a new password");
@@ -118,7 +140,7 @@ export default function ActionMenu({ user, onUpdated }) {
     )
       .unwrap()
       .then(() => {
-        toast.success("Password updated");
+        toast.success("Password updated successfully");
         setOpenModal(null);
         onUpdated?.();
       })
@@ -131,19 +153,13 @@ export default function ActionMenu({ user, onUpdated }) {
       });
   };
 
-  // handler for mark active/inactive
+  /* =======================
+     TOGGLE ACTIVE STATUS
+  ======================= */
   const handleToggleActive = async () => {
-    if (!user?.id) {
-      console.error("User id missing");
-      return;
-    }
+    if (!user?.id) return;
 
-    // determine current state and flip
-    const currentlyActiveLocal =
-      user?.active_status === true ||
-      String(user?.status).toLowerCase() === "active";
-    const newActiveState = !currentlyActiveLocal;
-
+    const newActiveState = !currentlyActive;
     setIsToggling(true);
 
     try {
@@ -153,6 +169,7 @@ export default function ActionMenu({ user, onUpdated }) {
           active_status: newActiveState,
         })
       ).unwrap();
+
       toast.success(`User marked as ${newActiveState ? "Active" : "Inactive"}`);
       setOpenModal(null);
       onUpdated?.();
@@ -164,12 +181,11 @@ export default function ActionMenu({ user, onUpdated }) {
     }
   };
 
-  // handler for delete user
+  /* =======================
+     DELETE USER
+  ======================= */
   const handleDeleteUser = () => {
-    if (!user?.id) {
-      console.error("User id missing");
-      return;
-    }
+    if (!user?.id) return;
 
     setIsDeleting(true);
 
@@ -180,7 +196,7 @@ export default function ActionMenu({ user, onUpdated }) {
     )
       .unwrap()
       .then(() => {
-        toast.success("User deleted");
+        toast.success("User deleted successfully");
         setOpenModal(null);
         onUpdated?.();
       })
@@ -205,16 +221,16 @@ export default function ActionMenu({ user, onUpdated }) {
         align="right"
       />
 
-      {/* Edit Role Modal */}
+      {/* =======================
+          EDIT ROLE MODAL
+      ======================= */}
       <Modal
         open={openModal === "edit"}
         onClose={() => setOpenModal(null)}
         title="Edit Role"
         footer={
-          <div className="flex items-center justify-center gap-2 ">
-            <Button className="" onClick={handleUpdateRole}>
-              Update Role
-            </Button>
+          <div className="flex justify-center">
+            <Button onClick={handleUpdateRole}>Update Role</Button>
           </div>
         }
       >
@@ -223,20 +239,26 @@ export default function ActionMenu({ user, onUpdated }) {
           value={role}
           onChange={(e) => setRole(e.target.value)}
         >
-          <option value="Admin">Admin</option>
-          <option value="Analyst">Analyst</option>
-          <option value="Client">Client</option>
+          {USER_ROLES.map((r) => (
+            <option key={r.value} value={r.value}>
+              {r.label}
+            </option>
+          ))}
         </select>
       </Modal>
 
-      {/* Activity Log Modal (new component) */}
+      {/* =======================
+          ACTIVITY LOG MODAL
+      ======================= */}
       <ActivityLogModal
         open={openModal === "activity"}
         onClose={() => setOpenModal(null)}
         userId={user?.id}
       />
 
-      {/* Reset Password Modal */}
+      {/* =======================
+          RESET PASSWORD MODAL
+      ======================= */}
       <Modal
         open={openModal === "reset"}
         onClose={() => setOpenModal(null)}
@@ -246,7 +268,6 @@ export default function ActionMenu({ user, onUpdated }) {
             <Button variant="ghost" onClick={() => setOpenModal(null)}>
               Cancel
             </Button>
-
             <Button onClick={handleResetPassword} disabled={isUpdating}>
               {isUpdating ? "Updating..." : "Update"}
             </Button>
@@ -256,7 +277,7 @@ export default function ActionMenu({ user, onUpdated }) {
         <div className="flex items-center gap-2 border p-2 rounded-lg">
           <input
             ref={passwordRef}
-            className="w-full border-none outline-none"
+            className="w-full outline-none"
             type={showPassword ? "text" : "password"}
             defaultValue="*************"
             onFocus={(e) => {
@@ -266,25 +287,26 @@ export default function ActionMenu({ user, onUpdated }) {
             }}
             placeholder="Enter new password"
           />
-
           <button type="button" onClick={() => setShowPassword((v) => !v)}>
             {showPassword ? <BsEye /> : <BsEyeSlash />}
           </button>
         </div>
       </Modal>
 
-      {/* Delete Modal */}
+      {/* =======================
+          DELETE USER MODAL
+      ======================= */}
       <Modal
         open={openModal === "delete"}
         onClose={() => setOpenModal(null)}
         title="Delete User"
         footer={
-          <div className="w-full flex justify-center gap-2">
+          <div className="w-full flex justify-center">
             <Button
-              className="w-full"
               variant="danger"
               onClick={handleDeleteUser}
               disabled={isDeleting}
+              className="w-full"
             >
               {isDeleting ? "Deleting..." : "Delete"}
             </Button>
