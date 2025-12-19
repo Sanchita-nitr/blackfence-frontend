@@ -61,7 +61,7 @@ export const recentThreadsApi = createAsyncThunk(
   (dataToPost) => {
     return Axios(
       "brandfence/api/v1/dashboard/get-recent-threads",
-      "get",
+      "post",
       dataToPost
     );
   }
