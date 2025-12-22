@@ -7,9 +7,11 @@ function SmallHeading({ children }) {
 export default function DeepDive({ selected }) {
   if (!selected) {
     return (
-      <aside className="w-96 pl-6 h-full">
+      <aside className="w-full pl-6 h-full">
         <div className="bg-[#F8F9FC] rounded-xl h-full p-6 soft-shadow">
-          <h2 className="text-xl font-semibold text-slate-800 mb-6">Deep Dive</h2>
+          <h2 className="text-xl font-semibold text-slate-800 mb-6">
+            Deep Dive
+          </h2>
 
           <div className="flex items-center justify-center h-full">
             <div className="text-center text-slate-900 space-y-4">
@@ -38,7 +40,7 @@ export default function DeepDive({ selected }) {
   ];
 
   return (
-    <aside className="w-96 pl-6 h-full">
+    <aside className="w-full pl-6 h-full">
       <div className="bg-white rounded-xl h-full p-6 soft-shadow flex flex-col">
         <div className="mb-4">
           <h3 className="text-xl font-semibold text-slate-900">Deep Dive</h3>
@@ -47,7 +49,8 @@ export default function DeepDive({ selected }) {
           <div>
             <SmallHeading>App Name</SmallHeading>
             <div className="mt-2 text-base font-semibold text-slate-900">
-             Prioritize phishing domains this week - spike of 40% from same registrar
+              Prioritize phishing domains this week - spike of 40% from same
+              registrar
             </div>
           </div>
 
@@ -56,29 +59,31 @@ export default function DeepDive({ selected }) {
           <div>
             <SmallHeading>Domain Details</SmallHeading>
             <div className="mt-3 grid grid-cols-1 gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-28 text-sm text-gray-500">Domain Name</div>
-                <div className="text-sm font-medium text-slate-900">{domain}</div>
+              <div className="flex items-center gap-2">
+                <div className="w-24 text-sm text-gray-500">Domain Name</div>
+                <div className="text-sm font-medium text-slate-900">
+                  {domain}
+                </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="w-28 text-sm text-gray-500">Registered</div>
+              <div className="flex items-center gap-2">
+                <div className="w-24 text-sm text-gray-500">Registered</div>
                 <div className="text-sm font-medium text-slate-900">
                   {registered}
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="w-28 text-sm text-gray-500">First Seen</div>
-                <div className="text-sm font-medium text-slate-900 flex items-center gap-2">
+              <div className="flex items-center gap-2">
+                <div className="w-24 text-sm text-gray-500">First Seen</div>
+                <div className="text-sm font-medium text-slate-900 flex items-center gap-[6px]">
                   <span>{firstSeenDate}</span>
-                  <span className="mx-0.5">•</span>
-                  <span>{firstSeenTime}</span>
+
+                  <span>•{firstSeenTime}</span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="w-28 text-sm text-gray-500">ASN</div>
+              <div className="flex items-center gap-2">
+                <div className="w-24 text-sm text-gray-500">ASN</div>
                 <div className="text-sm font-medium text-slate-900">{asn}</div>
               </div>
             </div>

@@ -1,17 +1,16 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import LoadingSpinner from "../core/components/Loader";
-import Login from "../pages/Login/Login";
-import ProtectedRoute from "./ProtectedRoute";
-import Navbar from "../core/components/Navbar";
-import { useInactivityLogout } from "../hooks/useSessionTimeout";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import LoadingSpinner from "../core/components/Loader";
+import Navbar from "../core/components/Navbar";
+import { useInactivityLogout } from "../hooks/useSessionTimeout";
+import CommandCenter from "../pages/Login/CommandCenter";
+import Login from "../pages/Login/Login";
 import Onboarding from "../pages/Login/Onboarding";
 import ProfilePage from "../pages/Login/ProfilePage";
-import BlackFenceOverview from "../pages/Login/BlackFenceOverview";
-import CommandCenter from "../pages/Login/CommandCenter";
+import ProtectedRoute from "./ProtectedRoute";
 
 /* Lazy loaded modules */
 const Botfence = lazy(() => import("../modules/botfence"));
@@ -43,7 +42,7 @@ export default function AppRouter() {
   if (isLoading) return <LoadingSpinner />;
 
   /* ---------------- DEFAULT ROUTE ---------------- */
-  const getDefaultRoute = () => "/admin/overview";
+  const getDefaultRoute = () => "/admin/commandcenter";
 
   return (
     <>
@@ -68,7 +67,8 @@ export default function AppRouter() {
           {/* PROTECTED */}
           <Route element={<ProtectedRoute />}>
             {/* HOME (VISIBLE FOR ALL ROLES) */}
-            <Route path="/admin/overview" element={<BlackFenceOverview />} />
+            {/* <Route path="/admin/overview" element={<BlackFenceOverview />} /> */}
+            <Route path="/admin/commandcenter" element={<CommandCenter />} />
 
             {/* ================= SUPER ADMIN ================= */}
             {isSuperAdmin && (
@@ -83,7 +83,7 @@ export default function AppRouter() {
                 <Route path="/botfence/*" element={<Botfence />} />
 
                 <Route
-                  path="/admin/command-center"
+                  path="/admin/commandcenter"
                   element={<CommandCenter />}
                 />
               </>

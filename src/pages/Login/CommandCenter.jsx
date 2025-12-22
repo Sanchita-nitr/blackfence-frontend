@@ -13,6 +13,7 @@ import commandCenterCards from "../../utils/commandCenterCards";
 export default function BlackFenceOverview() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
+  const [activeView, setActiveView] = useState("Situation Board");
 
   const [selectedSort, setSelectedSort] = useState(["priority"]);
   const handleSortToggle = (key) => {
@@ -21,10 +22,48 @@ export default function BlackFenceOverview() {
     );
   };
 
-  const searched = commandCenterCards.filter(
+  const getPrioritiesForView = (view) => {
+    switch (view) {
+      case "Situation Board":
+        return ["Critical", "High", "Medium", "Low"];
+      case "Priority Actions":
+        return ["Critical", "High"];
+      case "Follow up Task":
+        return ["Medium", "Low"];
+      default:
+        return null;
+    }
+  };
+
+  const filteredByView = commandCenterCards.filter((c) => {
+    if (!activeView) return true;
+    const allowedPriorities = getPrioritiesForView(activeView);
+    return allowedPriorities.includes(c.priority);
+  });
+
+  const viewTexts = {
+    "Situation Board": {
+      title: "All active tasks",
+      description:
+        "You’re seeing all active threats across priorities. Use sorting to focus where needed.",
+    },
+    "Priority Actions": {
+      title: "Critical actions required",
+      description:
+        "These are high-impact threats that need immediate attention to protect your brand.",
+    },
+    "Follow up Task": {
+      title: "Pending follow-ups",
+      description:
+        "These tasks are not critical right now but require monitoring and timely action.",
+    },
+  };
+
+  const searched = filteredByView.filter(
     (c) =>
       c.title.toLowerCase().includes(query.toLowerCase()) ||
-      c.summary.toLowerCase().includes(query.toLowerCase())
+      c.summary.toLowerCase().includes(query.toLowerCase()) ||
+      c.actions?.some((a) => a.toLowerCase().includes(query.toLowerCase()))
   );
 
   const priorityRank = {
@@ -40,7 +79,7 @@ export default function BlackFenceOverview() {
   };
 
   const getConfidence = (item) => {
-    const v = item.confidence;
+    const v = item.Confidence;
     return typeof v === "number" ? v : parseFloat(v) || 0;
   };
 
@@ -82,32 +121,32 @@ export default function BlackFenceOverview() {
 
       <div className="flex items-center gap-4">
         <div className="flex gap-2 justify-end">
-          <button
-            className="w-7 h-7 flex items-center justify-center rounded-md bg-[#FF718B] text-white"
-            title="Critical"
-          >
-            <TiTick size={16} />
-          </button>
+          {[
+            { label: "Critical", color: "#FF718B" },
+            { label: "High", color: "#FCB5C3" },
+            { label: "Medium", color: "#F5C710" },
+            { label: "Low", color: "#7FE47E" },
+          ].map(({ label, color }) => (
+            <div key={label} className="relative group">
+              <button
+                className="w-7 h-7 flex items-center justify-center rounded-md text-white"
+                style={{ backgroundColor: color }}
+              >
+                <TiTick size={16} />
+              </button>
 
-          <button
-            className="w-7 h-7 flex items-center justify-center rounded-md bg-[#FCB5C3] text-white"
-            title="High"
-          >
-            <TiTick size={16} />
-          </button>
-
-          <button
-            className="w-7 h-7 flex items-center justify-center rounded-md bg-[#F5C710] text-white"
-            title="Medium"
-          >
-            <TiTick size={16} />
-          </button>
-          <button
-            className="w-7 h-7 flex items-center justify-center rounded-md bg-[#7FE47E] text-white"
-            title="Low"
-          >
-            <TiTick size={16} />
-          </button>
+              <span
+                className="
+        absolute -top-8 left-1/2 -translate-x-1/2
+        whitespace-nowrap rounded-md bg-gray-900 px-2 py-1
+        text-xs text-white opacity-0 group-hover:opacity-100
+        transition pointer-events-none
+      "
+              >
+                {label}
+              </span>
+            </div>
+          ))}
         </div>
 
         <SearchInput
@@ -130,15 +169,10 @@ export default function BlackFenceOverview() {
 
   const center = (
     <div>
-      <div className="flex items-center justify-between mb-4  bg-[#FCFCFC] border border-slate-200 p-5 rounded-lg">
-        <div className="text-sm text-slate-600">
-          sort by:{" "}
-          <strong className="text-slate-900">
-            {selectedSort.length ? selectedSort.join(", ") : "None"}
-          </strong>
-        </div>
+      <div className="mb-4 bg-[#FCFCFC] border border-slate-200 p-4 rounded-lg">
+        <div className="flex items-center gap-6">
+          <span className="text-sm font-medium text-slate-700">Sort by</span>
 
-        <div className="flex items-center gap-4">
           <label className="flex items-center gap-2 cursor-pointer select-none text-sm">
             <input
               type="checkbox"
@@ -146,15 +180,7 @@ export default function BlackFenceOverview() {
               onChange={() => handleSortToggle("priority")}
               className="w-4 h-4 accent-indigo-600"
             />
-            <span
-              className={
-                selectedSort.includes("priority")
-                  ? "font-semibold text-slate-900"
-                  : "text-slate-700"
-              }
-            >
-              Priority
-            </span>
+            <span className="text-slate-800">Priority</span>
           </label>
 
           <label className="flex items-center gap-2 cursor-pointer select-none text-sm">
@@ -164,15 +190,7 @@ export default function BlackFenceOverview() {
               onChange={() => handleSortToggle("confidence")}
               className="w-4 h-4 accent-indigo-600"
             />
-            <span
-              className={
-                selectedSort.includes("confidence")
-                  ? "font-semibold text-slate-900"
-                  : "text-slate-700"
-              }
-            >
-              Confidence
-            </span>
+            <span className="text-slate-800">Confidence</span>
           </label>
 
           <label className="flex items-center gap-2 cursor-pointer select-none text-sm">
@@ -182,23 +200,18 @@ export default function BlackFenceOverview() {
               onChange={() => handleSortToggle("freshness")}
               className="w-4 h-4 accent-indigo-600"
             />
-            <span
-              className={
-                selectedSort.includes("freshness")
-                  ? "font-semibold text-slate-900"
-                  : "text-slate-700"
-              }
-            >
-              Freshness
-            </span>
+            <span className="text-slate-800">Freshness</span>
           </label>
         </div>
       </div>
+
       <div className="p-5 bg-[#F86E871A] border border-white rounded-lg mb-4">
-        <div className="font-bold">Critical work for today</div>
+        <div className="font-bold">
+          {viewTexts[activeView]?.title || "Tasks for today"}
+        </div>
         <div>
-          You have 3 critical tasks that need your attention today.Complete this
-          within 8 hours to keep your brand protected.
+          {viewTexts[activeView]?.description ||
+            "You have tasks that need your attention today."}
         </div>
       </div>
 
@@ -219,7 +232,7 @@ export default function BlackFenceOverview() {
   return (
     <MainLayout
       top={top}
-      left={<ViewList />}
+      left={<ViewList activeView={activeView} setActiveView={setActiveView} />}
       center={center}
       right={<DeepDive selected={selected} />}
     />
